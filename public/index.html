@@ -1825,7 +1825,7 @@ function simRefLap(){const key=S.track+'-'+(G.wet>0.62?'W':G.wet>0.28?'I':'D');i
  G.cars=sv.cars;G.time=sv.time;P=sv.P;G.mode=sv.mode;G.vsc=sv.vsc;G.sim=false;return simCache[key]=res}
 function qualiField(){const ref=simRefLap(),base=[0.86,0.935,0.985][S.diff],rows=[];
  const perf=s=>0.6*s.grip+0.4*Math.cbrt(s.pw*Math.pow(s.ers,0.4)/s.cd);
- TEAMS.forEach((t,ti)=>{if(ti!==PT)[0,1].forEach(q=>{const i=ti*2+q;if(XS&&XS.skip===i)return;const nm=DRIVERS[i],sk=base+((i*37)%7-3)*0.005;rows.push({name:nm,team:t,t:ref/(Math.pow(sk,0.85)*perf(t.car.s))*(1+(rnd()-.5)*0.012)})})});
+ TEAMS.forEach((t,ti)=>{if(ti!==PT)[0,1].forEach(q=>{const i=ti*2+q;if(XS&&XS.skip===i)return;const nm=DRIVERS[i],tal=TALENT[nm]||0,sk=Math.min(1,base+0.035*tal);rows.push({name:nm,team:t,t:ref/(Math.pow(sk,0.85)*Math.sqrt(1+0.1*tal)*perf(t.car.s))*(1+(rnd()-.5)*0.012)})})});
  rows.push({name:'You',team:TEAMS[PT],t:G.qTime,me:true});
  rows.sort((a,b)=>(a.t==null)-(b.t==null)||a.t-b.t);return rows}
 
@@ -1864,7 +1864,7 @@ function setupSession(mode,grid,mp){
   const pool=[];TEAMS.forEach((t,ti)=>{if(ti!==PT){pool.push([t,DRIVERS[ti*2]]);if(!(XS&&XS.skip===ti*2+1))pool.push([t,DRIVERS[ti*2+1]])}});
   let cars=pool.map(([t,nm])=>newCar(t,nm,nm.slice(0,3).toUpperCase(),false));
   const base=[0.9,0.945,0.985][S.diff],gmD=[1.0,1.05,1.1][S.diff];
-  cars.forEach((c,i)=>{c.skill=Math.min(1,base+((i*37)%7-3)*0.004);c.gm=gmD});
+  cars.forEach((c,i)=>{c.skill=base;c.gm=gmD;aiTalent(c)});
   if(mode==='race'){applyProfile();P=newCar(TEAMS[PT],'You',profCode(),true);P.ai=false;cars.push(P)}
   else cars.forEach(c=>c.skill=0.97+((c.name.length*13)%5)*0.004);
   if(grid&&mode==='race')cars.sort((a,b)=>grid.indexOf(a.name)-grid.indexOf(b.name));
@@ -2080,14 +2080,14 @@ function ai(c,dt){
  if(c.laneT!==c.lane&&sideBusy(c,Math.sign(c.laneT-c.lane)))c.laneT=c.lane;
  c.lane+=clamp(c.laneT-c.lane,-dt*3,dt*3);
  const la=9+v*0.42,j=(c.idx+Math.round(la/T.ds))%n;
- const ptl=c.pitMode?pitTarget(c,relD(j)):null,off=ptl!=null?ptl:clamp(T.off[j]+c.lane,-(HW-1.2),HW-1.2);
+ const ptl=c.pitMode?pitTarget(c,relD(j)):null,kb=Math.max(0,c.tal||0),off=ptl!=null?ptl:clamp(T.off[j]*(1+0.1*kb)+c.lane,-(HW-1.2+0.5*kb),HW-1.2+0.5*kb);
  const tx=T.px[j]+T.nx[j]*off,tz=T.pz[j]+T.nz[j]*off,dx=tx-c.x,dz=tz-c.z;
  const al=wrapA(Math.atan2(dx,dz)-c.h),ld=Math.max(4,Math.hypot(dx,dz));
  const delta=Math.atan(2*WB*Math.sin(al)/ld),ms=steerMax(v,(17+0.0038*v*v)*c.spec.grip*tyreGrip(c)*gripMul(c));
  c.in.steer=clamp(delta/ms,-1,1);
  const VT=vtFor(tyreGrip(c)*c.spec.grip*gripMul(c));let tv=1e9;for(let k=0;k<5;k++)tv=Math.min(tv,VT[(c.idx+k)%n]);if(G.vsc>0&&!c.sim)tv=Math.min(tv,vscLim(c.idx)-1);
  const dmgSlow=1-0.06*(D.fw[0]+D.fw[1])/2-0.08*D.rw-0.2*Math.max(...D.pun)-0.05*Math.max(...D.sus);
- tv=Math.min(tv*c.skill*dmgSlow*(Math.abs(c.lat)>HW+0.5&&!c.inCx?0.8:1),cap);
+ tv=Math.min(tv*aiSkill(c,o,d)*dmgSlow*(Math.abs(c.lat)>HW+0.5&&!c.inCx?0.8:1),cap);
  if(c.pitMode){const dc=relD(c.idx),t=teamIdx(c),bd=PIT.BOXES[t];if(dc>PIT.E1-120&&dc<PIT.X0)tv=Math.min(tv,dc<PIT.E1?Math.sqrt(PIT.LIM**2+2*9*(PIT.E1-dc)):PIT.LIM-0.6);
   if(!c.served&&dc>PIT.E0&&dc<PIT.X0){const busy=G.boxBusy[t]&&G.boxBusy[t]!==c,stopD=busy?bd-10:bd,dist=stopD-dc;tv=Math.min(tv,Math.sqrt(2*6*Math.max(0,dist-0.3)));if(dist<1.5&&v<2.5){if(!busy)startService(c);else tv=0}
   c.stuckT=v<1&&!c.pit?(c.stuckT||0)+dt:0;if(c.stuckT>5){c.stuckT=0;if(!busy&&inLaneZone(dc))startService(c);else c.served=true}}}if(G.state==='lights')tv=0;
@@ -2334,6 +2334,12 @@ function tcamTop(c){const m=c.m,g=m&&m.g;if(!g)return 1;if(g.userData.tcamTop!=n
  g.traverse(o=>{if(!o.isMesh||!o.geometry||o===m.helmet||o.parent===m.helmet)return;const pa=o.geometry.attributes&&o.geometry.attributes.position;if(!pa)return;M.multiplyMatrices(inv,o.matrixWorld);
   for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(M);if(v.x>-0.3&&v.x<0.3&&v.z>-0.45&&v.z<0.15&&v.y>top)top=v.y}});
  return g.userData.tcamTop=Math.min(top,1.6)}
+// how good each AI driver is: +1 = the fastest in the game, -1 = the slowest
+const TALENT={Kruger:1,Valen:0.85,Braga:0.7,Okafor:0.55,Sato:0.4,Larsen:0.25,Hale:0.1,Ishikawa:0,Moreau:-0.15,Lindqvist:-0.3,Desai:-0.45,Dlamini:-0.6,Novak:-0.8,Ferro:-1};
+function aiTalent(c){const t=clamp((TALENT[c.name]||0)+(Math.random()-0.5)*0.3,-1.15,1.15);c.tal=t;c.skill=Math.min(1,c.skill+0.035*t);c.gm=(c.gm||1)*(1+0.1*t)}
+// racing: a driver within about a second of the car ahead attacks, and one with a car right behind defends; both push harder
+function aiSkill(c,o,d){let k=c.skill;if(G.mode==='race'&&G.state==='race'&&!c.pitMode&&!c.fin&&c.tal!=null){const v=Math.max(c.v,20);
+  if(o&&d/v<1.1)k+=0.012+0.006*Math.max(0,c.tal);else{const[b,bd]=behindOnTrack(c,25);if(b&&bd/v<0.6)k+=0.008}}return Math.min(Math.max(c.skill,0.99),k)} // pushing stops just short of the limit, where cars start sliding
 function camera(dt){
  if(G.studio&&G.showcase){studioCam(dt);return}
  if(G.showcase){showcaseCam(dt);return}
@@ -5325,7 +5331,7 @@ function mpAIPlan(grid){const n=+S.mpAI|0;if(!n||(S.mpGame&&S.mpGame!=='race'))r
 function mpAddAI(cars,mp){const A=mp&&mp.ai;MP.pub&&(MP.pub.ai=null);MP.aiSeen=null;if(!A||!Array.isArray(A.w)||mp.game&&mp.game!=='race')return;
  const me=MP.room.myId(),host=me===A.hid,ai=A.w.slice(0,15).map(([ti,di],k)=>{const t=TEAMS[ti|0]||TEAMS[0],nm=DRIVERS[di|0]||('AI '+(k+1));
   const c=newCar(t,nm,nm.slice(0,3).toUpperCase(),false);c.aiK=k;
-  if(host){c.ai=true;c.skill=Math.min(1,(+A.sk||0.945)+((k*37)%7-3)*0.004);c.gm=+A.gm||1.05}else{c.remote=true;c.peer=A.hid;c.ai=false;c.buf=[]}return c});
+  if(host){c.ai=true;c.skill=+A.sk||0.945;c.gm=+A.gm||1.05;aiTalent(c)}else{c.remote=true;c.peer=A.hid;c.ai=false;c.buf=[]}return c});
  const hum=cars.slice(),N=Math.min(15,hum.length+ai.length),out=[];let a=0,h=0;
  for(let s=0;s<N;s++){if(A.sl.includes(s)&&a<ai.length)out.push(ai[a++]);else if(h<hum.length)out.push(hum[h++]);else if(a<ai.length)out.push(ai[a++])}
  while(h<hum.length&&out.length<15)out.push(hum[h++]);cars.length=0;cars.push(...out)}
