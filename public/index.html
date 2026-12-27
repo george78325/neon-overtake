@@ -1195,7 +1195,7 @@ function wall(off,y0,y1,mat,flip,us,filter){const pos=[],uv=[],n=T.n,fo=typeof o
 function inWater(x,z){const w=T&&T.water;if(!w)return false;const p=(x-(T.b.minx+T.b.maxx)/2)*w.u[0]+(z-(T.b.minz+T.b.maxz)/2)*w.u[1];return p>w.d0-6&&p<w.d1+6}
 function distToTrack(x,z){let b=1e18;for(let i=0;i<T.n;i+=3){const dx=x-T.px[i],dz=z-T.pz[i],d=dx*dx+dz*dz;if(d<b)b=d}return Math.sqrt(b)}
 function idxNear(i,c,r){let d=((i-c)%T.n+T.n)%T.n;if(d>T.n/2)d-=T.n;return Math.abs(d)<=r}
-function groundGeo(cx,cz,TH){const g=new THREE.PlaneGeometry(8000,8000,T.def.elev?300:150,T.def.elev?300:150),p=g.attributes.position,col=[];
+function groundGeo(cx,cz,TH){const sg=T.def.elev?(S.gfx>=1?420:300):150,g=new THREE.PlaneGeometry(8000,8000,sg,sg),p=g.attributes.position,col=[];
  for(let i=0;i<p.count;i++){const x=cx+p.getX(i),z=cz-p.getY(i),n1=fbm(x/420,z/420,4),n2=fbm(x/70,z/70,2);let r=0.92+0.1*n2,gg=1+0.08*n2,b=0.9;
   const dry=clamp((n1-0.45)*2.2,0,1),dark=clamp((0.42-n1)*2.5,0,1);r+=0.32*dry-0.15*dark;gg+=0.12*dry-0.12*dark;b-=0.15*dry;
   if(TH&&TH.sand){r=0.92+0.16*n1;gg=0.92+0.14*n1;b=0.9+0.1*n1}else{const fx=Math.floor((x+fbm(x/90,z/90,2)*60)/210),fz=Math.floor((z+fbm(z/90,x/90,2)*60)/170),fh=hash2(fx,fz);if(fh<0.18){r=1.32;gg=1.12;b=0.62}else if(fh<0.3){r=1.1;gg=0.86;b=0.66}else if(fh<0.42){r=1.12;gg=1.18;b=0.8}}
@@ -1211,7 +1211,7 @@ function buildTrackMesh(){
  T.pitSide=PS;const inCx=i=>PS&&relD(i)>=PIT.E0-4&&relD(i)<=PIT.X1+4,sideOK=s=>i=>!(s===PS&&inCx(i));
  if(PS){const gi=PS>0?0:1;for(let i=0;i<n;i++)if(inCx(i))T.grav[gi][i]=0}
  texGrass.repeat.set(160,160);
- const grassM=new THREE.MeshStandardMaterial({map:texGrass,roughness:1}),gm=new THREE.Mesh(groundGeo(cx,cz,TH),grassM);grassM.vertexColors=true;if(TH.sand){grassM.map=texSand;texSand.repeat.set(160,160)}gm.rotation.x=-Math.PI/2;gm.position.set(cx,-0.02,cz);gm.receiveShadow=true;G.add(gm);
+ const grassM=new THREE.MeshStandardMaterial({map:texGrass,roughness:1}),gm=new THREE.Mesh(groundGeo(cx,cz,TH),grassM);grassM.vertexColors=true;grassM.side=THREE.DoubleSide;if(TH.sand){grassM.map=texSand;texSand.repeat.set(160,160)}gm.rotation.x=-Math.PI/2;gm.position.set(cx,-0.02,cz);gm.receiveShadow=true;G.add(gm);
  const asph=new THREE.MeshStandardMaterial({map:texAsph,bumpMap:texAsph,bumpScale:0.02,roughness:.86,metalness:0});
  ribbon({a:-HW-0.4,b:HW+0.4,ya:0.02,mat:asph,uv:6});T.wetMats=[[asph,.86,asph.color.clone()],[grassM,1,grassM.color.clone()]];
  ribbon({a:i=>T.off[i]-1.4,b:i=>T.off[i]+1.4,ya:0.024,uv:6,mat:new THREE.MeshBasicMaterial({map:texRubber,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})});
@@ -2106,7 +2106,7 @@ function launch(c,vy,wr,wp,wh){if(c.air||c.remote)return;if(c===P&&G.tk)G.tk.fli
  crashFX(c.x,0.4,c.z,c.vx,c.vz,1,c);
  if(S.dmg&&G.mode!=='demo'){hurt(c,'fw',0,1);hurt(c,'fw',1,1);hurt(c,'rw',0,1);const w=2+(Math.random()*2|0);hurt(c,'sus',w,1);
   if(c.m&&c.m.wheels[w]&&c.m.wheels[w].visible){spawnDebris(c.m.wheels[w],c);c.m.wheels[w].visible=false}}
- if(c===P&&!c.ai){G.shake=1;G.slowT=G.mp?0:1.6;au.hit(40);toast('HUGE CRASH','',2);document.body.classList.add('cine')}else if(c===P)G.shake=1;
+ if(c===P&&!c.ai){G.shake=1;au.hit(40);toast('HUGE CRASH','',2);document.body.classList.add('cine')}else if(c===P)G.shake=1;
  if(c!==P&&P&&G.mode==='race')radio('Huge crash for '+fullName(c)+'!')}
 // the lowest point of the car, as a box, for its roll r and pitch p: how high the origin must sit to touch the ground
 function airGround(r,p){const cr=Math.cos(r),sr=Math.sin(r),cp=Math.cos(p),sp=Math.sin(p);return 1.0*Math.abs(cp*sr)+0.5*Math.abs(cp*cr)+2.4*Math.abs(sp)-0.5*cp*cr}
@@ -2138,7 +2138,7 @@ function hurt(c,part,i,amt){if(!S.dmg||c.sim||c.remote||amt<=0||c.pit||c.dnf||G.
 function retire(c){if(c.dnf)return;c.dnf=true;c.ai=true;c.box=false;c.sm=false;c.ovtOn=false;c.boost=false;
  if(c===P){if(G.state!=='results'){toast('RETIRED','Too much damage to continue',2.5);G.resT=6}}else if(G.mode==='race'&&P)radio(c.name+' has retired.');vscStart()}
 function wallHit(c,vn,s,bi){if(c===P&&vn>3&&G.tk)G.tk.lapContact=true;if(vn>4&&!c.remote&&nearCam(c.x,c.z))crashFX(c.x+T.nx[bi]*s*0.9,0.35,c.z+T.nz[bi]*s*0.9,c.vx,c.vz,clamp((vn-4)/30,0,1),c);
- if(vn>36&&!c.air&&G.mode==='race'&&G.state==='race'&&Math.random()<0.6)launch(c,2.5+Math.random()*3,-s*(5+Math.random()*4),(Math.random()-.5)*2,(Math.random()-.5)*4);
+ if(vn>20&&!c.air&&!c.slide&&!c.remote&&G.mode==='race'&&G.state==='race'){if(vn>52&&Math.random()<0.3)launch(c,2+Math.random()*2.5,-s*(4+Math.random()*3),(Math.random()-.5)*1.5,(Math.random()-.5)*3);else slideStart(c,vn,-s)}
  if(vn<7)return;const sev=clamp((vn-7)/24,0,1)*0.85,sh=Math.sin(c.h),ch=Math.cos(c.h),wx=T.nx[bi]*s,wz=T.nz[bi]*s,fwd=wx*sh+wz*ch,side=wx*ch-wz*sh,L=side>0?0:1;
  if(fwd>0.55){hurt(c,'fw',0,sev*1.1);hurt(c,'fw',1,sev*1.1);if(sev>0.5){hurt(c,'sus',0,sev-0.4);hurt(c,'sus',1,sev-0.4)}}
  else if(fwd<-0.55){hurt(c,'rw',0,sev*1.1);hurt(c,'floor',0,sev*0.4);if(sev>0.5){hurt(c,'sus',2,sev-0.4);hurt(c,'sus',3,sev-0.4)}}
@@ -2152,7 +2152,7 @@ const nearCam=(x,z)=>(x-cam.position.x)**2+(z-cam.position.z)**2<260*260;
 // a very big hit can launch a car: riding over the car in front, or being T-boned into a roll
 function bigHit(c,nx,nz,rv){if(c.air||c.remote||c.pit||c.ghostT)return;const fwd=nx*Math.sin(c.h)+nz*Math.cos(c.h),side=nx*Math.cos(c.h)-nz*Math.sin(c.h);
  if(fwd>0.55&&Math.random()<0.8)launch(c,3.5+(rv-20)*0.18+Math.random()*2.5,(Math.random()-.5)*7,-(2.5+Math.random()*3.5),(Math.random()-.5)*2.5);
- else if(Math.abs(side)>0.6&&rv>23&&Math.random()<0.55)launch(c,2.5+Math.random()*2.5,-Math.sign(side)*(5+Math.random()*4),(Math.random()-.5)*1.5,(Math.random()-.5)*3)}
+ else if(Math.abs(side)>0.6&&rv>23&&Math.random()<0.75){if(rv>40&&Math.random()<0.25)launch(c,2.5+Math.random()*2,-Math.sign(side)*(5+Math.random()*3),(Math.random()-.5)*1.5,(Math.random()-.5)*3);else slideStart(c,rv,-Math.sign(side))}}
 function collide(){
  const cs=G.cars;for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){const a=cs[i],b=cs[j];if(a.remote&&b.remote)continue;if(a.ghostT||b.ghostT||a.rGhost||b.rGhost||a.air||b.air||a.rAir||b.rAir)continue;const ka=a.remote?0:b.remote?2:1,kb=b.remote?0:a.remote?2:1;const dx0=b.x-a.x,dz0=b.z-a.z;if(dx0*dx0+dz0*dz0>49)continue;if(T&&T.xc&&T.xc.some&&T.def.elev){let di2=Math.abs(a.idx-b.idx);di2=Math.min(di2,T.n-di2);if(di2>60)continue}
   for(const sa of[1.4,-1.4])for(const sb of[1.4,-1.4]){const ax=a.x+Math.sin(a.h)*sa,az=a.z+Math.cos(a.h)*sa,bx=b.x+Math.sin(b.h)*sb,bz=b.z+Math.cos(b.h)*sb;
@@ -2222,10 +2222,10 @@ function step(dt){G.sdt=dt;
  if(G.vsc>0){G.vsc-=dt;if(G.vsc<=4&&!G.vscEnd){G.vscEnd=true;toast('VSC ENDING','Get ready',1.5)}if(G.vsc<=0){G.vsc=0;toast('GREEN FLAG','Racing resumes',1.2)}}
  RP.acc+=dt;if(RP.acc>=1/RP.hz){RP.acc-=1/RP.hz;recFrame()}
  slipstream();
- for(const c of G.cars){if(c.remote){remoteUpd(c,dt);continue}if(c.air){airUpd(c,dt);continue}if(c.ghostT)ghostUpd(c,dt);if(c.pit){pitServe(c,dt);continue}if(c.ai)ai(c,dt);else{readInput(dt);assistInput(c,dt)}physics(c,dt)}
+ for(const c of G.cars){if(c.remote){remoteUpd(c,dt);continue}if(c.air){airUpd(c,dt);continue}if(c.slide){slideUpd(c,dt);continue}if(c.ghostT)ghostUpd(c,dt);if(c.pit){pitServe(c,dt);continue}if(c.ai)ai(c,dt);else{readInput(dt);assistInput(c,dt)}physics(c,dt)}
  collide();
  for(const c of G.cars)if(!c.pit&&!c.remote&&!(c.air&&c.air.rest))trackUpd(c);
- if(P&&!P.ai&&!P.autoPit&&!P.fin&&!P.dnf&&T.pitSide&&(P.box||P.inCx)){const d=relD(P.idx);if(d>(P.box?PIT.E0-170:PIT.E0)&&d<PIT.E1){P.autoPit=true;P.ai=true;P.skill=0.9;P.box=true;P.pitMode=true;P.served=false;P.lane=P.laneT=0;P.sm=false;P.boost=false;G.camPos=null;G.pitCam=null;document.body.classList.add('cine');
+ if(P&&!P.ai&&!P.autoPit&&!P.fin&&!P.dnf&&T.pitSide&&P.inCx){const d=relD(P.idx);if(d>PIT.E0-20&&d<PIT.E1){P.autoPit=true;P.ai=true;P.skill=0.9;P.box=true;P.pitMode=true;P.served=false;P.lane=P.laneT=0;P.sm=false;P.boost=false;G.camPos=null;G.pitCam=null;document.body.classList.add('cine');
    if(!G.nextTyre)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));toast('PIT ENTRY','The car drives itself to your box — pick tyres with 1–5',2)}}
  if(P&&P.autoPit&&!P.pit){const d=relD(P.idx);if((P.served&&d>PIT.X1-30&&d<PIT.X1+200)||(!P.pitMode)){P.autoPit=false;P.ai=!!P.fin;P.pitMode=false;document.body.classList.remove('cine');G.camPos=null;P.in.steer=0;if(!P.fin)toast('YOUR CONTROL','',1)}}
  if(P&&!P.ai&&!P.pit&&!P.served&&P.inLane){const t=teamIdx(P),dc=relD(P.idx);if(Math.abs(dc-PIT.BOXES[t])<4&&Math.abs(P.lat*T.pitSide-PIT.BOX)<2.4&&P.v<14){if(G.boxBusy[t]&&G.boxBusy[t]!==P){if(msgT<=0)toast('BOX OCCUPIED','Wait for your teammate',0.8)}else startService(P)}}
@@ -2313,7 +2313,7 @@ function hud(dt){
  lightsEl.classList.toggle('hide',G.state!=='lights'||!!G.intro);
  if(G.state==='lights'){lampEls.forEach((e,i)=>e.querySelectorAll('i').forEach(x=>x.classList.toggle('on',i<G.litN)));if(G.litN!==G.lastLit){if(G.litN>0)au.beep(false);G.lastLit=G.litN}}
  if(T.lamps)T.lamps.forEach(l=>l.m.material.color.setHex(G.state==='lights'&&l.i<G.litN?0xff2200:0x300808));
- if(G.state==='race'&&G.mode!=='tag'&&G.mode!=='ball'&&P.v>6&&!P.ai&&!P.pit){const dp=Math.sin(P.h)*T.tx[P.idx]+Math.cos(P.h)*T.tz[P.idx];if(dp<-0.3){G.wrongT+=dt;if(G.wrongT>1&&msgT<=0.1)toast('WRONG WAY','Press R to reset',1)}else G.wrongT=0}
+ if(G.state==='race'&&G.mode!=='tag'&&G.mode!=='ball'&&P.v>6&&!P.ai&&!P.pit&&!P.slide&&!P.air){const dp=Math.sin(P.h)*T.tx[P.idx]+Math.cos(P.h)*T.tz[P.idx];if(dp<-0.3){G.wrongT+=dt;if(G.wrongT>1&&msgT<=0.1)toast('WRONG WAY','Press R to reset',1)}else G.wrongT=0}
  hudT-=dt;if(hudT>0)return;hudT=0.2;
  const st=standings(),lead=st[0];
  if(G.mode==='race'){
@@ -2341,6 +2341,27 @@ function aiTalent(c){const t=clamp((TALENT[c.name]||0)+(Math.random()-0.5)*0.3,-
 // racing: a driver within about a second of the car ahead attacks, and one with a car right behind defends; both push harder
 function aiSkill(c,o,d){let k=c.skill;if(G.mode==='race'&&G.state==='race'&&!c.pitMode&&!c.fin&&c.tal!=null){const v=Math.max(c.v,20);
   if(o&&d/v<1.1)k+=0.012+0.006*Math.max(0,c.tal);else{const[b,bd]=behindOnTrack(c,25);if(b&&bd/v<0.6)k+=0.008}}return Math.min(Math.max(c.skill,0.99),k)} // pushing stops just short of the limit, where cars start sliding
+// spin-and-slide crash: the car rebounds, spins (faster for harder hits) and slides to a stop on its tyres
+function slideStart(c,vn,dir){if(c.slide||c.air||c.pit||c.remote)return;const k=clamp((vn-20)/26,0,1);
+ c.slide={t:0,w:(dir||(Math.random()<0.5?-1:1))*(2.6+k*4.5+Math.random()*1.5),stopT:0};c.err=null;c.in.thr=0;c.in.brk=0;c.in.steer=0;c.sm=false;c.boost=false;c.vx*=0.82;c.vz*=0.82;
+ crashFX(c.x,0.4,c.z,c.vx,c.vz,0.7+0.3*k,c);
+ if(S.dmg&&G.mode!=='demo'){const f=Math.random()<0.5?0:1;hurt(c,'fw',f,0.5+0.5*k);if(k>0.4)hurt(c,'rw',0,0.3+0.4*k);const w=Math.random()*4|0;hurt(c,'sus',w,0.35+0.5*k);
+  if(k>0.55&&c.m&&c.m.wheels[w]&&c.m.wheels[w].visible&&!c.dnf){spawnDebris(c.m.wheels[w],c);c.m.wheels[w].visible=false;hurt(c,'sus',w,1)}}
+ if(c===P&&!c.ai){G.shake=1;au.hit(30+vn*0.4);toast('BIG CRASH','',1.6)}else if(c===P)G.shake=0.8;
+ if(c!==P&&P&&G.mode==='race'&&k>0.3)radio('Big crash for '+fullName(c)+'!')}
+function slideUpd(c,dt){const S_=c.slide;S_.t+=dt;const sp=Math.hypot(c.vx,c.vz);
+ const ox=c.x,oz=c.z,sh0=Math.sin(c.h),ch0=Math.cos(c.h);
+ c.h+=S_.w*dt;S_.w*=Math.exp(-dt*(sp<8?2.6:1.2));
+ const dec=(c.surf>=2?6.5:8.5)*dt+sp*0.012*dt;if(sp>dec){c.vx-=c.vx/sp*dec;c.vz-=c.vz/sp*dec}else c.vx=c.vz=0;
+ c.x+=c.vx*dt;c.z+=c.vz*dt;c.v=Math.hypot(c.vx,c.vz);c.vf=c.v*Math.cos(Math.atan2(c.vx,c.vz)-c.h);c.steer=0;
+ if(c.v>4&&nearCam(c.x,c.z)){const sh=Math.sin(c.h),ch=Math.cos(c.h);for(const q of[-0.75,0.75])skid(ox-sh0*1.6+ch0*q,oz-ch0*1.6-sh0*q,c.x-sh*1.6+ch*q,c.z-ch*1.6-sh*q);
+  if(Math.random()<0.6)emit(c.x,0.3,c.z,c.vx*0.3+(Math.random()-.5)*2,0.6+Math.random(),c.vz*0.3+(Math.random()-.5)*2,1.2+Math.random(),0.9,2.6,0.75,0.75,0.75,0.28);
+  if(Math.random()<0.25)emit(c.x,0.15,c.z,c.vx*0.5+(Math.random()-.5)*6,0.5+Math.random()*2,c.vz*0.5+(Math.random()-.5)*6,0.3,0.12,-1,1,0.7,0.2,1)}
+ if(c.v<1.2&&Math.abs(S_.w)<0.7){c.vx=c.vz=0;c.v=c.vf=0;S_.stopT+=dt;if(S_.stopT>0.8||c.dnf){c.slide=null;if(c.dnf)return;
+   const i=fullIdx(c),th=Math.atan2(T.tx[i],T.tz[i]);let dh=((c.h-th)%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;
+   if(Math.abs(dh)>1.9||Math.abs(c.lat)>HW+KERB+4){c.x=T.px[i];c.z=T.pz[i];c.h=th;c.valid=false;ghostStart(c)} // facing backwards or out in the run-off: back on track
+   if(c===P&&!G.outro&&!G.pitCam)document.body.classList.remove('cine')}}
+ if(S_.t>7){c.slide=null}}
 function camera(dt){
  if(G.studio&&G.showcase){studioCam(dt);return}
  if(G.showcase){showcaseCam(dt);return}
@@ -4998,7 +5019,9 @@ function hOnNow(){return !NOHILLS&&HM.ok&&HM.T===T&&!G.showcase&&!G.studio&&G.mo
   // two strips per side (so they follow the ground), never reaching over another part of the circuit
   const VR=(i,s)=>T.vr?T.vr[s][i]:WLs(i,s)+30,mid=(i,s)=>Math.min(WLs(i,s)+8,VR(i,s));
   ribbon({a:HW+3.95,b:i=>mid(i,0),ya:-0.012,yb:-0.15,mat:vm,uv:40});ribbon({a:i=>-mid(i,1),b:-HW-3.95,ya:-0.15,yb:-0.012,mat:vm,uv:40});
-  ribbon({a:i=>mid(i,0),b:i=>VR(i,0),ya:-0.15,yb:-0.5,mat:vm,uv:40,filter:i=>VR(i,0)-mid(i,0)>1});ribbon({a:i=>-VR(i,1),b:i=>-mid(i,1),ya:-0.5,yb:-0.15,mat:vm,uv:40,filter:i=>VR(i,1)-mid(i,1)>1});
+  ribbon({a:i=>mid(i,0),b:i=>VR(i,0),ya:-0.15,yb:-0.5,mat:vm,uv:40,filter:i=>VR(i,0)-mid(i,0)>1});vm.side=THREE.DoubleSide;
+  {const SK=16,ok=(i,s)=>{if(BRi(i))return false;const sg=s?-1:1,L=VR(i,s)+SK,x=T.px[i]+T.nx[i]*sg*L,z=T.pz[i]+T.nz[i]*sg*L;return hmDist(x,z)>L-3};
+   ribbon({a:i=>VR(i,0),b:i=>VR(i,0)+SK,ya:-0.5,yb:-40,mat:vm,uv:40,filter:i=>ok(i,0)});ribbon({a:i=>-VR(i,1)-SK,b:i=>-VR(i,1),ya:-40,yb:-0.5,mat:vm,uv:40,filter:i=>ok(i,1)})}ribbon({a:i=>-VR(i,1),b:i=>-mid(i,1),ya:-0.5,yb:-0.15,mat:vm,uv:40,filter:i=>VR(i,1)-mid(i,1)>1});
   const TH=THEMES[T.def.th]||{};if(TH.paved){vm.map=null;vm.color.setHex(TH.paved);vm.needsUpdate=true}
   // Monaco's tunnel: walls, a roof and strip lights; the car can't go wider than the tunnel
   if(T.def.tunnel){const [f0,f1]=T.def.tunnel,inT=i=>i/T.n>=f0&&i/T.n<=f1,tw=new THREE.MeshStandardMaterial({color:0x5a5650,roughness:.9,side:THREE.DoubleSide}),tl=new THREE.MeshBasicMaterial({color:0xffe2a8});
