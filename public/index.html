@@ -2100,6 +2100,7 @@ function ai(c,dt){
  const gap=o?d/Math.max(v,20):99,[b,bd]=behindOnTrack(c,30);
  if(c.ovtOK&&c.ovtE>0&&!c.ovtOn&&gap<1.0&&straight&&!(G.vsc>0))c.ovtOn=true;
  c.boost=c.in.thr>0.9&&v>35&&((gap<0.8&&c.soc>1.2)||(b&&bd/Math.max(v,20)<0.5&&c.soc>1.6));
+ if(c.ersSmart&&!c.boost&&c.in.thr>0.9&&v>30&&Math.abs(c.in.steer)<0.25&&c.soc>0.5&&!(G.vsc>0)&&!c.pitMode)c.boost=true; // fast drivers deploy on every straight
 }
 function launch(c,vy,wr,wp,wh){if(c.air||c.remote)return;if(c===P&&G.tk)G.tk.flipped=true;c.air={y:0,vy:Math.min(vy,10),r:0,p:0,wr,wp,wh,t:0,rest:false,hits:0};c.err=null;c.in.thr=0;c.in.brk=0;
  crashFX(c.x,0.4,c.z,c.vx,c.vz,1,c);
@@ -2336,7 +2337,7 @@ function tcamTop(c){const m=c.m,g=m&&m.g;if(!g)return 1;if(g.userData.tcamTop!=n
  return g.userData.tcamTop=Math.min(top,1.6)}
 // how good each AI driver is: +1 = the fastest in the game, -1 = the slowest
 const TALENT={Kruger:1,Valen:0.85,Braga:0.7,Okafor:0.55,Sato:0.4,Larsen:0.25,Hale:0.1,Ishikawa:0,Moreau:-0.15,Lindqvist:-0.3,Desai:-0.45,Dlamini:-0.6,Novak:-0.8,Ferro:-1};
-function aiTalent(c){const t=clamp((TALENT[c.name]||0)+(Math.random()-0.5)*0.3,-1.15,1.15);c.tal=t;c.skill=Math.min(1,c.skill+0.035*t);c.gm=(c.gm||1)*(1+0.1*t)}
+function aiTalent(c){const t=clamp((TALENT[c.name]||0)+(Math.random()-0.5)*0.3,-1.15,1.15);c.tal=t;c.ersSmart=t>0.7;c.skill=Math.min(1,c.skill+0.035*t);c.gm=(c.gm||1)*(1+0.1*t)}
 // racing: a driver within about a second of the car ahead attacks, and one with a car right behind defends; both push harder
 function aiSkill(c,o,d){let k=c.skill;if(G.mode==='race'&&G.state==='race'&&!c.pitMode&&!c.fin&&c.tal!=null){const v=Math.max(c.v,20);
   if(o&&d/v<1.1)k+=0.012+0.006*Math.max(0,c.tal);else{const[b,bd]=behindOnTrack(c,25);if(b&&bd/v<0.6)k+=0.008}}return Math.min(Math.max(c.skill,0.99),k)} // pushing stops just short of the limit, where cars start sliding
@@ -5297,7 +5298,7 @@ MODEINFO.ranked=['Ranked','Climb your rating against rated AI','Race 14 AI drive
 if(S.mode==='weekly'){S.mode='race';store.set('set',S)}
 const rankedOn=()=>S.mode==='race'&&!!S.ranked&&!G.mp;
 // rating → how good the AI drives. 700 ≈ Rookie, 1000 ≈ Pro, 1300 ≈ Legend, and it keeps getting harder above that
-function rtSkill(r){const t=(r-1000)/300;return{skill:clamp(0.945+0.042*t,0.85,1),gm:clamp(1.05+0.05*t,0.93,1.25)}}
+function rtSkill(r){const t=(r-1000)/300,hi=clamp((r-1200)/300,0,1.2);return{skill:clamp(0.945+0.042*t,0.85,1),gm:clamp(1.05+0.05*t,0.93,1.25)+0.21*hi,tal:clamp(t,-1,1.2),ers:r>=1200,up:Math.round(UPMAX*clamp((r-1050)/400,0,1))}}
 {const _rm=renderMenu;renderMenu=function(){_rm();const rb=document.querySelector('#modeSel [data-v=ranked]'),race=document.querySelector('#modeSel [data-v=race]');if(!rb)return;
  const on=S.mode==='race'&&!!S.ranked;rb.classList.toggle('on',on);if(on&&race)race.classList.remove('on');
  if(on){const me=Math.round(progGet().rating||1000);$('mSum').innerHTML=['Ranked',TRACKS[S.track].name,S.laps+' laps','Your rating '+me,'14 rated AI'].map(x=>'<span>'+esc(x)+'</span>').join('');$('go').textContent='RANKED · LIGHTS OUT';
@@ -5307,7 +5308,7 @@ function rtSkill(r){const t=(r-1000)/300;return{skill:clamp(0.945+0.042*t,0.85,1
   const me=Math.round(progGet().rating||1000),ai=G.cars.filter(c=>c!==P),n=ai.length;
   // spread from about 300 below to 300 above your rating, in a random order
   const offs=ai.map((_,i)=>-300+600*i/Math.max(1,n-1)+(Math.random()-0.5)*60);for(let i=offs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[offs[i],offs[j]]=[offs[j],offs[i]]}
-  ai.forEach((c,i)=>{c.rt=Math.max(300,Math.round(me+offs[i]));const k=rtSkill(c.rt);c.skill=k.skill;c.gm=k.gm});G.ranked={me}}else if(mode==='race')G.ranked=null}catch(e){console.warn('ranked',e)}return r}}
+  ai.forEach((c,i)=>{c.rt=Math.max(300,Math.round(me+offs[i]));const k=rtSkill(c.rt);c.skill=k.skill;c.gm=k.gm;c.tal=k.tal;c.ersSmart=k.ers;if(k.up){const u={};UPG.forEach(([q])=>u[q]=k.up);c.spec=upgSpec({s:c.spec},u)} /* rated 1100+ race upgraded cars: 1300 = level 5, 1400 = 7, 1450+ = fully upgraded */});G.ranked={me}}else if(mode==='race')G.ranked=null}catch(e){console.warn('ranked',e)}return r}}
 // after the race: same Elo maths as online, against every AI driver (penalties count)
 function rankedRating(){const p=progGet(),me=p.rating||1000,st=finalOrder(),mi=st.indexOf(P);let d=0,n=0;
  st.forEach((c,i)=>{if(c===P||!c.rt)return;const exp=1/(1+Math.pow(10,(c.rt-me)/400)),sc=P.dnf?0:c.dnf?1:i>mi?1:0;d+=sc-exp;n++});
