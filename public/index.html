@@ -269,6 +269,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <h3>Racing line</h3>
     <div class="seg" id="rlSel"><button data-v="1">On</button><button data-v="0">Off</button></div>
     <p class="mu asnote">Arrows on the ideal line. Green: full throttle. Yellow: lift off. Red: brake now.</p>
+    <h3>Radio tips</h3>
+    <div class="seg" id="tipSel"><button data-v="1">On</button><button data-v="0">Off</button></div>
+    <p class="mu asnote">Your engineer tells you when to use Straight Mode, when to overtake and when to defend.</p>
     <h3>Car damage</h3>
     <div class="seg" id="dmgSel"><button data-v="1">On</button><button data-v="0">Off</button></div>
     <h3>Graphics</h3>
@@ -1047,7 +1050,7 @@ const garage=()=>{const g=store.get('garage')||{};return Object.assign({credits:
 function refreshPlayerTeam(){const g=garage(),car=CARS.find(c=>c.id===g.sel)||CARS[0],lv=LIVERIES[g.liv%LIVERIES.length],t=TEAMS[PT];t.name=(g.name||'').trim()||'Your team';t.full=t.name;t.st=g.liv%4;t.c=lv[0];t.a=lv[1];t.car=car;
  try{if(T&&T.crewMats&&T.crewMats[PT]){const m=T.crewMats[PT];m.suit.color.setHex(t.c);m.helm.color.setHex(t.a);m.pad.color.setHex(t.c)}}catch(e){}}
 refreshPlayerTeam();
-const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,weather:'dry',quali:1,tyre:'A',gfx:1,assist:1,rline:1},store.get('set')||{});
+const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,weather:'dry',quali:1,tyre:'A',gfx:1,assist:1,rline:1,tips:1},store.get('set')||{});
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
@@ -1970,7 +1973,32 @@ function wxVisual(dt){if(G.studio){if(lensC.style.display!=='none')lensC.style.d
 /* ---------- race control: VSC, radio ---------- */
 function vscStart(){if(G.mode!=='race'||G.vsc>0||G.flag)return;G.vsc=22;G.vscEnd=false;toast('VIRTUAL SAFETY CAR','Slow down — no overtaking',2);radio('VSC deployed. Stay under the limit.')}
 const vscLim=i=>Math.min(T.vt[i]*0.62,40);
-let radioT=0;function radio(t){if(G.mode==='demo'||!P||G.sim)return;const el=$('radio');el.innerHTML='<b>TEAM RADIO</b>';el.appendChild(document.createTextNode(t));el.classList.add('show');radioT=5;au.beep(true)}
+let radioT=0;function radio(t,tip){if(G.mode==='demo'||!P||G.sim)return;if(!tip&&RC.hold>0&&!(G.vsc>0)){RC.q.push(t);return}const el=$('radio');el.innerHTML='<b>TEAM RADIO</b>';el.appendChild(document.createTextNode(t));el.classList.add('show');radioT=tip?3.5:5;RC.hold=tip?2.2:0;au.beep(true)}
+// race engineer: live calls for Straight Mode, overtaking and defending. It only speaks when you have not already done it yourself.
+// RC.hold keeps a call on screen long enough to read: ordinary messages wait in RC.q until it is over
+const RC={hold:0,q:[],acc:0,zt:0,said:false,skip:0,smT:-99,atkT:-99,defT:-99,detT:-99,dev:matchMedia('(pointer:coarse)').matches?'touch':'key'};
+const RCK={key:{sm:'press Space',ovt:'press Q',boost:'hold Shift'},touch:{sm:'tap AERO',ovt:'tap OVT',boost:'hold BOOST'},pad:{sm:'press A',ovt:'press X',boost:'hold B'}};
+function radioReset(){Object.assign(RC,{hold:0,q:[],acc:0,zt:0,said:false,skip:0,smT:-99,atkT:-99,defT:-99,detT:-99});$('radio').classList.remove('show')}
+function radioCoach(dt){
+ if(RC.hold>0)RC.hold-=dt;else if(RC.q.length&&radioT<2.5)radio(RC.q.shift());
+ RC.acc+=dt;if(RC.acc<0.1)return;const st=RC.acc;RC.acc=0;
+ if(!S.tips||!playing()||(G.mode!=='race'&&G.mode!=='tt')||G.vsc>0||P.fin||P.dnf||P.pit||P.inLane||P.air||P.slide||P.surf>=2)return;
+ const v=P.v,n=T.n,race=G.mode==='race',key=RCK[RC.dev],zone=!!T.drs[P.idx];
+ if(!zone){RC.zt=0;RC.said=false}else{RC.zt+=st;if(P.sm){RC.said=true;RC.skip=0}}
+ if(radioT>1.5||v<25)return;
+ let left=0;if(zone)while(left<n&&T.drs[(P.idx+left)%n])left++;const secs=left*T.ds/v,go=zone&&P.in.thr>0.5&&P.in.brk<0.3&&secs>2;
+ const wantSm=go&&!RC.said&&!P.sm&&RC.zt>0.3&&(RC.skip<4||G.time-RC.smT>45); // ignored four in a row: ease off
+ const side=q=>q>0?'left':'right';
+ if(race&&go&&RC.zt>0.3&&G.time>8&&G.time-RC.atkT>20){const[o,d]=aheadOnTrack(P,90),gap=o?d/v:99;
+  if(o&&d>6&&!o.inLane&&!o.pitMode){const ov=P.ovtOK&&P.ovtE>0&&!P.ovtOn&&gap<1,bo=!ov&&!P.ovtOn&&!P.boost&&gap<0.7&&P.soc>1;
+   if(ov||bo){const[b,bd]=nextBend(P),dl=P.lat-o.lat,q=Math.abs(dl)>1.8?dl:b&&Math.abs(o.lat+b*3.6)<HW-0.9?b:o.lat>0?-1:1,act=ov?key.ovt:key.boost;
+    RC.atkT=G.time;if(wantSm){RC.said=true;RC.smT=G.time}
+    radio(o.name+' is '+gap.toFixed(1)+'s ahead. '+(wantSm?key.sm[0].toUpperCase()+key.sm.slice(1)+', then '+act:'Overtake now, '+act)+' and pass on the '+side(q)+'.',true);return}}}
+ if(wantSm){RC.said=true;RC.skip++;RC.smT=G.time;radio('Straight Mode now, '+key.sm+'.',true);return}
+ if(race&&G.time>15&&G.time-RC.defT>40&&Math.abs(T.ks[P.idx])<0.004){const[b,d]=behindOnTrack(P,45);
+  if(b&&d>6&&!b.inLane&&!b.pitMode&&P.pf-b.pf<n/2&&d/v<0.6){const[q,qd]=nextBend(P);if(q&&qd>60){RC.defT=G.time;radio(b.name+' is '+(d/v).toFixed(1)+'s behind. Cover the inside, on the '+side(q)+'.',true);return}}}
+ // Overtake Mode is only given out within 1s at the detection point, so say so while there is still time to close up
+ if(race&&P.done>=1&&G.time-RC.detT>120){const m=((T.det-P.idx+n)%n)*T.ds/v,g=gapAhead(P);if(m>4&&m<9&&g>1&&g<1.7){RC.detT=G.time;const o=aheadOnTrack(P,300)[0];if(!o.inLane&&!o.pitMode)radio('Get within 1s of '+o.name+' by the last corner to unlock Overtake.',true)}}}
 
 /* ---------- replay ---------- */
 const RP={fr:[],acc:0,hz:20};
@@ -2022,7 +2050,7 @@ function fullIdx(c){let b=1e18,bi=0;for(let i=0;i<T.n;i++){const dx=c.x-T.px[i],
 function placeAt(c,i,lat,back,v){c.idx=i;c.x=T.px[i]+T.nx[i]*lat;c.z=T.pz[i]+T.nz[i]*lat;c.h=Math.atan2(T.tx[i],T.tz[i]);c.vx=Math.sin(c.h)*v;c.vz=Math.cos(c.h)*v;c.prog=-Math.round(back/T.ds);c.pf=c.prog;c.done=-1;c.sk=Math.floor(c.prog/(T.n/NSEC))}
 
 function setupSession(mode,grid,mp){
- clearCars();skidClear();clearDebris();G.mode=mode;G.vsc=0;G.vscEnd=false;G.quali=false;G.qTime=null;G.resFn=null;RP.fr=[];RP.acc=0;radioT=0;G.wxCall=0;G.replay=null;G.lastRadio={};G.newPB=false;refreshPlayerTeam();document.body.classList.remove('cine','intro','cockpit');G.intro=null;G.outro=null;G.earned=null;G.statsDone=false;$('tv').classList.add('hide');$('fin').classList.add('hide');$('confetti').innerHTML='';G.pitCam=null;G.boxBusy=TEAMS.map(()=>null);G.time=0;G.flag=false;G.order=[];G.fastest=null;G.rec=[];G.recT=0;G.lapList=[];G.resT=null;G.wrongT=0;
+ clearCars();skidClear();clearDebris();G.mode=mode;G.vsc=0;G.vscEnd=false;G.quali=false;G.qTime=null;G.resFn=null;RP.fr=[];RP.acc=0;radioT=0;radioReset();G.wxCall=0;G.replay=null;G.lastRadio={};G.newPB=false;refreshPlayerTeam();document.body.classList.remove('cine','intro','cockpit');G.intro=null;G.outro=null;G.earned=null;G.statsDone=false;$('tv').classList.add('hide');$('fin').classList.add('hide');$('confetti').innerHTML='';G.pitCam=null;G.boxBusy=TEAMS.map(()=>null);G.time=0;G.flag=false;G.order=[];G.fastest=null;G.rec=[];G.recT=0;G.lapList=[];G.resT=null;G.wrongT=0;
  rngS=(Date.now()%100000)+1;G.mp=mp||null;G.raceId=mp?mp.id:null;if(mp)rngS=(Math.abs(mp.seed|0)%2147483646)+1;
  if(mode==='tt'){
   applyProfile();P=newCar(TEAMS[PT],'You',profCode(),true);G.cars.push(P);placeAt(P,(T.n-Math.round(180/T.ds))%T.n,0,180,62);P.lapStart=0;P.soc=4;
@@ -2082,6 +2110,7 @@ for(const [id,k] of [['tL','L'],['tR','R'],['tB','B'],['tG','G'],['tE','E']]){co
 for(const [id,f] of [['tA',()=>tryAero()],['tO',()=>tryOvt()],['tX',()=>toggleBox()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 const isTouch=matchMedia('(pointer:coarse)').matches;if(isTouch)document.body.classList.add('touch');
 const padPrev={};
+addEventListener('keydown',()=>{RC.dev='key'});$('touch').addEventListener('pointerdown',()=>{RC.dev='touch'});
 let padBlocked=false; // some embedded previews forbid controllers: then play with keyboard/touch only
 // the target speed table for your car (also drives the racing line colours)
 function playerVT(c){return vtFor(tyreGrip(c)*c.spec.grip*[1.1,1.05,1][S.assist|0])}
@@ -2100,7 +2129,7 @@ function readInput(dt){
   const rt=gp.buttons[7]?gp.buttons[7].value:0,lt=gp.buttons[6]?gp.buttons[6].value:0;if(rt>0.05)thr=rt;if(lt>0.05)brk=lt;
   const edge=(i,f)=>{const p=!!(gp.buttons[i]&&gp.buttons[i].pressed);if(p&&!padPrev[i])f();padPrev[i]=p};
   edge(0,tryAero);edge(2,tryOvt);edge(3,cycleCam);edge(5,toggleBox);
-  if(gp.buttons[1]&&gp.buttons[1].pressed)boost=true}
+  if(gp.buttons[1]&&gp.buttons[1].pressed)boost=true;if(rt>0.05||lt>0.05||Math.abs(ax)>0.12)RC.dev='pad'}
  const I=P.in;
  I.thr+=clamp(thr-I.thr,-dt*8,dt*6);I.brk+=clamp(brk-I.brk,-dt*10,dt*10);
  if(analog)I.steer=st*Math.abs(st)*0.6+st*0.4;else{const r=(st===0||Math.sign(st)!==Math.sign(I.steer))?6:3.2;I.steer+=clamp(st-I.steer,-dt*r,dt*r)}
@@ -2427,6 +2456,7 @@ function step(dt){G.sdt=dt;
  for(const c of G.cars){if(c.remote){remoteUpd(c,dt);continue}if(c.air){airUpd(c,dt);continue}if(c.slide){slideUpd(c,dt);continue}slideCheck(c);if(c.slide||c.air)continue;if(c.ghostT)ghostUpd(c,dt);if(c.pit){pitServe(c,dt);continue}if(c.ai)ai(c,dt);else{readInput(dt);assistInput(c,dt)}physics(c,dt)}
  collide();
  for(const c of G.cars)if(!c.pit&&!c.remote&&!(c.air&&c.air.rest))trackUpd(c);
+ if(P)radioCoach(dt);
  if(P&&!P.ai&&!P.autoPit&&!P.fin&&!P.dnf&&T.pitSide&&P.gate){const d=relD(P.idx);P.gate=false;if(P.sideLane&&d<PIT.X0){P.autoPit=true;P.ai=true;P.skill=0.9;P.box=true;P.pitMode=true;P.served=false;P.lane=P.laneT=0;P.sm=false;P.boost=false;G.camPos=null;G.pitCam=null;document.body.classList.add('cine');
    if(!G.nextTyre)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));toast('PIT ENTRY','The car drives itself to your box — pick tyres with 1–5',2)}}
  if(P&&P.autoPit&&!P.pit){const d=relD(P.idx);if((P.served&&d>PIT.X1-30&&d<PIT.X1+200)||(!P.pitMode)){P.autoPit=false;P.ai=!!P.fin;P.pitMode=false;document.body.classList.remove('cine');G.camPos=null;P.in.steer=0;if(!P.fin)toast('YOUR CONTROL','',1)}}
@@ -3172,7 +3202,7 @@ function trackSVG(def){const c=trackCurve(def),p=c.getSpacedPoints(120);let a=1e
 $('trkSel').innerHTML=TRACKS.slice(0,NTRK).map((t,i)=>`<button data-v="${i}">${trackSVG(t)}<b>${t.name}</b><small>${t.sub}</small></button>`).join('');
 function renderMenu(){
  const mark=(id,val)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(val)));
- mark('trkSel',S.track);mark('modeSel',S.mode);mark('lapSel',S.laps);mark('diffSel',S.diff);mark('dmgSel',S.dmg);mark('qSel',S.quali);mark('tySel',S.tyre);mark('gfxSel',S.gfx);mark('asSel',S.assist);mark('rlSel',S.rline);$('asNote').textContent=['Brakes for you before corners, keeps the car stable and steers along the racing line when you let go.','Brakes for you only when you are far too fast, and catches slides.','No help: real 2026 grip and braking, all down to you.'][S.assist|0];
+ mark('trkSel',S.track);mark('modeSel',S.mode);mark('lapSel',S.laps);mark('diffSel',S.diff);mark('dmgSel',S.dmg);mark('qSel',S.quali);mark('tySel',S.tyre);mark('gfxSel',S.gfx);mark('asSel',S.assist);mark('rlSel',S.rline);mark('tipSel',S.tips);$('asNote').textContent=['Brakes for you before corners, keeps the car stable and steers along the racing line when you let go.','Brakes for you only when you are far too fast, and catches slides.','No help: real 2026 grip and braking, all down to you.'][S.assist|0];
  const m=S.mode;$('raceOpts').classList.toggle('hide',m==='tt');$('trkWrap').classList.toggle('hide',m==='champ');renderMyCar();
  const cb=$('champBox');cb.classList.toggle('hide',m!=='champ');
  if(m==='champ'){const ch=store.get('champ');if(ch&&ch.round<NR){const ld=Object.entries(ch.pts).sort((a,b)=>b[1]-a[1])[0];
@@ -3190,7 +3220,7 @@ function renderMenu(){
 const pick=(id,key,num)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;store.set('set',S);renderMenu();
  if(key==='gfx')applyGfx();if(key==='tod')applyTOD(S.tod);
  if(key==='track'&&T.def!==TRACKS[S.track]){buildTrack(S.track);setupSession('demo')}});
-pick('trkSel','track',1);pick('modeSel','mode',0);pick('dmgSel','dmg',1);pick('lapSel','laps',1);pick('diffSel','diff',1);pick('qSel','quali',1);pick('tySel','tyre',0);pick('gfxSel','gfx',1);pick('asSel','assist',1);pick('rlSel','rline',1);
+pick('trkSel','track',1);pick('modeSel','mode',0);pick('dmgSel','dmg',1);pick('lapSel','laps',1);pick('diffSel','diff',1);pick('qSel','quali',1);pick('tySel','tyre',0);pick('gfxSel','gfx',1);pick('asSel','assist',1);pick('rlSel','rline',1);pick('tipSel','tips',1);
 
 var XS;
 /* ===================== PROGRESSION: XP, levels, unlocks, achievements, daily challenges, streaks, rivals ===================== */
