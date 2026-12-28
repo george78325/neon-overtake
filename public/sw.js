@@ -1,7 +1,7 @@
 // Neon Overtake app helper. Online it always fetches the newest version of the game first, so updates arrive straight away.
 // It keeps a copy of the game (and the 3D engine and fonts it loads) so the installed app can still open for solo play offline.
 const CACHE = 'neon-overtake-v1';
-const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
+const SHELL = ['/', '/people.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
 const ENGINE = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'; // the 3D engine, saved up front so the app opens offline
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all([c.addAll(SHELL),
   fetch(new Request(ENGINE, { mode: 'no-cors' })).then(res => c.put(ENGINE, res)).catch(() => {})])).then(() => self.skipWaiting())); });
