@@ -273,7 +273,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="seg" id="dmgSel"><button data-v="1">On</button><button data-v="0">Off</button></div>
     <h3>Graphics</h3>
     <div class="seg" id="gfxSel"><button data-v="1">High</button><button data-v="0">Fast</button></div>
-    <p id="safeNote" class="hide" style="margin:8px 0;color:#ffd21a;font-size:14px;line-height:1.4"><span></span> <button type="button" onclick="store.set('safeGfx',0);location.reload()">Try full lighting again</button></p>
+    <p id="safeNote" class="hide" style="margin:8px 0;color:#ffd21a;font-size:14px;line-height:1.4"><span></span> <button type="button" onclick="store.set('safeGfx2',0);location.reload()">Try full graphics again</button></p>
+    <p id="gfxVer" style="margin:8px 0;color:var(--muted);font-size:13px;line-height:1.4"></p>
     <h3>Controls</h3>
     <div class="keys">
      <div><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Drive</span></div>
@@ -1048,6 +1049,26 @@ function refreshPlayerTeam(){const g=garage(),car=CARS.find(c=>c.id===g.sel)||CA
 refreshPlayerTeam();
 const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,weather:'dry',quali:1,tyre:'A',gfx:1,assist:1,rline:1},store.get('set')||{});
 
+// SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
+// Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
+const VERSION='28 Dec, version 3';
+let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
+/* ---------- glows ---------- */
+// The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
+// lights, exhaust flames, the sun, lamps, name tags). With an empty matrix their size was undefined: Macs drew nothing,
+// Windows PCs drew every glow over the whole screen, so the picture went yellow and white. Here a glow is an ordinary flat
+// panel, turned to face the camera just before it is drawn, with a material that does get the matrix.
+{const geo=(y)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-.5,y-.5,0,.5,y-.5,0,.5,y+.5,0,-.5,y+.5,0]),3));
+  g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array([0,0,1,0,1,1,0,1]),2));g.setIndex([0,1,2,0,2,3]);return g},G0=geo(0),G1=geo(.5);
+ THREE.SpriteMaterial=function(o){return new THREE.MeshBasicMaterial(Object.assign({transparent:true,side:THREE.DoubleSide},o))};
+ class Glow extends THREE.Mesh{constructor(a,b){super(G0,b||a);this.isGlow=true;this.isGlowOff();
+   Object.defineProperty(this,'castShadow',{get:()=>false,set:()=>{}})} // never throws a shadow
+  isGlowOff(){if(SAFE)this.layers.mask=0}
+  standing(){this.geometry=G1;return this} // the bottom edge sits on the spot, not the middle
+  raycast(){}
+  onBeforeRender(r,sc,cm){const e=this.matrixWorld.elements,c=cm.matrixWorld.elements,x=Math.hypot(e[0],e[1],e[2]),y=Math.hypot(e[4],e[5],e[6]);
+   e[0]=c[0]*x;e[1]=c[1]*x;e[2]=c[2]*x;e[4]=c[4]*y;e[5]=c[5]*y;e[6]=c[6]*y;e[8]=c[8];e[9]=c[9];e[10]=c[10]}}
+ THREE.Sprite=Glow}
 /* ---------- renderer ---------- */
 const canvas=$('gl');
 const R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
@@ -1106,9 +1127,7 @@ void main(){float ph=vU.x*6.2831853,th=(1.-vU.y)*3.14159265;vec3 d=vec3(-cos(ph)
 const envScene=new THREE.Scene(),envSky=skyDome(50,true),envSun=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshBasicMaterial());envScene.add(envSky,envSun);
 const pmrem=new THREE.PMREMGenerator(R);
 let envRain=0;
-// SAFE 1: no reflections from the sky, plain soft light instead. SAFE 2: also a plain sky and no shadows. Picked by itself, see gfxWatch
-let SAFE=(()=>{const q=/[?&]safe=([012])/.exec(location.search);if(q){store.set('safeGfx',+q[1]);return +q[1]}return store.get('safeGfx')|0})();
-function buildEnv(){if(SAFE){scene.environment=null;return}const t=TODV;envRain=(typeof G!=='undefined'&&G.rain)||0;SKYU.rain.value=envRain;SKYU.gnd.value.set(t.night?0x0b0d12:0x3a4030);const k=1-0.93*Math.min(1,envRain*1.6);envSun.material.color.set(t.sunCol).multiplyScalar((t.night?3:14)*k);envSun.position.set(...t.dir).normalize().multiplyScalar(45);const old=scene.environment,fog=envScene.fog;scene.environment=pmrem.fromScene(envScene,0.02).texture;if(old)old.dispose()}
+function buildEnv(){if(SAFE>1){scene.environment=null;return}const t=TODV;envRain=(typeof G!=='undefined'&&G.rain)||0;SKYU.rain.value=envRain;SKYU.gnd.value.set(t.night?0x0b0d12:0x3a4030);const k=1-0.93*Math.min(1,envRain*1.6);envSun.material.color.set(t.sunCol).multiplyScalar((t.night?3:14)*k);envSun.position.set(...t.dir).normalize().multiplyScalar(45);const old=scene.environment,fog=envScene.fog;scene.environment=pmrem.fromScene(envScene,0.02).texture;if(old)old.dispose()}
 
 function applyTOD(k){TODV=TODS[k]||TODS.day;const t=TODV;SUNDIR.set(...t.dir).normalize();SPRDIR.set(...(t.moon||t.dir)).normalize();
  bakeSky(t);sun.color.set(t.sunCol);hemi.color.set(t.hSky);hemi.groundColor.set(t.hGr);FOG_D.set(t.fog);FOG_W.set(t.night?0x14181f:0x9aa3a9);cloudBase.set(t.cloud);
@@ -1200,7 +1219,7 @@ const pGeo=new THREE.BufferGeometry();
 pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
 pGeo.setAttribute('alpha',new THREE.BufferAttribute(pAl,1));pGeo.setAttribute('size',new THREE.BufferAttribute(pSz,1));
 const pMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,vertexColors:true,uniforms:{sc:{value:400}},
- vertexShader:'attribute float alpha;attribute float size;uniform float sc;varying float vA;varying vec3 vC;void main(){vA=alpha;vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*sc/-mv.z;gl_Position=projectionMatrix*mv;}',
+ vertexShader:'attribute float alpha;attribute float size;uniform float sc;varying float vA;varying vec3 vC;void main(){vA=alpha;vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);float z_=-mv.z;gl_PointSize=z_>.05?clamp(size*sc/z_,0.,500.):0.;gl_Position=z_>.05?projectionMatrix*mv:vec4(2.,2.,2.,1.);}',
  fragmentShader:'varying float vA;varying vec3 vC;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);if(r>.5)discard;float f=1.-r*2.;gl_FragColor=vec4(vC,vA*f*f*1.4);}'});
 const pts=new THREE.Points(pGeo,pMat);pts.frustumCulled=false;scene.add(pts);
 function emit(x,y,z,vx,vy,vz,life,size,grow,r,g,b,a){const p=pData[pHead];pHead=(pHead+1)%PN;Object.assign(p,{x,y,z,vx,vy,vz,l:life,m:life,s:size,gr:grow,a});const i=pHead===0?PN-1:pHead-1;pCol[i*3]=r;pCol[i*3+1]=g;pCol[i*3+2]=b}
@@ -1527,7 +1546,7 @@ let WTX=null;
 function buildDestination(G,TH,cx,cz,Rt,u,along,r1,PS,di){
  if(!WTX){WTX=[windowTex(0),windowTex(1)];WTX.flat().forEach(t=>t.shared=true)}
  T.bldMats=[];T.glowMats=[];T.glowSpr=[];T.flood=[];
- const n=T.n,glowTex=texGlow,addGlow=(x,y,z,sc,col)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.position.set(x,y,z);sp.scale.set(sc,sc,1);sp.visible=false;G.add(sp);T.glowSpr.push(sp);return sp};
+ const n=T.n,glowTex=texLamp,addGlow=(x,y,z,sc,col)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.position.set(x,y,z);sp.scale.set(sc,sc,1);sp.visible=false;G.add(sp);T.glowSpr.push(sp);return sp};
  const face=(o,x,z)=>{o.rotation.y=Math.atan2(cx-x,cz-z)};
  // water: open harbour or a river with bridges
  if(T.water){const w=T.water,wm=new THREE.MeshStandardMaterial({color:TH.water==='sea'?0x1c3a50:0x2a4a52,roughness:0.12,metalness:0.25});
@@ -1684,6 +1703,7 @@ const matBlack=new THREE.MeshStandardMaterial({color:0x07070a,roughness:.6,side:
 const matBand={S:new THREE.MeshBasicMaterial({color:0xe8202a}),M:new THREE.MeshBasicMaterial({color:0xffd21a}),H:new THREE.MeshBasicMaterial({color:0xf2f2f2}),I:new THREE.MeshBasicMaterial({color:0x2bc24a}),W:new THREE.MeshBasicMaterial({color:0x2a7bff})};
 const texRef=ctex(16,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(255,30,30,0)');gr.addColorStop(.7,'rgba(255,40,40,.5)');gr.addColorStop(1,'rgba(255,90,80,.9)');g.fillStyle=gr;g.fillRect(0,0,w,h);const g2=g.createLinearGradient(0,0,w,0);g2.addColorStop(0,'rgba(0,0,0,1)');g2.addColorStop(.5,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,1)');g.globalCompositeOperation='destination-out';g.fillStyle=g2;g.fillRect(0,0,w,h)});
 const texGlow=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,80,60,.8)');gr.addColorStop(1,'rgba(255,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
+const texLamp=ctex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.12,'rgba(255,255,255,.55)');gr.addColorStop(.4,'rgba(255,255,255,.12)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
 // soft dark patch under the car, where the sky can't reach the road
 const matAO=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,opacity:.72,map:ctex(64,128,(g,w,h)=>{g.filter='blur(6px)';g.fillStyle='#000';g.fillRect(16,14,32,100);g.fillRect(9,24,46,18);g.fillRect(9,90,46,20)})});
 [matAO,matCarbon,matTyre,matRim,matHalo,matBlack,matTcamY,...Object.values(matBand)].forEach(m=>m.shared=true);
@@ -1924,6 +1944,7 @@ function weatherUpd(dt){const p=G.wxPlan;if(p){const t=G.time,tgt=t>p.start&&t<p
 const RN=2600,rPos=new Float32Array(RN*6),rGeo=new THREE.BufferGeometry();rGeo.setAttribute('position',new THREE.BufferAttribute(rPos,3));
 const rCol=new Float32Array(RN*6);for(let i=0;i<RN;i++){const b=0.75+Math.random()*0.25;rCol.set([0.55,0.6,0.65,b,b+0.02,b+0.05],i*6)}rGeo.setAttribute('color',new THREE.BufferAttribute(rCol,3));
 const rainMat=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false}),rainL=new THREE.LineSegments(rGeo,rainMat);rainL.frustumCulled=false;scene.add(rainL);
+rainL.material.userData.sky=1;rainL.material.customProgramCacheKey=()=>'rain';
 const rDrops=[];for(let i=0;i<RN;i++)rDrops.push([(Math.random()-.5)*70,Math.random()*32,(Math.random()-.5)*70,0.45+Math.random()*0.8,22+Math.random()*8]);
 const lensC=$('lens'),lx=lensC.getContext('2d'),lDrops=[];
 function lensUpd(dt){const r=G.mode==='demo'?0:G.rain,on=r>0.03&&$('menu').classList.contains('hide');if(!on&&!lDrops.length){if(lensC.style.display!=='none')lensC.style.display='none';return}lensC.style.display='block';
@@ -1938,7 +1959,7 @@ function lensUpd(dt){const r=G.mode==='demo'?0:G.rain,on=r>0.03&&$('menu').class
 function wxVisual(dt){if(G.studio){if(lensC.style.display!=='none')lensC.style.display='none';rainCloud.visible=false;return}lensUpd(dt);if(window.__sun){skyMesh.position.copy(cam.position);SKYU.rain.value=G.rain;if(Math.abs(G.rain-envRain)>0.4||(G.rain<0.02&&envRain>0.02))buildEnv();window.__sun.position.copy(cam.position).addScaledVector(SPRDIR,4200);window.__stars.position.copy(cam.position);window.__stars.material.opacity=1-G.rain;window.__sun.material.opacity=1-G.rain}const r=G.rain,w=G.wet;
  _wc.copy(FOG_D).lerp(FOG_W,r);scene.fog.color.copy(_wc);scene.background.copy(_wc);scene.fog.near=140-120*r;scene.fog.far=TODV.night?2600-1900*r:6200-5300*r;NU.uWet.value=w;NU.uSkyR.value.copy(scene.fog.color).convertSRGBToLinear().multiplyScalar(TODV.night?1.6:.72);
  sun.intensity=TODV.sunInt*(1-(TODV.night?0.3:0.85)*Math.min(1,r*1.25));R.toneMappingExposure=TODV.exp+0.12*r;rainCloud.opacity=r*0.95;rainCloud.visible=r>0.02;
- if(r>0.05&&dt>0&&T){const n=Math.min(40,r*S.gfx*900*dt+r*200*dt);for(let k=0;k<n;k++){const a=Math.random()*6.283,dd=2+Math.random()*28;emit(cam.position.x+Math.cos(a)*dd,0.05,cam.position.z+Math.sin(a)*dd,0,1.2,0,0.22,0.08,0.6,0.85,0.88,0.92,0.55*r)}}hemi.intensity=(TODV.hInt+0.55*r*(1-TODV.night))*(SAFE?SAFEK:1)+(SAFE?SAFEB:0);cloudMat.color.copy(cloudBase).multiplyScalar(1-0.45*r);
+ if(r>0.05&&dt>0&&T){const n=Math.min(40,r*S.gfx*900*dt+r*200*dt);for(let k=0;k<n;k++){const a=Math.random()*6.283,dd=2+Math.random()*28;emit(cam.position.x+Math.cos(a)*dd,0.05,cam.position.z+Math.sin(a)*dd,0,1.2,0,0.22,0.08,0.6,0.85,0.88,0.92,0.55*r)}}hemi.intensity=(TODV.hInt+0.55*r*(1-TODV.night))*(SAFE>1?SAFEK:1)+(SAFE>1?SAFEB:0);cloudMat.color.copy(cloudBase).multiplyScalar(1-0.45*r);
  if(T&&T.wetMats)for(const [m,r0,c0] of T.wetMats){m.roughness=r0-(r0-0.16)*w*0.9;m.color.copy(c0).multiplyScalar(1-0.38*w)}
  rainL.visible=r>0.02;if(!rainL.visible)return;rainMat.opacity=0.55*r;
  const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,f=G.replay?null:P,sx=f?f.vx*0.035:0,sz=f?f.vz*0.035:0,N=Math.floor(RN*Math.min(1,r*1.25)*(S.gfx?1:0.5));
@@ -2385,7 +2406,7 @@ function ghostStart(c){c.ghostT=3;setGhostLook(c,true)}
 function ghostUpd(c,dt){if(!c.ghostT)return;let near=false;for(const o of G.cars){if(o!==c&&!o.dnf&&Math.hypot(o.x-c.x,o.z-c.z)<7){near=true;break}}
  c.ghostT=Math.max(near&&c.ghostT<0.6?0.6:0,c.ghostT-dt);if(!c.ghostT)setGhostLook(c,false)}
 const ghostMats=new Map();
-function setGhostLook(c,on){if(!c.m||c.m.ghostOn===on)return;c.m.ghostOn=on;c.m.g.traverse(o=>{if(!o.material||o.isSprite)return;
+function setGhostLook(c,on){if(!c.m||c.m.ghostOn===on)return;c.m.ghostOn=on;c.m.g.traverse(o=>{if(!o.material||o.isGlow)return;
   if(on){o.userData.m0=o.material;let gm=ghostMats.get(o.material);if(!gm){gm=o.material.clone();gm.transparent=true;gm.opacity=Math.min(gm.opacity==null?1:gm.opacity,1)*0.32;gm.depthWrite=false;ghostMats.set(o.material,gm)}o.material=gm;o.userData.cs=o.castShadow;o.castShadow=false}
   else if(o.userData.m0){o.material=o.userData.m0;o.userData.m0=null;o.castShadow=!!o.userData.cs}});
  if(!on&&c.m.bands&&c.ty)c.m.bands.forEach(b=>b.material=matBand[c.ty.c])}
@@ -2534,7 +2555,7 @@ const v3=new THREE.Vector3(),look=new THREE.Vector3();
 var CHASE={d:7.2,h:3.0,la:16,ly:1.0}; // higher chase camera that looks further ahead
 function tcamTop(c){const m=c.m,g=m&&m.g;if(!g)return 1;if(g.userData.tcamTop!=null)return g.userData.tcamTop;
  g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),v=new THREE.Vector3();let top=0;
- g.traverse(o=>{if(!o.isMesh||!o.geometry||o===m.helmet||o.parent===m.helmet)return;const pa=o.geometry.attributes&&o.geometry.attributes.position;if(!pa)return;M.multiplyMatrices(inv,o.matrixWorld);
+ g.traverse(o=>{if(!o.isMesh||o.isGlow||!o.geometry||o===m.helmet||o.parent===m.helmet)return;const pa=o.geometry.attributes&&o.geometry.attributes.position;if(!pa)return;M.multiplyMatrices(inv,o.matrixWorld);
   for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(M);if(v.x>-0.3&&v.x<0.3&&v.z>-0.45&&v.z<0.15&&v.y>top)top=v.y}});
  return g.userData.tcamTop=Math.min(top,1.6)}
 // how good each AI driver is: +1 = the fastest in the game, -1 = the slowest
@@ -2685,10 +2706,10 @@ function crashPose(c,dt){let q=c.slide;const g=c.m.g,W=c.wOff;if(!q&&!c.pose&&!W
 const LOD={px:1,q:0,list:null,T:null};
 function lodPx(){LOD.px=innerHeight*0.5/Math.tan(cam.fov*Math.PI/360)*Math.min(R.getPixelRatio(),1.5)}
 const lodR=o=>{const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();return g.boundingSphere?g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis():1e9};
-function lodCar(c){const m=c.m;let L=m.lod;if(!L){m.g.updateMatrixWorld(true);L=m.lod={cut:-1,l:[]};m.g.traverse(o=>{if(!o.isMesh)return;const mt=o.material,inW=m.sts.some(t=>{for(let x=o.parent;x;x=x.parent)if(x===t)return true;return false});L.l.push([o,lodR(o)*(inW&&o!==(o.parent.children[0])||(mt&&mt.transparent)?0.4:1)])})}
+function lodCar(c){const m=c.m;let L=m.lod;if(!L){m.g.updateMatrixWorld(true);L=m.lod={cut:-1,l:[]};m.g.traverse(o=>{if(!o.isMesh||o.isGlow)return;const mt=o.material,inW=m.sts.some(t=>{for(let x=o.parent;x;x=x.parent)if(x===t)return true;return false});L.l.push([o,lodR(o)*(inW&&o!==(o.parent.children[0])||(mt&&mt.transparent)?0.4:1)])})}
  const p=cam.position,d=Math.hypot(c.x-p.x,c.z-p.z),cut=c===P||d<45?0:1.6*d/LOD.px;if(Math.abs(cut-L.cut)<L.cut*0.08||cut===L.cut)return;L.cut=cut;for(const e of L.l)e[0].layers.mask=e[1]<cut?2:1}
 // scenery and pit crew: a slice of the list each frame
-function lodScene(all){if(LOD.T!==T){LOD.T=T;LOD.q=0;LOD.list=[];T.group.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.frustumCulled&&o.geometry.attributes.position)LOD.list.push(o)});T.group.updateMatrixWorld(true)}
+function lodScene(all){if(LOD.T!==T){LOD.T=T;LOD.q=0;LOD.list=[];T.group.traverse(o=>{if(o.isMesh&&!o.isGlow&&!o.isInstancedMesh&&o.frustumCulled&&o.geometry.attributes.position)LOD.list.push(o)});T.group.updateMatrixWorld(true)}
  const l=LOD.list,n=all?l.length:Math.ceil(l.length/12),v=LOD.v||(LOD.v=new THREE.Vector3());for(let k=0;k<n&&l.length;k++){const o=l[LOD.q=(LOD.q+1)%l.length],r=(o.geometry.boundingSphere&&o.userData.lodR)||(o.userData.lodR=lodR(o));if(!o.geometry.boundingSphere)continue;v.copy(o.geometry.boundingSphere.center).applyMatrix4(o.matrixWorld);const d=Math.hypot(v.x-cam.position.x,v.z-cam.position.z)-r;o.layers.mask=d>60&&r*LOD.px<1.3*d?2:1}}
 function drawCars(dt){lodPx();const lp=LOD.p||(LOD.p=new THREE.Vector3(1e9,0,0));lodScene(lp.distanceToSquared(cam.position)>900);lp.copy(cam.position);for(const c of G.cars)if(c.m)lodCar(c);
  for(const c of G.cars){const m=c.m;let lift=0;if(c.pit){const p=1-c.pit.t/c.pit.stop;lift=0.09*(p<0.08?p/0.08:p>0.9?Math.max(0,(0.96-p)/0.06):1)}else if(!m.wheels[0].visible&&!c.wOff)m.wheels.forEach(w=>w.visible=true);const AP=c.air||c.rAir;m.g.position.set(c.x,AP?AP.y:lift,c.z);m.g.rotation.y=c.h;
@@ -2726,14 +2747,17 @@ function loop(t){requestAnimationFrame(loop);fpsGuard((t-last)/1000);let dt=Math
  tvTick(dt);rlUpd();
  if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T){acc+=dt;let n=0;while(acc>=STEP&&n<14){step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
  if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay;drawCars(fz?0:dt);camera(dt);if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(fz?0:dt);wxVisual(fz?0:dt);au.update();R.render(scene,cam);gfxWatch()}}
-// If most of the picture is pure white the graphics card can't cope with the lighting: switch to a simpler one straight away
+// If most of the picture is blown out (white, or yellow: red and green both at full) the graphics card is drawing something
+// wrong, so switch to simpler graphics, one step at a time. Good looks only slowly forgive bad ones, because the fault can flicker.
 const GW={n:0,bad:0,c:null};
-function gfxWatch(){if(G.studio||G.replay||++GW.n%(GW.n<240?12:180)||SAFE>=2)return;try{if(!GW.c){GW.c=document.createElement('canvas');GW.c.width=48;GW.c.height=27;GW.x=GW.c.getContext('2d',{willReadFrequently:true})}
-  GW.x.drawImage(R.domElement,0,0,48,27);const d=GW.x.getImageData(0,0,48,27).data;let w=0;for(let i=0;i<d.length;i+=4)if(d[i]>247&&d[i+1]>247&&d[i+2]>247)w++;
-  GW.bad=w>48*27*.4?GW.bad+1:0;if(GW.bad>=2){GW.bad=0;GW.n=0;gfxSafe(SAFE+1)}}catch(e){}}
-function gfxSafe(l){SAFE=l;store.set('safeGfx',l);let g='';try{const c=R.getContext(),x=c.getExtension('WEBGL_debug_renderer_info');g=x?c.getParameter(x.UNMASKED_RENDERER_WEBGL):''}catch(e){}store.set('safeGpu',g);console.warn('Simple lighting '+l+' switched on for this graphics card: '+g);
- buildEnv();applyGfx();if(l>1){skyMesh.visible=false}scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});safeNote()}
-function safeNote(){const e=$('safeNote');if(!e)return;e.classList.toggle('hide',!SAFE);if(SAFE)e.querySelector('span').textContent='Simple lighting is on, because this graphics card drew a white screen. '+(store.get('safeGpu')||'')}
+function gfxWatch(){if(G.studio||G.replay||++GW.n%(GW.n<600?10:90)||SAFE>=3)return;try{if(!GW.c){GW.c=document.createElement('canvas');GW.c.width=48;GW.c.height=27;GW.x=GW.c.getContext('2d',{willReadFrequently:true})}
+  GW.x.drawImage(R.domElement,0,0,48,27);const d=GW.x.getImageData(0,0,48,27).data;let w=0;for(let i=0;i<d.length;i+=4)if(d[i]>240&&d[i+1]>240)w++;
+  GW.bad=Math.max(0,GW.bad+(w>48*27*.4?1:-.34));if(GW.bad>=2){GW.bad=0;GW.n=0;gfxSafe(SAFE+1)}}catch(e){}}
+function gpuName(){try{const c=R.getContext(),x=c.getExtension('WEBGL_debug_renderer_info');return x?String(c.getParameter(x.UNMASKED_RENDERER_WEBGL)):''}catch(e){return''}}
+function gfxSafe(l){SAFE=l;store.set('safeGfx2',l);console.warn('Simple graphics '+l+' switched on for this graphics card: '+gpuName());
+ scene.traverse(o=>{if(o.isGlow)o.layers.mask=0});if(l>1){buildEnv();if(l>2)skyMesh.visible=false;applyGfx();scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}safeNote()}
+function safeNote(){const e=$('safeNote');if(!e)return;e.classList.toggle('hide',!SAFE);if(SAFE)e.querySelector('span').textContent='Simple graphics (step '+SAFE+' of 3) are on, because this PC drew a blown-out picture.';
+ $('gfxVer').textContent='Game '+VERSION+' · '+(gpuName().replace(/^ANGLE \(|\)$/g,'')||'graphics card unknown')}
 const SAFEK=1.4,SAFEB=0.85;
 
 /* ---------- flow / UI ---------- */
@@ -2825,7 +2849,7 @@ function studioMirror(objs){const mg=studio.userData.mirror;while(mg.children.le
 const SC={yaw:0.9,pitch:0.2,R:7.2,idle:0,drag:null,pts:new Map(),pinch:0};
 let stuSave=null;
 function studioOn(on){if(on&&!studio)studio=buildStudio();if(!studio)return;if(on===!!G.studio)return;G.studio=on;studio.visible=on;
- if(on){stuSave={env:scene.environment,fog:scene.fog,bg:scene.background.clone(),hemi:hemi.intensity};scene.environment=SAFE?null:studioEnvMap();scene.fog=null;scene.background.set(0x07080b);hemi.intensity=SAFE?1.1:0.12;sun.intensity=2.3;R.toneMappingExposure=1.0;SC.idle=0;SC.R=innerWidth>700?7.2:10.5}
+ if(on){stuSave={env:scene.environment,fog:scene.fog,bg:scene.background.clone(),hemi:hemi.intensity};scene.environment=SAFE>1?null:studioEnvMap();scene.fog=null;scene.background.set(0x07080b);hemi.intensity=SAFE>1?1.1:0.12;sun.intensity=2.3;R.toneMappingExposure=1.0;SC.idle=0;SC.R=innerWidth>700?7.2:10.5}
  else{scene.environment=stuSave.env;scene.fog=stuSave.fog;scene.background.copy(stuSave.bg);hemi.intensity=stuSave.hemi;cam.clearViewOffset();$('stuHint').classList.add('hide')}}
 function studioCam(dt){const x=STU.x,z=STU.z,y=STU.y;SC.idle+=dt;if(SC.idle>3.5&&!SC.drag)SC.yaw+=dt*0.16;
  const cp=Math.cos(SC.pitch);cam.position.set(x+Math.sin(SC.yaw)*cp*SC.R,y+0.55+Math.sin(SC.pitch)*SC.R,z+Math.cos(SC.yaw)*cp*SC.R);cam.lookAt(x,y+0.55,z);
@@ -3006,7 +3030,7 @@ function fpsGuard(raw){if(FPSG.stop||document.hidden||G.paused||G.mode==='demo'|
  FPSG.sum+=raw;if(++FPSG.n<30||FPSG.sum<2)return;const av=FPSG.sum/FPSG.n;FPSG.sum=FPSG.n=0;
  if(FPSG.prev&&av>FPSG.prev*0.93){FPSG.k/=0.85;FPSG.stop=true;R.setPixelRatio(gfxRatio());resize();return}
  FPSG.prev=0;if(av>0.0195&&gfxRatio()>0.7){FPSG.prev=av;FPSG.k*=0.85;R.setPixelRatio(gfxRatio());resize()}}
-function applyGfx(){R.setPixelRatio(gfxRatio());sun.castShadow=!!S.gfx&&SAFE<2;NU.uHQ.value=S.gfx?1:0;resize()}
+function applyGfx(){R.setPixelRatio(gfxRatio());sun.castShadow=!!S.gfx&&SAFE<3;NU.uHQ.value=S.gfx?1:0;resize()}
 function prep(){applyTOD(S.tod);au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();
  if(S.mode==='champ'){let ch=store.get('champ');if(ch&&ch.round>=NR){store.set('champ',null);ch=null}if(!ch){ch=champGet();ch.diff=S.diff;ch.laps=S.laps;store.set('champ',ch)}S.diff=ch.diff;S.laps=ch.laps;S.track=ch.round%NR}
  store.set('set',S);if(!T||T.def!==TRACKS[S.track])buildTrack(S.track)}
@@ -4620,7 +4644,7 @@ const _ssTagI=setupSession;setupSession=function(...a){if(G.tag&&G.tag.intro)tag
 // ---- name tags above other players' cars (online races and online tag) ----
 const NT=new Map();
 function ntMake(){const cv=document.createElement('canvas');cv.width=256;cv.height=64;const tex=new THREE.CanvasTexture(cv);tex.encoding=THREE.sRGBEncoding;
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));s.renderOrder=20;s.center.set(0.5,0);s.frustumCulled=false;scene.add(s);return{s,cv,tex,key:''}}
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false}));s.renderOrder=20;s.standing();s.frustumCulled=false;scene.add(s);return{s,cv,tex,key:''}}
 function ntDraw(o,name,col,it){const key=name+'|'+col+'|'+it;if(o.key===key)return;o.key=key;const x=o.cv.getContext('2d');x.clearRect(0,0,256,64);
  x.font='bold 30px "Titillium Web",sans-serif';const tw=Math.min(it?170:226,x.measureText(name).width),pill=it?50:0,w=tw+pill+30,x0=(256-w)/2;
  x.fillStyle='rgba(6,8,18,.78)';x.strokeStyle=col;x.lineWidth=3;x.beginPath();if(x.roundRect)x.roundRect(x0,8,w,46,12);else x.rect(x0,8,w,46);x.fill();x.stroke();
@@ -5068,7 +5092,7 @@ SOFTWARE.
 // cars, skid marks, smoke and shadows all follow the hills on their own. The same height map is used on the
 // CPU for the camera, the sun, and gravity on slopes (cars slow down uphill and speed up downhill).
 const HM={ok:false,H:null,nx:1,nz:1,minx:0,minz:0,cell:8,tex:null,T:null,dist:null};
-const HU={hMap:{value:null},hBox:{value:new THREE.Vector4(0,0,1,1)},hRes:{value:new THREE.Vector2(1,1)},hOn:{value:0}};
+const HU={hMap:{value:null},hBox:{value:new THREE.Vector4(0,0,1,1)},hRes:{value:new THREE.Vector2(1,1)},hOn:{value:0},hView:{value:new THREE.Matrix4()}};
 const HDECL=`uniform sampler2D hMap;uniform vec4 hBox;uniform vec2 hRes;uniform float hOn;
 float hDec(vec2 c){vec4 t=texture2D(hMap,(c+0.5)/hRes);return (t.r*65280.+t.g*255.)/256.-100.;}
 float hTerrain(vec2 p){if(hOn<0.5)return 0.;vec2 g=clamp((p-hBox.xy)*hBox.zw*hRes-0.5,vec2(0.),hRes-1.001);vec2 i=floor(g),f=g-i;
@@ -5088,9 +5112,11 @@ THREE.MeshDepthMaterial.prototype.isMeshBasicMaterial=true;
 THREE.ShaderChunk.common=HDECL+THREE.ShaderChunk.common;
 THREE.ShaderChunk.project_vertex=THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;','#ifdef USE_NOH\n{vec4 wP_=modelMatrix*mvPosition;if(aNoH<0.5)wP_.y+=hTerrain(wP_.xz);mvPosition=viewMatrix*wP_;}\n#else\nmvPosition = viewMatrix * hLift( modelMatrix * mvPosition );\n#endif');
 THREE.ShaderChunk.worldpos_vertex=THREE.ShaderChunk.worldpos_vertex.replace('worldPosition = modelMatrix * worldPosition;','worldPosition = modelMatrix * worldPosition;\n#ifdef USE_NOH\nif(aNoH<0.5)worldPosition.y+=hTerrain(worldPosition.xz);\n#else\nworldPosition=hLift(worldPosition);\n#endif');
-THREE.ShaderLib.sprite.vertexShader=THREE.ShaderLib.sprite.vertexShader.replace('vec4 mvPosition = modelViewMatrix * vec4( 0.0, 0.0, 0.0, 1.0 );','vec4 mvPosition = viewMatrix * hLift( modelMatrix * vec4( 0.0, 0.0, 0.0, 1.0 ) );');
 {const RX=/modelViewMatrix\s*\*\s*vec4\s*\(\s*position\s*,\s*1\.?0?\s*\)/g;
- THREE.Material.prototype.onBeforeCompile=function(sh){Object.assign(sh.uniforms,HU);if(this.userData&&this.userData.noh&&!this.isShaderMaterial&&sh.vertexShader.indexOf('aNoH;')<0)sh.vertexShader='#define USE_NOH\nattribute float aNoH;\n'+sh.vertexShader; // only the bridge's own materials get the extra input
+ THREE.Material.prototype.onBeforeCompile=function(sh){Object.assign(sh.uniforms,HU);
+  // stars, rain streaks and light strings never get the camera matrix either: the first two aren't on the ground so they skip the hills, the last is given it here
+  if(this.isPointsMaterial||this.isLineBasicMaterial)sh.vertexShader='uniform mat4 hView;\n'+sh.vertexShader.replace('#include <project_vertex>',this.isPointsMaterial||this.userData.sky?'vec4 mvPosition=modelViewMatrix*vec4(transformed,1.);gl_Position=projectionMatrix*mvPosition;':THREE.ShaderChunk.project_vertex.replace(/viewMatrix \* (hLift|wP_)/g,'hView * $1'));
+if(this.userData&&this.userData.noh&&!this.isShaderMaterial&&sh.vertexShader.indexOf('aNoH;')<0)sh.vertexShader='#define USE_NOH\nattribute float aNoH;\n'+sh.vertexShader; // only the bridge's own materials get the extra input
   if(this.isShaderMaterial&&sh.vertexShader.indexOf('hTerrain')<0&&RX.test(sh.vertexShader)){RX.lastIndex=0;sh.vertexShader=HDECL+sh.vertexShader.replace(RX,'(viewMatrix*hLift(modelMatrix*vec4(position,1.)))')}RX.lastIndex=0}}
 }
 // things lifted up a hill can be culled by mistake: widen every culling check by the height range
@@ -5225,7 +5251,7 @@ if(!store.get('realTrk')){for(let i=0;i<12;i++){store.set('pb-'+i,null);store.se
 // the big circuit name on the menu poster: smaller for the long real names, and allowed to wrap
 setInterval(()=>{const e=$('psN');if(!e)return;const L=e.textContent.length,fs=L>30?42:L>24?54:L>17?68:96;if(e._fs!==fs){e._fs=fs;e.style.fontSize=fs+'px';e.style.whiteSpace='normal';e.style.lineHeight='0.95';e.style.maxWidth='calc(100vw - 470px)';e.style.display='inline-block'}},400);
 // hills on/off is decided right before every frame is drawn, whatever the mode
-{const _rr=R.render.bind(R);R.render=function(sc,c){HU.hOn.value=hOnNow()?1:0;return _rr(sc,c)}}
+{const _rr=R.render.bind(R);R.render=function(sc,c){HU.hOn.value=hOnNow()?1:0;HU.hView.value=c.matrixWorldInverse;return _rr(sc,c)}}
 
 // ---- Suzuka's crossover: an embankment with concrete retaining walls, and a bridge where it passes over the lower road ----
 // Every part has its own fixed heights; the hills shader leaves those vertices alone (aNoH = 1).
@@ -5658,7 +5684,7 @@ const lt_=off=>Math.abs(off)>HW+2;
 if(store.get('set')==null&&isTouch)S.gfx=0;
 addEventListener('resize',resize);resize();
 if(S.track>=NTRK)S.track=0;
-safeNote();if(SAFE>1)skyMesh.visible=false;applyGfx();applyTOD('night');xsInit();buildTrack(xsStartTrack());setupSession('demo');renderMenu();G.demoView=1;$('menu').classList.add('hide');$('spDest').textContent=TRACKS[S.track].name+' by night';
+safeNote();if(SAFE>2)skyMesh.visible=false;applyGfx();applyTOD('night');xsInit();buildTrack(xsStartTrack());setupSession('demo');renderMenu();G.demoView=1;$('menu').classList.add('hide');$('spDest').textContent=TRACKS[S.track].name+' by night';
 function play(){if($('splash').classList.contains('hide'))return;au.init();$('splash').classList.add('hide');$('menu').classList.remove('hide');applyTOD(S.tod);G.demoView=0;if(!profile())openProfile(true)}
 $('playBtn').onclick=play;addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='NumpadEnter')play()});
 $('load').classList.add('hide');
