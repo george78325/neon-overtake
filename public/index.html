@@ -273,6 +273,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="seg" id="dmgSel"><button data-v="1">On</button><button data-v="0">Off</button></div>
     <h3>Graphics</h3>
     <div class="seg" id="gfxSel"><button data-v="1">High</button><button data-v="0">Fast</button></div>
+    <p id="safeNote" class="hide" style="margin:8px 0;color:#ffd21a;font-size:14px;line-height:1.4"><span></span> <button type="button" onclick="store.set('safeGfx',0);location.reload()">Try full lighting again</button></p>
     <h3>Controls</h3>
     <div class="keys">
      <div><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Drive</span></div>
@@ -1069,12 +1070,17 @@ const SL=h=>new THREE.Color(h).convertSRGBToLinear();
 THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('return saturate( color );\n}\nvec3 Custom','color=saturate(color);float l_=dot(color,vec3(.2126,.7152,.0722));color=saturate(mix(vec3(l_),color,1.16));return mix(color,color*color*(3.-2.*color),.22);\n}\nvec3 Custom');
 // Haze that builds up smoothly with distance, the way real air does
 THREE.ShaderChunk.fog_fragment=THREE.ShaderChunk.fog_fragment.replace('smoothstep( fogNear, fogFar, fogDepth )','1.0 - exp( - max( 0.0, fogDepth - fogNear ) / fogFar )');
+// Light from the sky is stored as colour + exponent. One bad pixel (infinity, or a divide by zero on some PC graphics
+// cards) would otherwise be blurred over the whole sky and turn every surface white, so both ends are kept in a sane range.
+THREE.ShaderChunk.encodings_pars_fragment=THREE.ShaderChunk.encodings_pars_fragment
+ .replace('return vec4( value.rgb * exp2( value.a * 255.0 - 128.0 ), 1.0 );','float e_=floor(value.a*255.+.5)-128.;return vec4(e_>6.5||e_<-24.5?vec3(0.):value.rgb*exp2(e_),1.);')
+ .replace(/float maxComponent = max\( max\( value\.r[\s\S]*?fExp \+ 128\.0 \) \/ 255\.0 \);/,'vec3 v_=vec3(value.r>0.?min(value.r,60.):0.,value.g>0.?min(value.g,60.):0.,value.b>0.?min(value.b,60.):0.);float m_=max(max(v_.r,v_.g),max(v_.b,1e-5));float e_=clamp(ceil(log2(m_)),-20.,6.);return vec4(clamp(v_*exp2(-e_),0.,1.),(e_+128.)/255.);');
 // The sky is painted once into a picture (gradient, glow round the sun, lit clouds), so drawing it each frame costs one texture read
 const SKYU={tSky:{value:null},rain:{value:0},gnd:{value:new THREE.Color(0x30352a)},nt:{value:0}};
 const SKYF=`varying vec2 vU;varying float vY;uniform sampler2D tSky;uniform float rain;uniform float isEnv;uniform vec3 gnd;uniform float nt;
-void main(){vec4 t=texture2D(tSky,vU);float h=max(vY,0.);vec3 oc=mix(vec3(.66,.69,.71),vec3(.42,.45,.49),pow(h,.5))*(.72+.5*t.a);oc=mix(oc,oc*vec3(.12,.14,.2),nt);if(isEnv>.5)oc*=1.35;vec3 c=mix(t.rgb,oc,smoothstep(0.,.55,rain));
- if(isEnv>.5)c=mix(c,gnd,smoothstep(0.,-.12,vY));
- gl_FragColor=isEnv>.5?linearToOutputTexel(vec4(pow(c,vec3(2.2))*1.15,1.)):vec4(c,1.);}`;
+void main(){vec4 t=clamp(texture2D(tSky,vU),0.,1.);float h=max(vY,0.);vec3 oc=mix(vec3(.66,.69,.71),vec3(.42,.45,.49),sqrt(h))*(.72+.5*t.a);oc=mix(oc,oc*vec3(.12,.14,.2),nt);if(isEnv>.5)oc*=1.35;vec3 c=mix(t.rgb,oc,smoothstep(0.,.55,rain));
+ if(isEnv>.5)c=mix(c,gnd,smoothstep(0.,.12,-vY));
+ gl_FragColor=isEnv>.5?linearToOutputTexel(vec4(pow(clamp(c,.0005,1.5),vec3(2.2))*1.15,1.)):vec4(c,1.);}`;
 function skyDome(r,env){const m=new THREE.Mesh(new THREE.SphereGeometry(r,64,32),new THREE.ShaderMaterial({uniforms:Object.assign({isEnv:{value:env?1:0}},SKYU),side:THREE.BackSide,depthWrite:false,fog:false,
  vertexShader:'varying vec2 vU;varying float vY;void main(){vU=uv;vY=normalize(position).y;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',fragmentShader:SKYF}));m.frustumCulled=false;m.renderOrder=-10;return m}
 const skyMesh=skyDome(7800,false);scene.add(skyMesh);
@@ -1086,21 +1092,23 @@ float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float s=0.,a=.5;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<7;i++){s+=a*vn(p);p=m*p+3.1;a*=.5;}return s;}
 void main(){float ph=vU.x*6.2831853,th=(1.-vU.y)*3.14159265;vec3 d=vec3(-cos(ph)*sin(th),cos(th),sin(ph)*sin(th));float h=max(d.y,0.);
- vec3 c=mix(hor,top,pow(h,.42));float s=max(dot(d,sd),0.);c+=sc*(pow(s,5.)*.10+pow(s,40.)*.16+pow(s,500.)*.5)*(1.-nt*.75);
+ vec3 c=mix(hor,top,pow(max(h,.0001),.42));float s=clamp(dot(d,sd),0.,1.),s2=s*s,s5=s2*s2*s,s10=s5*s5,s40=s10*s10*s10*s10,s80=s40*s40,s480=s80*s80*s80*s80*s80*s80;c+=sc*(s5*.10+s40*.16+s480*.5)*(1.-nt*.75);
  vec2 p=d.xz/(h+.11)*.95+off;float w=fb(p*.7+9.);vec2 q=p*1.25+w*.7;float n=fb(q),e=smoothstep(cov,cov+.17,n)*smoothstep(.01,.13,d.y);
  float n2=fb(q+sd.xz*.16/(.35+max(sd.y,0.)));float lit=clamp(.62+(n-n2)*3.4-smoothstep(cov+.1,cov+.42,n)*.42,0.,1.);
  float ci=smoothstep(.45,.85,fb(vec2(p.x*.35+p.y*.12,p.y*1.5-p.x*.4)+4.))*.42*smoothstep(.04,.3,d.y);c=mix(c,cl,ci*(1.-nt*.8));
  vec3 k=mix(cs,cl,lit);k=mix(k,hor,.5*exp(-h*9.));c=mix(c,k,e*(.95-.35*nt));
- c+=(h2(gl_FragCoord.xy*.017)-.5)/255.;gl_FragColor=vec4(max(c,0.),fb(p*.55+20.));}`});
-  SKB.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),SKB.mat));SKB.scene.children[0].frustumCulled=false;const hf=R.capabilities.isWebGL2;
-  SKB.rt=new THREE.WebGLRenderTarget(2048,1024,{type:hf?THREE.HalfFloatType:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,depthBuffer:false});SKYU.tSky.value=SKB.rt.texture}
+ c+=(h2(gl_FragCoord.xy*.017)-.5)/255.;gl_FragColor=clamp(vec4(c,fb(p*.55+20.)),0.,1.);}`});
+  SKB.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),SKB.mat));SKB.scene.children[0].frustumCulled=false;
+  SKB.rt=new THREE.WebGLRenderTarget(2048,1024,{type:THREE.UnsignedByteType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,wrapS:THREE.RepeatWrapping,depthBuffer:false});SKYU.tSky.value=SKB.rt.texture}
  const u=SKB.mat.uniforms;u.top.value.set(t.skyTop);u.hor.value.set(t.skyHor);u.sc.value.set(t.sunCol);u.cl.value.set(t.cloud);u.cs.value.set(t.cloudSh);u.sd.value.copy(SPRDIR);u.nt.value=t.night;SKYU.nt.value=t.night;
  const k=(typeof S!=='undefined'&&S.track|0)*7.3;u.off.value.set(k,k*1.7);u.cov.value=0.47+0.05*Math.sin(k*3);const o=R.getRenderTarget();R.setRenderTarget(SKB.rt);R.render(SKB.scene,SKB.cam);R.setRenderTarget(o)}
 // image-based lighting: rebuilt for each time of day so paint and tarmac reflect the right sky
 const envScene=new THREE.Scene(),envSky=skyDome(50,true),envSun=new THREE.Mesh(new THREE.SphereGeometry(3,12,8),new THREE.MeshBasicMaterial());envScene.add(envSky,envSun);
 const pmrem=new THREE.PMREMGenerator(R);
 let envRain=0;
-function buildEnv(){const t=TODV;envRain=(typeof G!=='undefined'&&G.rain)||0;SKYU.rain.value=envRain;SKYU.gnd.value.set(t.night?0x0b0d12:0x3a4030);const k=1-0.93*Math.min(1,envRain*1.6);envSun.material.color.set(t.sunCol).multiplyScalar((t.night?3:14)*k);envSun.position.set(...t.dir).normalize().multiplyScalar(45);const old=scene.environment,fog=envScene.fog;scene.environment=pmrem.fromScene(envScene,0.02).texture;if(old)old.dispose()}
+// SAFE 1: no reflections from the sky, plain soft light instead. SAFE 2: also a plain sky and no shadows. Picked by itself, see gfxWatch
+let SAFE=(()=>{const q=/[?&]safe=([012])/.exec(location.search);if(q){store.set('safeGfx',+q[1]);return +q[1]}return store.get('safeGfx')|0})();
+function buildEnv(){if(SAFE){scene.environment=null;return}const t=TODV;envRain=(typeof G!=='undefined'&&G.rain)||0;SKYU.rain.value=envRain;SKYU.gnd.value.set(t.night?0x0b0d12:0x3a4030);const k=1-0.93*Math.min(1,envRain*1.6);envSun.material.color.set(t.sunCol).multiplyScalar((t.night?3:14)*k);envSun.position.set(...t.dir).normalize().multiplyScalar(45);const old=scene.environment,fog=envScene.fog;scene.environment=pmrem.fromScene(envScene,0.02).texture;if(old)old.dispose()}
 
 function applyTOD(k){TODV=TODS[k]||TODS.day;const t=TODV;SUNDIR.set(...t.dir).normalize();SPRDIR.set(...(t.moon||t.dir)).normalize();
  bakeSky(t);sun.color.set(t.sunCol);hemi.color.set(t.hSky);hemi.groundColor.set(t.hGr);FOG_D.set(t.fog);FOG_W.set(t.night?0x14181f:0x9aa3a9);cloudBase.set(t.cloud);
@@ -1125,18 +1133,18 @@ const NU={uHQ:{value:1},tN:{value:texNoise},uWet:{value:0},uSkyR:{value:new THRE
 // Ground surfaces are shaded by where they are in the world, not by stretched texture strips, so they never streak or visibly repeat
 const NATG={
  road:`vec2 w=vWp.xz;vec3 a=NT(w*.31),b=a;if(uHQ>.5)b=NT(w.yx*.87+.3);float m=N(w*.021).r,k=N(w*.13).g,u=vUv.x;c=mix(a,b,.45)*(.72+.34*m)*(.86+.28*k);
-  float g_=exp(-pow((u-.5)/.27,2.));c*=1.12-.27*g_;c=mix(c,c*vec3(1.12,1.06,.94)*1.1,smoothstep(.40,.5,abs(u-.5)));
-  float far=smoothstep(170.,30.,vD);c*=1.-.42*far*(1.-smoothstep(.0009,.0024,abs(u-.5)))-.25*far*(1.-smoothstep(.0007,.002,abs(abs(u-.5)-.25)));
+  float g_=(u-.5)/.27;g_=exp(-g_*g_);c*=1.12-.27*g_;c=mix(c,c*vec3(1.12,1.06,.94)*1.1,smoothstep(.40,.5,abs(u-.5)));
+  float far=(1.-smoothstep(30.,170.,vD));c*=1.-.42*far*(1.-smoothstep(.0009,.0024,abs(u-.5)))-.25*far*(1.-smoothstep(.0007,.002,abs(abs(u-.5)-.25)));
   float pd=0.;if(uWet>.3)pd=smoothstep(.46,.72,N(w*.034+.2).r*.6+N(w*.11).g*.4+.06*g_)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(.87,.36,uWet);rg=mix(rg,.07,pd);`,
  tar:`vec2 w=vWp.xz;c=mix(NT(w*.31),NT(w.yx*.87),.45)*(.95+.4*N(w*.021).r)*(.9+.3*N(w*.13).g)*vec3(1.08,1.05,1.);float pd=0.;if(uWet>.3)pd=smoothstep(.5,.62,N(w*.034+.2).r*.6+N(w*.11).g*.4)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(mix(.92,.5,uWet),.08,pd);`,
- pave:`vec2 w=vWp.xz;c=NT(w*.31)*(1.55+.7*N(w*.021).r)*(.86+.3*N(w*.13).g)*vec3(1.06,1.02,.95);vec2 j=abs(fract(w/5.)-.5);c*=1.-.3*smoothstep(90.,20.,vD)*step(.494,max(j.x,j.y));c*=mix(1.,.55,uWet);rg=mix(.92,.4,uWet);`,
- grass:`vec2 w=vWp.xz;float t=mix(texture2D(map,w*.21).g,texture2D(map,w.yx*.77+.2).g,smoothstep(45.,8.,vD)*.6);float a=N(w*.0071).r,b=N(w*.033).g,d=N(w*.17).g;
+ pave:`vec2 w=vWp.xz;c=NT(w*.31)*(1.55+.7*N(w*.021).r)*(.86+.3*N(w*.13).g)*vec3(1.06,1.02,.95);vec2 j=abs(fract(w/5.)-.5);c*=1.-.3*(1.-smoothstep(20.,90.,vD))*step(.494,max(j.x,j.y));c*=mix(1.,.55,uWet);rg=mix(.92,.4,uWet);`,
+ grass:`vec2 w=vWp.xz;float t=mix(texture2D(map,w*.21).g,texture2D(map,w.yx*.77+.2).g,(1.-smoothstep(8.,45.,vD))*.6);float a=N(w*.0071).r,b=N(w*.033).g,d=N(w*.17).g;
   vec3 lush=vec3(.043,.064,.017),dry=vec3(.118,.104,.047);c=mix(lush,dry,clamp((a-.46)*2.1+(b-.5)*.9+(d-.5)*.35,0.,.8))*(.45+1.25*t)*(.8+.4*b);
   #ifdef VERGE
   c*=1.+.13*(smoothstep(.47,.53,abs(fract(vUv.y*1.6)-.5)*2.)-.5);
   #endif
   c*=mix(1.,.66,uWet);rg=mix(1.,.72,uWet);`,
- gravel:`vec2 w=vWp.xz;c=mix(NT(w*.37),NT(w.yx*1.1),.5)*(.66+.3*N(w*.03).r)*(.88+.24*N(w*.2).g);c*=.93+.1*sin((w.x+w.y*.4)*5.)*smoothstep(50.,10.,vD);c*=mix(1.,.62,uWet);rg=mix(1.,.75,uWet);`,
+ gravel:`vec2 w=vWp.xz;c=mix(NT(w*.37),NT(w.yx*1.1),.5)*(.66+.3*N(w*.03).r)*(.88+.24*N(w*.2).g);c*=.93+.1*sin((w.x+w.y*.4)*5.)*(1.-smoothstep(10.,50.,vD));c*=mix(1.,.62,uWet);rg=mix(1.,.75,uWet);`,
  sand:`vec2 w=vWp.xz;c=mix(NT(w*.09),NT(w.yx*.43),.5)*(.7+.4*N(w*.011).r);c*=mix(1.,.6,uWet);rg=1.;`,
  hill:`vec2 w=vWp.xz;float a=N(w*.0021).g,b=N(w*.0113).g,d=N(w*.041).b;c=vec3((.30+.55*a)*(.45+.9*b)*(.8+.4*d));c=mix(c,vec3(.42+.45*b),smoothstep(.5,.95,vColor.g));rg=1.;`};
 function natural(m,kind,verge){m.userData.nat=kind;m.customProgramCacheKey=function(){return 'nat-'+kind+(verge?'v':'')+(this.userData.noh?'-noh':'')};m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);Object.assign(sh.uniforms,NU);
@@ -1930,7 +1938,7 @@ function lensUpd(dt){const r=G.mode==='demo'?0:G.rain,on=r>0.03&&$('menu').class
 function wxVisual(dt){if(G.studio){if(lensC.style.display!=='none')lensC.style.display='none';rainCloud.visible=false;return}lensUpd(dt);if(window.__sun){skyMesh.position.copy(cam.position);SKYU.rain.value=G.rain;if(Math.abs(G.rain-envRain)>0.4||(G.rain<0.02&&envRain>0.02))buildEnv();window.__sun.position.copy(cam.position).addScaledVector(SPRDIR,4200);window.__stars.position.copy(cam.position);window.__stars.material.opacity=1-G.rain;window.__sun.material.opacity=1-G.rain}const r=G.rain,w=G.wet;
  _wc.copy(FOG_D).lerp(FOG_W,r);scene.fog.color.copy(_wc);scene.background.copy(_wc);scene.fog.near=140-120*r;scene.fog.far=TODV.night?2600-1900*r:6200-5300*r;NU.uWet.value=w;NU.uSkyR.value.copy(scene.fog.color).convertSRGBToLinear().multiplyScalar(TODV.night?1.6:.72);
  sun.intensity=TODV.sunInt*(1-(TODV.night?0.3:0.85)*Math.min(1,r*1.25));R.toneMappingExposure=TODV.exp+0.12*r;rainCloud.opacity=r*0.95;rainCloud.visible=r>0.02;
- if(r>0.05&&dt>0&&T){const n=Math.min(40,r*S.gfx*900*dt+r*200*dt);for(let k=0;k<n;k++){const a=Math.random()*6.283,dd=2+Math.random()*28;emit(cam.position.x+Math.cos(a)*dd,0.05,cam.position.z+Math.sin(a)*dd,0,1.2,0,0.22,0.08,0.6,0.85,0.88,0.92,0.55*r)}}hemi.intensity=TODV.hInt+0.55*r*(1-TODV.night);cloudMat.color.copy(cloudBase).multiplyScalar(1-0.45*r);
+ if(r>0.05&&dt>0&&T){const n=Math.min(40,r*S.gfx*900*dt+r*200*dt);for(let k=0;k<n;k++){const a=Math.random()*6.283,dd=2+Math.random()*28;emit(cam.position.x+Math.cos(a)*dd,0.05,cam.position.z+Math.sin(a)*dd,0,1.2,0,0.22,0.08,0.6,0.85,0.88,0.92,0.55*r)}}hemi.intensity=(TODV.hInt+0.55*r*(1-TODV.night))*(SAFE?SAFEK:1)+(SAFE?SAFEB:0);cloudMat.color.copy(cloudBase).multiplyScalar(1-0.45*r);
  if(T&&T.wetMats)for(const [m,r0,c0] of T.wetMats){m.roughness=r0-(r0-0.16)*w*0.9;m.color.copy(c0).multiplyScalar(1-0.38*w)}
  rainL.visible=r>0.02;if(!rainL.visible)return;rainMat.opacity=0.55*r;
  const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,f=G.replay?null:P,sx=f?f.vx*0.035:0,sz=f?f.vz*0.035:0,N=Math.floor(RN*Math.min(1,r*1.25)*(S.gfx?1:0.5));
@@ -2717,7 +2725,16 @@ function loop(t){requestAnimationFrame(loop);fpsGuard((t-last)/1000);let dt=Math
  if(MP.room)mpTick(dt);
  tvTick(dt);rlUpd();
  if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T){acc+=dt;let n=0;while(acc>=STEP&&n<14){step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
- if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay;drawCars(fz?0:dt);camera(dt);if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(fz?0:dt);wxVisual(fz?0:dt);au.update();R.render(scene,cam)}}
+ if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay;drawCars(fz?0:dt);camera(dt);if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(fz?0:dt);wxVisual(fz?0:dt);au.update();R.render(scene,cam);gfxWatch()}}
+// If most of the picture is pure white the graphics card can't cope with the lighting: switch to a simpler one straight away
+const GW={n:0,bad:0,c:null};
+function gfxWatch(){if(G.studio||G.replay||++GW.n%(GW.n<240?12:180)||SAFE>=2)return;try{if(!GW.c){GW.c=document.createElement('canvas');GW.c.width=48;GW.c.height=27;GW.x=GW.c.getContext('2d',{willReadFrequently:true})}
+  GW.x.drawImage(R.domElement,0,0,48,27);const d=GW.x.getImageData(0,0,48,27).data;let w=0;for(let i=0;i<d.length;i+=4)if(d[i]>247&&d[i+1]>247&&d[i+2]>247)w++;
+  GW.bad=w>48*27*.4?GW.bad+1:0;if(GW.bad>=2){GW.bad=0;GW.n=0;gfxSafe(SAFE+1)}}catch(e){}}
+function gfxSafe(l){SAFE=l;store.set('safeGfx',l);let g='';try{const c=R.getContext(),x=c.getExtension('WEBGL_debug_renderer_info');g=x?c.getParameter(x.UNMASKED_RENDERER_WEBGL):''}catch(e){}store.set('safeGpu',g);console.warn('Simple lighting '+l+' switched on for this graphics card: '+g);
+ buildEnv();applyGfx();if(l>1){skyMesh.visible=false}scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});safeNote()}
+function safeNote(){const e=$('safeNote');if(!e)return;e.classList.toggle('hide',!SAFE);if(SAFE)e.querySelector('span').textContent='Simple lighting is on, because this graphics card drew a white screen. '+(store.get('safeGpu')||'')}
+const SAFEK=1.4,SAFEB=0.85;
 
 /* ---------- flow / UI ---------- */
 const WXN={dry:'Dry',rain:'Rain',mixed:'Changing weather'};
@@ -2808,7 +2825,7 @@ function studioMirror(objs){const mg=studio.userData.mirror;while(mg.children.le
 const SC={yaw:0.9,pitch:0.2,R:7.2,idle:0,drag:null,pts:new Map(),pinch:0};
 let stuSave=null;
 function studioOn(on){if(on&&!studio)studio=buildStudio();if(!studio)return;if(on===!!G.studio)return;G.studio=on;studio.visible=on;
- if(on){stuSave={env:scene.environment,fog:scene.fog,bg:scene.background.clone(),hemi:hemi.intensity};scene.environment=studioEnvMap();scene.fog=null;scene.background.set(0x07080b);hemi.intensity=0.12;sun.intensity=2.3;R.toneMappingExposure=1.0;SC.idle=0;SC.R=innerWidth>700?7.2:10.5}
+ if(on){stuSave={env:scene.environment,fog:scene.fog,bg:scene.background.clone(),hemi:hemi.intensity};scene.environment=SAFE?null:studioEnvMap();scene.fog=null;scene.background.set(0x07080b);hemi.intensity=SAFE?1.1:0.12;sun.intensity=2.3;R.toneMappingExposure=1.0;SC.idle=0;SC.R=innerWidth>700?7.2:10.5}
  else{scene.environment=stuSave.env;scene.fog=stuSave.fog;scene.background.copy(stuSave.bg);hemi.intensity=stuSave.hemi;cam.clearViewOffset();$('stuHint').classList.add('hide')}}
 function studioCam(dt){const x=STU.x,z=STU.z,y=STU.y;SC.idle+=dt;if(SC.idle>3.5&&!SC.drag)SC.yaw+=dt*0.16;
  const cp=Math.cos(SC.pitch);cam.position.set(x+Math.sin(SC.yaw)*cp*SC.R,y+0.55+Math.sin(SC.pitch)*SC.R,z+Math.cos(SC.yaw)*cp*SC.R);cam.lookAt(x,y+0.55,z);
@@ -2989,7 +3006,7 @@ function fpsGuard(raw){if(FPSG.stop||document.hidden||G.paused||G.mode==='demo'|
  FPSG.sum+=raw;if(++FPSG.n<30||FPSG.sum<2)return;const av=FPSG.sum/FPSG.n;FPSG.sum=FPSG.n=0;
  if(FPSG.prev&&av>FPSG.prev*0.93){FPSG.k/=0.85;FPSG.stop=true;R.setPixelRatio(gfxRatio());resize();return}
  FPSG.prev=0;if(av>0.0195&&gfxRatio()>0.7){FPSG.prev=av;FPSG.k*=0.85;R.setPixelRatio(gfxRatio());resize()}}
-function applyGfx(){R.setPixelRatio(gfxRatio());sun.castShadow=!!S.gfx;NU.uHQ.value=S.gfx?1:0;resize()}
+function applyGfx(){R.setPixelRatio(gfxRatio());sun.castShadow=!!S.gfx&&SAFE<2;NU.uHQ.value=S.gfx?1:0;resize()}
 function prep(){applyTOD(S.tod);au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();
  if(S.mode==='champ'){let ch=store.get('champ');if(ch&&ch.round>=NR){store.set('champ',null);ch=null}if(!ch){ch=champGet();ch.diff=S.diff;ch.laps=S.laps;store.set('champ',ch)}S.diff=ch.diff;S.laps=ch.laps;S.track=ch.round%NR}
  store.set('set',S);if(!T||T.def!==TRACKS[S.track])buildTrack(S.track)}
@@ -5641,7 +5658,7 @@ const lt_=off=>Math.abs(off)>HW+2;
 if(store.get('set')==null&&isTouch)S.gfx=0;
 addEventListener('resize',resize);resize();
 if(S.track>=NTRK)S.track=0;
-applyGfx();applyTOD('night');xsInit();buildTrack(xsStartTrack());setupSession('demo');renderMenu();G.demoView=1;$('menu').classList.add('hide');$('spDest').textContent=TRACKS[S.track].name+' by night';
+safeNote();if(SAFE>1)skyMesh.visible=false;applyGfx();applyTOD('night');xsInit();buildTrack(xsStartTrack());setupSession('demo');renderMenu();G.demoView=1;$('menu').classList.add('hide');$('spDest').textContent=TRACKS[S.track].name+' by night';
 function play(){if($('splash').classList.contains('hide'))return;au.init();$('splash').classList.add('hide');$('menu').classList.remove('hide');applyTOD(S.tod);G.demoView=0;if(!profile())openProfile(true)}
 $('playBtn').onclick=play;addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='NumpadEnter')play()});
 $('load').classList.add('hide');
