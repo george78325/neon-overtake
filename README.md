@@ -1,4 +1,4 @@
-# Neon Overtake: your own website with online multiplayer
+# Overtake: your own website with online multiplayer
 
 This folder is the whole website: the game (`public/index.html`) and a small
 multiplayer server (`server.js`). One person creates a room, friends type
@@ -90,7 +90,7 @@ Let the server save the boards into a secret gist on your GitHub account:
 
 1. GitHub → your picture → **Settings** → **Developer settings** →
    **Personal access tokens** → **Tokens (classic)** →
-   **Generate new token (classic)**. Name it `Neon Overtake leaderboard`, set
+   **Generate new token (classic)**. Name it `Overtake leaderboard`, set
    **Expiration** to **No expiration**, tick only **gist**, then
    **Generate token** and copy it.
 2. Render → your service → **Environment** → **Add Environment Variable**:

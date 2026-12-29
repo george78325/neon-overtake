@@ -1,4 +1,4 @@
-// Neon Overtake: serves the game and runs the multiplayer rooms.
+// Overtake: serves the game and runs the multiplayer rooms.
 // Start with `npm install` then `npm start`. Hosts such as Render set PORT for you.
 const http = require('http');
 const fs = require('fs');
@@ -107,7 +107,7 @@ const playersOut = () => { const o = {}; for (const [id, e] of players) { const 
 
 const GH = { token: process.env.GITHUB_TOKEN || '', api: process.env.GH_API || 'https://api.github.com', id: process.env.GIST_ID || null, ready: false, busy: false, fails: 0, err: '' };
 const GIST_MAIN = 'neon-overtake-boards.json', GIST_PLAYERS = 'neon-overtake-players.json', GIST_NAMES = 'neon-overtake-names.json', GIST_LINKS = 'neon-overtake-links.json', gistGhosts = k => 'neon-overtake-ghosts-' + k + '.json';
-const GIST_DESC = 'Neon Overtake leaderboards (saved by the game server, do not edit)';
+const GIST_DESC = 'Overtake leaderboards (saved by the game server, do not edit)';
 // Files saved before the rename are read once, written under the new names, then removed from the gist
 const OLD_PFX = 'apex' + '-gp-', OLD_ROOM = 'apex' + 'gp-', oldName = n => n.replace('neon-overtake-', OLD_PFX);
 const gh = (u, o = {}) => fetch(/^https?:/.test(u) ? u : GH.api + u, { ...o, headers: { Authorization: 'Bearer ' + GH.token, Accept: 'application/vnd.github+json', 'User-Agent': 'neon-overtake-server', 'X-GitHub-Api-Version': '2022-11-28', ...(o.body ? { 'Content-Type': 'application/json' } : {}) } });
@@ -372,4 +372,4 @@ wss.on('connection', ws => {
 // drop connections that stopped answering
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 15000);
 
-server.listen(PORT, () => console.log(`Neon Overtake running on http://localhost:${PORT}`));
+server.listen(PORT, () => console.log(`Overtake running on http://localhost:${PORT}`));

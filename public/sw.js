@@ -1,4 +1,4 @@
-// Neon Overtake app helper. Online it always fetches the newest version of the game first, so updates arrive straight away.
+// Overtake app helper. Online it always fetches the newest version of the game first, so updates arrive straight away.
 // It keeps a copy of the game (and the 3D engine and fonts it loads) so the installed app can still open for solo play offline.
 const CACHE = 'neon-overtake-v1';
 const SHELL = ['/', '/people.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png'];
