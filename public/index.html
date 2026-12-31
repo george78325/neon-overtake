@@ -1039,14 +1039,14 @@ const TRACKS=[{"name":"Circuit de Monaco","sub":"Monaco · tight streets and ico
 const NTRK=TRACKS.length;TRACKS.push({name:'Track Rush',sub:'Random track',th:'ny',s:1.1,pts:[[0,0],[400,0],[500,200],[300,400],[0,300]],rush:true}); // slot NTRK = the random Track Rush track
 // the cars you can buy; s = performance multipliers used by the physics
 const CARS=[
- {id:'k1',name:'Kestrel K1',maker:'Kestrel',price:0,c:0x2b2f36,a:0x37d67a,s:{pw:0.94,grip:0.95,cd:1.03,brk:0.95,ers:0.92,wear:1.0},blurb:'Honest starter chassis. Gentle on tyres, short on pace.'},
- {id:'m26',name:'Meridian M26',maker:'Meridian',price:12000,c:0x0e8f8a,a:0xe8e8e8,s:{pw:0.98,grip:0.98,cd:1.0,brk:0.98,ers:0.98,wear:0.95},blurb:'Balanced car that looks after its tyres.'},
- {id:'cr',name:'Corsa Rossa CR-26',maker:'Corsa Rossa',price:22000,c:0xd40000,a:0xffd400,s:{pw:1.03,grip:0.99,cd:1.0,brk:1.0,ers:1.0,wear:1.05},blurb:'Punchy engine, a bit hard on its rubber.'},
- {id:'vk',name:'Volkov VR-6',maker:'Volkov',price:26000,c:0x1b2fc4,a:0xff2a3d,s:{pw:1.06,grip:0.97,cd:0.96,brk:0.99,ers:1.02,wear:1.0},blurb:'Low drag rocket. Fast on straights, nervous in slow corners.'},
- {id:'tp',name:'Tempest T9',maker:'Tempest',price:30000,c:0xff7a00,a:0x1a8cff,s:{pw:0.99,grip:1.045,cd:1.04,brk:1.03,ers:0.98,wear:0.92},blurb:'High downforce. Glued to the road, slower at the end of straights.'},
- {id:'au',name:'Aurora A26',maker:'Aurora',price:38000,c:0x0b6e4f,a:0xc8f000,s:{pw:1.02,grip:1.03,cd:0.99,brk:1.02,ers:1.04,wear:0.9},blurb:'Strong hybrid system and kind to tyres.'},
- {id:'vg',name:'Vanguard V-E',maker:'Vanguard',price:46000,c:0xc3cbd2,a:0x00b8a9,s:{pw:1.05,grip:1.04,cd:0.98,brk:1.03,ers:1.06,wear:0.95},blurb:'A front-runner with few weaknesses.'},
- {id:'zn',name:'Zenith Z-Prime',maker:'Zenith',price:60000,c:0x111114,a:0xffb020,s:{pw:1.07,grip:1.06,cd:0.97,brk:1.05,ers:1.08,wear:0.92},blurb:'The benchmark. Fast everywhere, with no weak spot.'}];
+ {id:'k1',name:'Kestrel K1',maker:'Kestrel',price:0,c:0x2b2f36,a:0x37d67a,s:{pw:0.92,grip:0.93,cd:1.04,brk:0.92,ers:0.88,wear:0.92},blurb:'Honest starter car. Gentle on tyres, short on everything else.'},
+ {id:'m26',name:'Meridian M26',maker:'Meridian',price:12000,c:0x0e8f8a,a:0xe8e8e8,s:{pw:0.97,grip:0.965,cd:1.01,brk:0.97,ers:0.95,wear:0.8},blurb:'Slow and steady. Its tyres last and last.'},
+ {id:'cr',name:'Corsa Rossa CR-26',maker:'Corsa Rossa',price:22000,c:0xd40000,a:0xffd400,s:{pw:1.07,grip:0.955,cd:1.03,brk:0.96,ers:0.95,wear:1.16},blurb:'Punchy engine, but it slides about and chews its tyres.'},
+ {id:'vk',name:'Volkov VR-6',maker:'Volkov',price:26000,c:0x1b2fc4,a:0xff2a3d,s:{pw:1.03,grip:0.935,cd:0.9,brk:0.94,ers:0.98,wear:1},blurb:'Low drag rocket. Quick on straights, nervous in corners.'},
+ {id:'tp',name:'Tempest T9',maker:'Tempest',price:30000,c:0xff7a00,a:0x1a8cff,s:{pw:0.95,grip:1.055,cd:1.1,brk:1.04,ers:0.92,wear:0.92},blurb:'High downforce. Glued to the road, slow on the straights.'},
+ {id:'au',name:'Aurora A26',maker:'Aurora',price:38000,c:0x0b6e4f,a:0xc8f000,s:{pw:0.95,grip:1,cd:1,brk:0.97,ers:1.22,wear:0.88},blurb:'Weak engine, big battery. Save it, then unleash it.'},
+ {id:'vg',name:'Vanguard V-E',maker:'Vanguard',price:46000,c:0xc3cbd2,a:0x00b8a9,s:{pw:1.015,grip:1.01,cd:0.99,brk:1.01,ers:1.02,wear:0.97},blurb:'The all-rounder. Does everything well, nothing best.'},
+ {id:'zn',name:'Zenith Z-Prime',maker:'Zenith',price:60000,c:0x111114,a:0xffb020,s:{pw:1.035,grip:1.03,cd:0.98,brk:1.03,ers:1.04,wear:0.94},blurb:'A better all-rounder, with no weak spot to worry about.'}];
 const THEMES={
  ny:{forest:0.45,water:'sea',lm:'statue',city:{n:430,lo:30,hi:120,dt:380,mix:0.55,col:[0x8a93a0,0xb8b2a6,0x6d7684]}},
  paris:{forest:0.5,water:'river',lm:'lattice',city:{n:380,lo:18,hi:30,dt:30,mix:0.04,col:[0xe8dcc4,0xe2d4bc,0xd9cbb2],roof:true,far:14}},
@@ -1067,7 +1067,12 @@ const THEMES={
  barcelona:{forest:0.3,hills:1.1,city:{n:90,lo:8,hi:24,dt:40,mix:0.05,col:[0xf0e2c8,0xe6d3b0,0xd8c4a0],roof:true}},
  montreal:{forest:0.45,water:'river',seaU:[-0.6,-0.8],lm:'biosphere',hills:0.15,city:{n:220,lo:30,hi:180,dt:260,mix:0.8,col:[0x9aa6b4,0xb8bcc4,0x7c8796]}},
  riviera:{forest:0.35,palms:true,water:'sea',lm:'riviera',city:{n:340,lo:14,hi:40,dt:70,mix:0.15,col:[0xf2e2c4,0xe9cfae,0xf4ecdc],roof:true}}};
-CARS.push({id:'ph',name:'Neon Phantom',maker:'Neon',price:75000,c:0x15161a,a:0xc9a13b,s:{pw:1.08,grip:1.065,cd:0.965,brk:1.06,ers:1.09,wear:0.9},blurb:'Unlocked at level 10. Fast, light and glowing.'});
+CARS.push({id:'ph',name:'Neon Phantom',maker:'Neon',price:75000,c:0x15161a,a:0xc9a13b,s:{pw:1.11,grip:1.01,cd:1.03,brk:1.02,ers:1.08,wear:1.1},blurb:'Unlocked at level 10. Explosive out of slow corners.'});
+// a balanced, fully upgraded car: the direction rival teams develop in
+const TOPSPEC={pw:1.29,grip:1.222,cd:0.927,brk:1.306,ers:1.386,wear:0.654};
+// how quick a car is over a whole lap, all its strengths and weak spots together
+const paceOf=s=>PACE_W.reduce((m,[k,w])=>m*Math.pow(s[k],w),1);
+const PACE_W=[['grip',0.22],['pw',0.15],['cd',-0.145],['ers',0.03],['brk',0.03]];
 const DEFSPEC={pw:1,grip:1,cd:1,brk:1,ers:1,wear:1};
 const LIVERIES=[[0xf2f2f2,0xe10600],[0xe10600,0xf2f2f2],[0x111114,0xffd21a],[0x0a3d91,0xffb020],[0x00a19c,0x111114],[0xff5fa2,0x1b1b1b],[0x6a2bd8,0x2bd4c4],[0x2c8a3a,0xf2f2f2]];
 // the ten F1 teams, slowest first. How quick each car is follows the 2026 championship points: Mercedes 736, Ferrari 545, Red Bull 485,
@@ -2351,8 +2356,11 @@ function setupSession(mode,grid,mp){
   if(mode==='race'){applyProfile();P=newCar(TEAMS[PT],'You',profCode(),true);P.ai=false;cars.push(P);
    // rivals develop their cars too: the better yours is, the better theirs, so an upgraded car helps but doesn't end the race. On Rookie they keep standard cars
    // Everybody gets the same step forward, so the good teams stay ahead of the weak ones
-   const share=[0,0.75,0.9][S.diff|0];if(share&&!S.ranked&&!(XS&&XS.career)){const ai=cars.filter(c=>c!==P),up={};
-    for(const k in DEFSPEC)up[k]=share*ai.reduce((m,c)=>m+(k==='cd'||k==='wear'?Math.min(0,P.spec[k]-c.spec[k]):Math.max(0,P.spec[k]-c.spec[k])),0)/ai.length;
+   // The step is all-round, sized by how quick your car is overall. (It used to copy your car's own strengths, which cancelled out what made each car special)
+   const share=[0,0.75,0.9][S.diff|0];if(share&&!S.ranked&&!(XS&&XS.career)){const ai=cars.filter(c=>c!==P),av={},up={};
+    for(const k in DEFSPEC)av[k]=ai.reduce((m,c)=>m+c.spec[k],0)/ai.length;
+    const at=q=>{const o={};for(const k in av)o[k]=av[k]+(TOPSPEC[k]-av[k])*q;return o},goal=paceOf(P.spec);let lo=0,hi=1.5;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(paceOf(at(m))<goal)lo=m;else hi=m}
+    for(const k in av)up[k]=share*(TOPSPEC[k]-av[k])*lo;
     for(const c of ai){const q=Object.assign({},c.spec);for(const k in up)q[k]+=up[k];c.spec=q}}}
   else cars.forEach(c=>c.skill=0.97+((c.name.length*13)%5)*0.004);
   if(grid&&mode==='race')cars.sort((a,b)=>grid.indexOf(a.name)-grid.indexOf(b.name));
@@ -3840,10 +3848,10 @@ let gTabNow='cars';
 function gTab(t){gTabNow=t;document.querySelectorAll('#gTabs button').forEach(b=>b.classList.toggle('on',b.dataset.g===t));document.querySelectorAll('#shop .gp').forEach(p=>p.classList.toggle('hide',p.dataset.g!==t));renderGaragePanes()}
 function lockTag(type,id){const L=unlockLevel(type,id);return L&&progGet().lvl<L?`<em class="lk">🔒 Lv ${L}</em>`:''}
 function renderGaragePanes(){if(gTabNow==='upg')renderUpg();else if(gTabNow==='paint')renderPaint();else if(gTabNow==='helm')renderHelm()}
-function renderUpg(){const g=garage(),car=CARS.find(c=>c.id===g.sel)||CARS[0],u=upgOf(car.id),base=car.s,now=upgSpec(car,u);
+function renderUpg(){const g=garage(),car=CARS.find(c=>c.id===g.sel)||CARS[0],u=upgOf(car.id),now=upgSpec(car,u);
  $('upgPane').innerHTML=`<p class="mu">Upgrades belong to the car you drive: <b>${esc(car.name)}</b>. Each part has ${UPMAX} levels; levels 6–8 are pro parts that unlock at driver level 8, 12 and 16. Career mode and the weekly event use their own cars.</p>`+UPG.map(([k,n,d])=>{const l=u[k]|0,cost=l<UPMAX?upgCost(car,l):0,ok=g.credits>=cost;
   return`<div class="upg"><div><b>${n}</b><small>${d}</small><div class="pips">${Array.from({length:UPMAX},(_,i)=>`<i class="${i<l?'on':''}${i>=5?' pro':''}"></i>`).join('')}</div></div>${l>=UPMAX?'<button disabled>Maxed out</button>':upLock(l)?`<button disabled>🔒 Level ${l+1} needs driver level ${upLock(l)}</button>`:`<button data-up="${k}" class="${ok?'':'dis'}">${ok?'Upgrade · '+cost.toLocaleString():'Need '+(cost-g.credits).toLocaleString()+' more'}</button>`}</div>`}).join('')+
-  `<div class="stats">${STATS.map(([n,f,lo,hi])=>{const a=statPct(f,base,lo,hi),b=statPct(f,now,lo,hi*1.04);return`<div class="st">${n}<div><i style="width:${b}%"></i></div></div>`}).join('')}</div>`}
+  `<div class="stats">${STATS.map(([n,f,lo,hi,top])=>`<div class="st">${n}<div><i style="width:${statPct(f,now,lo,top)}%"></i></div></div>`).join('')}</div>`}
 function swatches(key,cur){return`<div class="pal" data-k="${key}">`+PALETTE.map(c=>`<button data-c="${c}" class="${c===cur?'on':''}" style="background:${hex(c)}" aria-label="Colour"></button>`).join('')+`<label class="cpick" title="Any colour"><input type="color" data-k="${key}" value="${hex(cur)}"><span>+</span></label></div>`}
 function renderPaint(){const c=custGet();
  $('paintPane').innerHTML=`<p class="mu">Design your own livery. It is used on your car everywhere, including online.</p>
@@ -3887,7 +3895,7 @@ const skipName=()=>XS&&XS.skip!=null?DRIVERS[XS.skip]:null;
 // ---------- weekly event: same track, conditions and car for everyone this week ----------
 function weeklyDef(wk){wk=wk||weekKey();const r=seeded(hashFrom(SEED.week,wk));const tr=r()*NTRK|0,tod=['morning','day','sunset','night'][r()*4|0],wx=r()<0.7?'dry':'mixed',car=CARS.find(c=>c.id===['m26','cr','vk','tp','au','vg','zn'][r()*7|0]);
  return{wk,tr,tod,wx,car,laps:3}}
-function weeklyTargets(W){const ref=simRefLap(),p=perfOf(W.car.s);return[0.88,0.93,0.97].map(sk=>ref/(Math.pow(sk,0.85)*p))} // bronze, silver, gold
+function weeklyTargets(W){const ref=simRefLap(),p=paceOf(W.car.s);return[0.88,0.93,0.97].map(sk=>ref/(Math.pow(sk,0.85)*p))} // bronze, silver, gold
 function medalOf(t,tg){if(!t||!tg)return 0;return t<=tg[2]?3:t<=tg[1]?2:t<=tg[0]?1:0}
 const MEDAL=['—','🥉 Bronze','🥈 Silver','🥇 Gold'];
 
@@ -3924,7 +3932,7 @@ function startWeekly(){const W=weeklyDef();XS={weekly:W};S.track=W.tr;S.tod=W.to
  setupSession('tt');S.weather='dry';G.weekly.tg=weeklyTargets(W);showHud();toast('WEEKLY EVENT',W.car.name+' · '+(TODS[W.tod]||TODS.day).n+' · set your best lap',2.6)}
 function startEvent(){const E=EVENTS[S.ev|0]||EVENTS[0];XS={event:E};rollConditions();if(E.id==='wet')S.weather='rain';prep();
  if(E.id==='elim')XS.laps=5;if(E.id==='shootout')XS.laps=1;
- let grid=null;if(E.id==='reverse'){G.qTime=simRefLap()/(Math.pow(0.95,0.85)*perfOf(TEAMS[PT].car.s));grid=qualiField().map(r=>r.name).reverse()}
+ let grid=null;if(E.id==='reverse'){G.qTime=simRefLap()/(Math.pow(0.95,0.85)*paceOf(TEAMS[PT].car.s));grid=qualiField().map(r=>r.name).reverse()}
  if(E.id==='shootout'){const names=TEAMS.flatMap((t,ti)=>ti===PT?[]:[DRIVERS[ti*2],DRIVERS[ti*2+1]]);for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}names.splice(10,0,'You');grid=names}
  startRace(grid)}
 
@@ -5302,7 +5310,7 @@ function rushStart(){const D=drGet(),day=D.day,seed=drSeed(day);store.set('daily
  au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();if(!T||T.def!==TRACKS[RT])buildTrack(RT);
  setupSession('tt');S.weather='dry';
  for(const k of Object.keys(simCache))if(k.startsWith(RT+'-'))delete simCache[k];
- let ref=90;try{ref=simRefLap()/Math.max(0.8,Math.min(1.15,perfOf(TEAMS[PT].car.s)/perfOf(DEFSPEC)))}catch(e){}
+ let ref=90;try{ref=simRefLap()/Math.max(0.8,Math.min(1.15,paceOf(TEAMS[PT].car.s)))}catch(e){}
  const slack=1.26;G.rush={day,ref,limit:ref*slack,silver:ref*(slack-0.1),gold:ref*(slack-0.19),n:0};
  showHud();document.body.classList.add('rush');rushHudSet();
  toast('DAILY RUSH · '+drNice(day).toUpperCase(),'Finish a lap in '+fmt(G.rush.limit)+' to pass',2.6)}
@@ -5897,22 +5905,22 @@ function estGap(c,lead){if(G.mp||c.fin||c.dnf)return '';const ref=resRef();if(!r
 // ===== s37: more cars. The dearest ones are black with moving or patterned neon =====
 // ---- new cars (each with its own look) ----
 CARS.push(
- {id:'nv',name:'Nova NX-1',maker:'Nova',price:85000,c:0xf4f4f8,a:0x7c4dff,s:{pw:1.08,grip:1.065,cd:0.975,brk:1.055,ers:1.13,wear:0.9},blurb:'Hybrid monster. Huge battery boost out of every corner.'},
- {id:'sr',name:'Stratos Sierra',maker:'Stratos',price:110000,c:0x0a3d2e,a:0xffc400,s:{pw:1.07,grip:1.095,cd:1.02,brk:1.09,ers:1.08,wear:0.93},blurb:'Downforce king. Superb through fast corners.'},
- {id:'sx',name:'Spectre SX',maker:'Spectre',price:140000,c:0x2a2d33,a:0xff1744,s:{pw:1.11,grip:1.085,cd:0.955,brk:1.08,ers:1.11,wear:0.88},blurb:'Huge top speed and strong brakes. Few cars can live with it.'},
- {id:'mr',name:'Mirage MR-8',maker:'Mirage',price:53000,c:0xff4fa3,a:0xffffff,s:{pw:1.06,grip:1.05,cd:0.985,brk:1.04,ers:1.07,wear:0.93},blurb:'Light on its feet and quick to change direction.'},
- {id:'gl',name:'Glacier G7',maker:'Glacier',price:97000,c:0xa9dcf5,a:0x1557ff,s:{pw:1.075,grip:1.08,cd:0.985,brk:1.075,ers:1.09,wear:0.84},blurb:'Ice cool. Its tyres last longer than anything else here.'},
- {id:'tx',name:'Toxin TX',maker:'Toxin',price:160000,c:0x08090a,a:0x39ff14,s:{pw:1.10,grip:1.10,cd:0.97,brk:1.10,ers:1.10,wear:0.90},blurb:'Venom in the corners. Brakes late and grips hard.'},
- {id:'uv',name:'Ultraviolet UV-9',maker:'Ultraviolet',price:180000,c:0x0d0618,a:0xff2bd6,s:{pw:1.105,grip:1.09,cd:0.955,brk:1.085,ers:1.155,wear:0.88},blurb:'Endless battery. It leaps out of every corner.'},
- {id:'mg',name:'Magma MX',maker:'Magma',price:200000,c:0x0c0a0a,a:0xff5a00,s:{pw:1.14,grip:1.08,cd:0.95,brk:1.08,ers:1.11,wear:0.97},blurb:'The most powerful engine of all. It eats its tyres.'},
- {id:'bo',name:'Blackout Zero',maker:'Blackout',price:250000,c:0x050506,a:0x1a1b20,s:{pw:1.13,grip:1.105,cd:0.95,brk:1.105,ers:1.14,wear:0.86},blurb:'Pace everywhere, and kind to its tyres too.'},
- {id:'bg',name:'Bengal B4',maker:'Bengal',price:34000,c:0xff6a00,a:0x0b0b0d,s:{pw:1.035,grip:1.02,cd:1.0,brk:1.02,ers:1.0,wear:0.98},blurb:'Small, angry and hard to shake off.'},
- {id:'mn',name:'Horizon H7',maker:'Horizon',price:68000,c:0xffb01f,a:0xd81e8c,s:{pw:1.065,grip:1.07,cd:0.985,brk:1.06,ers:1.07,wear:0.88},blurb:'Smooth and graceful. Lovely in long corners.'},
- {id:'dm',name:'Domino D2',maker:'Domino',price:105000,c:0xf4f4f6,a:0x0b0b0d,s:{pw:1.09,grip:1.075,cd:0.975,brk:1.10,ers:1.09,wear:0.92},blurb:'Two sides, one car. Superb on the brakes.'},
- {id:'rt',name:'Riptide RT',maker:'Riptide',price:130000,c:0x1f7dff,a:0xffffff,s:{pw:1.095,grip:1.08,cd:0.95,brk:1.075,ers:1.10,wear:0.90},blurb:'Slips through the air and pulls away on the straights.'},
- {id:'vt',name:'Voltage V12',maker:'Voltage',price:220000,c:0x05070c,a:0xffe600,s:{pw:1.125,grip:1.09,cd:0.955,brk:1.09,ers:1.17,wear:0.89},blurb:'The strongest hybrid system in the game.'},
- {id:'ox',name:'Onyx',maker:'Onyx',price:280000,c:0x060607,a:0x0fa0ff,s:{pw:1.135,grip:1.11,cd:0.95,brk:1.11,ers:1.13,wear:0.87},blurb:'Pitch black until the lights come on.'},
- {id:'sn',name:'Supernova SN',maker:'Supernova',price:320000,c:0x040405,a:0x5b606b,s:{pw:1.14,grip:1.115,cd:0.95,brk:1.11,ers:1.15,wear:0.86},blurb:'The fastest car in the game. Save up for this one.'});
+ {id:'nv',name:'Nova NX-1',maker:'Nova',price:85000,c:0xf4f4f8,a:0x7c4dff,s:{pw:1,grip:1.02,cd:1,brk:0.99,ers:1.38,wear:0.98},blurb:'Hybrid monster. Huge battery, ordinary engine.'},
+ {id:'sr',name:'Stratos Sierra',maker:'Stratos',price:110000,c:0x0a3d2e,a:0xffc400,s:{pw:1.01,grip:1.15,cd:1.14,brk:1.12,ers:1,wear:0.95},blurb:'Downforce king. Flies through corners, slow on straights.'},
+ {id:'sx',name:'Spectre SX',maker:'Spectre',price:140000,c:0x2a2d33,a:0xff1744,s:{pw:1.12,grip:1.02,cd:0.92,brk:1.16,ers:1.02,wear:1.14},blurb:'Straight line speed and strong brakes. Tricky in fast corners.'},
+ {id:'mr',name:'Mirage MR-8',maker:'Mirage',price:53000,c:0xff4fa3,a:0xffffff,s:{pw:0.97,grip:1.075,cd:1.03,brk:1.05,ers:0.98,wear:1.02},blurb:'Light and nimble. Loves tight corners, hates long straights.'},
+ {id:'gl',name:'Glacier G7',maker:'Glacier',price:97000,c:0xa9dcf5,a:0x1557ff,s:{pw:1.03,grip:1.055,cd:0.99,brk:1.03,ers:1.03,wear:0.66},blurb:'Ice cool. Its tyres outlast every other car here.'},
+ {id:'tx',name:'Toxin TX',maker:'Toxin',price:160000,c:0x08090a,a:0x39ff14,s:{pw:1.04,grip:1.15,cd:1.05,brk:1.19,ers:1.02,wear:1.02},blurb:'Venom in the corners. Brakes late and grips hard.'},
+ {id:'uv',name:'Ultraviolet UV-9',maker:'Ultraviolet',price:180000,c:0x0d0618,a:0xff2bd6,s:{pw:1.06,grip:1.065,cd:0.98,brk:1.03,ers:1.32,wear:0.9},blurb:'It leaps out of every corner on battery power.'},
+ {id:'mg',name:'Magma MX',maker:'Magma',price:200000,c:0x0c0a0a,a:0xff5a00,s:{pw:1.22,grip:1.03,cd:0.97,brk:1.04,ers:1.02,wear:1.36},blurb:'The most powerful engine of all. It eats its tyres.'},
+ {id:'bo',name:'Blackout Zero',maker:'Blackout',price:250000,c:0x050506,a:0x1a1b20,s:{pw:1.1,grip:1.09,cd:0.965,brk:1.09,ers:1.12,wear:0.8},blurb:'Quick everywhere, and kind to its tyres too.'},
+ {id:'bg',name:'Bengal B4',maker:'Bengal',price:34000,c:0xff6a00,a:0x0b0b0d,s:{pw:1.05,grip:0.98,cd:1.05,brk:1.1,ers:0.9,wear:1.1},blurb:'Small and angry. Leaps off the line and stops hard.'},
+ {id:'mn',name:'Horizon H7',maker:'Horizon',price:68000,c:0xffb01f,a:0xd81e8c,s:{pw:1,grip:1.075,cd:1.01,brk:0.97,ers:1.02,wear:0.78},blurb:'Smooth in long corners and kind to its tyres. Brake early.'},
+ {id:'dm',name:'Domino D2',maker:'Domino',price:105000,c:0xf4f4f6,a:0x0b0b0d,s:{pw:1.03,grip:1.04,cd:1.01,brk:1.26,ers:1,wear:1.02},blurb:'The best brakes in the game. Dive in later than anyone.'},
+ {id:'rt',name:'Riptide RT',maker:'Riptide',price:130000,c:0x1f7dff,a:0xffffff,s:{pw:1.07,grip:1.005,cd:0.85,brk:0.98,ers:1.05,wear:0.93},blurb:'The slipperiest car in the game. Flies down long straights.'},
+ {id:'vt',name:'Voltage V12',maker:'Voltage',price:220000,c:0x05070c,a:0xffe600,s:{pw:1.05,grip:1.07,cd:0.97,brk:1.06,ers:1.46,wear:1},blurb:'The strongest hybrid system in the game.'},
+ {id:'ox',name:'Onyx',maker:'Onyx',price:280000,c:0x060607,a:0x0fa0ff,s:{pw:1.11,grip:1.095,cd:0.91,brk:1.02,ers:1.05,wear:1.08},blurb:'Fast on straights and in corners. Watch the brakes.'},
+ {id:'sn',name:'Supernova SN',maker:'Supernova',price:320000,c:0x040405,a:0x5b606b,s:{pw:1.15,grip:1.13,cd:0.92,brk:1.14,ers:1.2,wear:0.84},blurb:'The best car in the game. Strong at everything.'});
 Object.assign(LOOKS,{
  nv:{c:0xf4f4f8,a:0x7c4dff,k:0x16121f,neon:0xb388ff,neon2:0x00e5ff,kit:['swan','strips','stripTop','under','wheelNeon','canards'],rw:'std',fw:1.04,tag:'Pearl white with violet and cyan neon'},
  sr:{c:0x0a3d2e,a:0xffc400,k:0x0b1510,neon:0xffc400,neon2:0xffe57f,kit:['podwings','podNeon','beam','covers','plates','stripTop','under'],rw:'huge',fw:1.12,tag:'Giant wing, gold wheel covers'},
@@ -5937,8 +5945,6 @@ Object.assign(LOOKS,{
 for(const id of['nv','sr','sx','mr','gl','tx','uv','mg','bo','bg','mn','dm','rt','vt','sn','ox']){LOOKS[id].id=id;const c=CARS.find(x=>x.id===id),L=LOOKS[id];c.look=L.tag;c.c=L.c;c.a=L.a;
  // on the black cars the suit, signs and shop swatch take the neon colour, and the glow is kept deep instead of washed out
  if(L.deep){c.a=L.ta=L.neon;L.neon=linC(L.neon);L.neon2=linC(L.neon2)}}
-// stat bars: wider scale so the new cars still show a difference
-{const HI=[1.085,1.22,1.12,1.12,1.17,1.2];STATS.forEach((s,i)=>s[3]=HI[i])}
 
 // ---- glowing lines that follow the bodywork, for the black neon cars at the top of the shop ----
 // a point on the body surface: z along the car, a = angle round it (0 = right side, PI/2 = top, PI = left side), up = how far off the paint
@@ -5988,6 +5994,9 @@ function neonFxTick(){if(!NEON_FX.length)return;const t=performance.now()/1000,c
 {const _rr=R.render.bind(R);R.render=function(sc,c){try{neonFxTick()}catch(e){}return _rr(sc,c)}}
 // the shop lists cars from cheapest to dearest, so the black neon cars come last
 CARS.sort((a,b)=>a.price-b.price);
+// stat bars run from the weakest to the strongest car in the shop, so the differences between cars are easy to see.
+// The upgrades page has its own scale, up to the strongest car with every upgrade fitted
+{const full={};for(const [k] of UPG)full[k]=UPMAX;STATS.forEach(s=>{const v=CARS.map(c=>s[1](c.s)),lo=Math.min(...v),hi=Math.max(...v);s[2]=lo-(hi-lo)*0.1;s[3]=hi;s[4]=Math.max(...CARS.map(c=>s[1](upgSpec(c,full))))})}
 
 // styles
 document.head.insertAdjacentHTML('beforeend',`<style>
