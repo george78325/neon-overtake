@@ -244,50 +244,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
    <button data-v="tt"><i>03</i><b>Practice track</b><small>Learn it, beat your ghost</small></button>
    <button data-v="career"><i>04</i><b>Career</b><small>Live as an F1 driver, season after season</small></button>
   </div>
-  <div class="tabs" id="mTabs"><button data-t="trk" class="on">Destination</button><button data-t="race" id="tabRace">Race settings</button></div>
   <div class="mbody">
    <div class="tpane act" data-p="trk">
     <div id="champBox" class="note hide"></div>
     <div id="careerBox" class="hide"></div><div id="tagBox" class="hide"></div><div id="wkBox" class="hide"></div><div id="evBox" class="hide"></div>
-    <div id="trkWrap"><div class="trk" id="trkSel"></div></div>
+    <div id="trkWrap"><h3 class="dstH">Destinations</h3><div class="trk" id="trkSel"></div></div>
     <div id="pb"></div>
-   </div>
-   <div class="tpane" data-p="race" id="raceOpts">
-    <h3>Race distance</h3>
-    <div class="seg" id="lapSel"><button data-v="3">3 laps</button><button data-v="5">5 laps</button><button data-v="10">10 laps</button></div>
-    <h3>AI difficulty</h3>
-    <div class="seg" id="diffSel"><button data-v="0">Rookie</button><button data-v="1">Pro</button><button data-v="2">Legend</button></div>
-    <h3 class="qHide">Race weekend</h3>
-    <div class="seg qHide" id="qSel"><button data-v="2">Full: practice, Q1–Q3</button><button data-v="1">One-lap qualifying</button><button data-v="0">Race only</button></div>
-    <h3>Starting tyres</h3>
-    <div class="seg" id="tySel"><button data-v="A">Auto</button><button data-v="S">Soft</button><button data-v="M">Medium</button><button data-v="H">Hard</button></div>
-   </div>
-   <div class="tpane" data-p="opt">
-    <h3>Driving assists</h3>
-    <div class="seg" id="asSel"><button data-v="0">Easy</button><button data-v="1">Medium</button><button data-v="2">Pro</button></div>
-    <p class="mu asnote" id="asNote"></p>
-    <h3>Racing line</h3>
-    <div class="seg" id="rlSel"><button data-v="1">On</button><button data-v="0">Off</button></div>
-    <p class="mu asnote">Arrows on the ideal line. Green: full throttle. Yellow: lift off. Red: brake now.</p>
-    <h3>Radio tips</h3>
-    <div class="seg" id="tipSel"><button data-v="1">On</button><button data-v="0">Off</button></div>
-    <p class="mu asnote">Your engineer tells you when to use Straight Mode, when to overtake and when to defend.</p>
-    <h3>Car damage</h3>
-    <div class="seg" id="dmgSel"><button data-v="1">On</button><button data-v="0">Off</button></div>
-    <h3>Graphics</h3>
-    <div class="seg" id="gfxSel"><button data-v="1">High</button><button data-v="0">Fast</button></div>
-    <p id="safeNote" class="hide" style="margin:8px 0;color:#ffd21a;font-size:14px;line-height:1.4"><span></span> <button type="button" onclick="store.set('safeGfx2',0);location.reload()">Try full graphics again</button></p>
-    <p id="gfxVer" style="margin:8px 0;color:var(--muted);font-size:13px;line-height:1.4"></p>
-    <h3>Controls</h3>
-    <div class="keys">
-     <div><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Drive</span></div>
-     <div><kbd>Space</kbd><span>Straight Mode in the green zones</span></div>
-     <div><kbd>Shift</kbd><span>Hold for Boost</span></div>
-     <div><kbd>Q</kbd><span>Overtake Mode (within 1 s at the orange point)</span></div>
-     <div><kbd>B</kbd> then <kbd>1</kbd>–<kbd>5</kbd><span>Box, and pick tyres</span></div>
-     <div><kbd>C</kbd> <kbd>R</kbd> <kbd>M</kbd> <kbd>Esc</kbd><span>Camera · reset · sound · pause</span></div>
-     <div><kbd>Pad</kbd><span>A aero · B boost · X overtake · RB box</span></div>
-    </div>
    </div>
   </div>
   <div class="mfoot">
@@ -465,7 +427,6 @@ body.photo #hud,body.photo #touch,body.photo #tv{display:none!important}
 /* menu: the whole panel scrolls; tabs stick to the top and LIGHTS OUT to the bottom */
 #menu .pn{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #menu .mbody{flex:none;overflow:visible;min-height:max(220px,40vh)}
-#menu #mTabs{position:sticky;top:0;z-index:3;background:rgba(9,9,13,.98);box-shadow:0 6px 14px rgba(0,0,0,.45)}
 #menu .mfoot{position:sticky;bottom:0;z-index:3;margin-top:auto;box-shadow:0 -8px 16px rgba(0,0,0,.45)}
 #menu .modes button{padding:9px 11px 8px}
 #menu .modes button b{font-size:17px}
@@ -506,11 +467,19 @@ body.photo #hud,body.photo #touch,body.photo #tv{display:none!important}
 .gtabs button.on{box-shadow:inset 0 -3px var(--cyan)}
 #resTbl tr.ko td:first-child{box-shadow:inset 3px 0 var(--red)}
 /* separate settings page */
-#setPg .card{position:relative;width:min(640px,94vw);max-height:88vh;overflow-y:auto;text-align:left}
+#setPg .card{position:relative;width:min(540px,94vw);max-height:92vh;overflow-y:auto;text-align:left;padding:16px 20px 12px}
+#setPg h3{margin:12px 0 2px;font-size:13px;font-weight:800;color:var(--cyan)}
+#setPg .sr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px;padding:3px 0;border-bottom:1px solid #1f212b}
+#setPg .sr>div:first-child{min-width:0}#setPg .sr b{display:block;font-size:14.5px;line-height:1.2}#setPg .sr small,#raceNote{color:var(--muted);font-size:12px;line-height:1.25}#raceNote{margin:0 0 2px}
+#setPg .seg{flex:none;flex-wrap:nowrap;gap:4px}
+#setPg .seg button{flex:none;min-width:44px;min-height:30px;padding:3px 10px;border-width:1px;border-radius:7px;font-size:13px}
+#setPg summary{padding:9px 0;font-weight:800;font-size:14px;cursor:pointer}#setPg .keys{margin:0}#setPg .keys div{padding:3px 0}
+#setPg #gfxVer{margin:4px 0!important;font-size:11.5px!important}#setPg #wcAgain{margin:0;padding:6px 0;border:0;background:none;color:var(--cyan);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+@media(pointer:coarse){#setPg .sr{min-height:46px}#setPg .seg button{min-height:38px}}
+@media(max-width:420px){#setPg .card{padding:14px 14px 10px}#setPg .seg button{min-width:40px;padding:3px 8px}}
 #setPg .x{position:absolute;right:14px;top:12px;width:38px;height:38px;border-radius:50%;border:0;background:#262833;font-size:16px}
-#setPg .tpane{display:block!important}
 .mrow3{display:grid!important;grid-template-columns:1fr 1fr 1fr;gap:8px}
-#setPg h2{margin:0 0 6px}
+#setPg h2{margin:0;font-size:24px}
 #menu .pn{overflow-y:auto!important;overflow-x:hidden!important}
 #menu .pn>*{flex-shrink:0}
 .onlhd{display:flex;align-items:baseline;justify-content:space-between}.onlhd span{color:var(--green);font-weight:800;font-size:13px;text-shadow:0 0 10px rgba(57,255,136,.6)}
@@ -570,22 +539,25 @@ body.spec #dash,body.spec #touch,body.spec #sessT{display:none!important}
 .rwrt span{font-weight:800;font-size:12px;letter-spacing:.1em;color:#d8dbe4;text-transform:uppercase}.rwrt b{font:italic 900 22px/1 "Titillium Web",sans-serif}
 .rwrt em{font-style:normal;font-weight:900}.rwrt em.up{color:var(--green)}.rwrt em.dn{color:#ff6b7a}.rwrt strong{width:100%;color:var(--tc)}
 /* destinations as rows */
-#trkSel.trk{grid-template-columns:1fr;gap:6px}
-#trkSel.trk button{display:grid;grid-template-columns:62px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;padding:7px 12px;min-height:58px}
-#trkSel.trk svg{grid-row:1/3;width:62px;height:42px}
-#trkSel.trk b{margin:0;font-size:16px;align-self:end}
-#trkSel.trk small{grid-column:2;align-self:start;font-size:13px}
-#trkSel.trk em{grid-column:3;grid-row:1/3;font-style:normal;display:flex;flex-direction:column;gap:1px;width:184px;padding:3px 6px;border-radius:8px;cursor:pointer}
-#trkSel.trk em:hover{background:rgba(0,229,255,.08)}
-#trkSel.trk em span.ln{display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:1.3;color:#cfd2da}
-#trkSel.trk em span.ln i{flex:none;width:18px;font-style:normal;font-weight:800;color:var(--muted);font-size:11px}
+#trkSel.trk{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#trkSel.trk button{display:grid;grid-template-columns:50px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:10px;text-align:left;padding:9px 10px 8px}
+#trkSel.trk svg{grid-row:1/3;width:50px;height:38px;align-self:center}
+#trkSel.trk b{margin:0;font-size:14.5px;line-height:1.12;align-self:end}
+#trkSel.trk small{grid-column:2;align-self:start;font-size:12px}
+#trkSel.trk em{grid-column:1/3;font-style:normal;display:flex;flex-direction:column;gap:1px;margin-top:7px;padding-top:6px;border-top:1px solid #2a2440}
+#trkSel.trk em span.ln{display:flex;align-items:baseline;gap:6px;font-size:12px;line-height:1.35;color:#cfd2da}
+#trkSel.trk em span.ln i{flex:none;min-width:12px;font-style:normal;font-weight:800;color:var(--muted);font-size:11px}
 #trkSel.trk em span.ln s{flex:1;min-width:0;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #trkSel.trk em span.ln u{flex:none;text-decoration:none;font:italic 800 12px/1.2 "Titillium Web",sans-serif;color:#fff}
 #trkSel.trk em span.p1 i,#trkSel.trk em span.p1 u{color:#ffd21a}
 #trkSel.trk em span.me s,#trkSel.trk em span.me u{color:var(--cyan)}
 #trkSel.trk em span.none{font-size:12px;color:var(--muted)}
-#trkSel.trk em b.tlb{margin-top:2px;align-self:flex-end;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid rgba(0,229,255,.5);color:#dffcff;background:rgba(0,229,255,.08)}
-@media(max-width:520px){#trkSel.trk em{width:132px}#trkSel.trk button{grid-template-columns:44px 1fr auto;column-gap:8px;padding:7px 8px}#trkSel.trk svg{width:44px}}
+#trkSel.trk em b.tlb{margin-top:auto;align-self:flex-start;font-size:11px;font-weight:800;line-height:1.3;padding:4px 9px;border-radius:999px;border:1px solid rgba(0,229,255,.5);color:#dffcff;background:rgba(0,229,255,.08);cursor:pointer}
+#trkSel.trk em .ln+.tlb,#trkSel.trk em .none+.tlb{transform:translateY(3px);margin-bottom:3px}
+#trkSel.trk em b.tlb:hover{background:rgba(0,229,255,.22)}
+@media(pointer:coarse){#trkSel.trk em b.tlb{padding:8px 11px}}
+@media(max-width:420px){#trkSel.trk button{grid-template-columns:38px minmax(0,1fr);column-gap:8px;padding:8px}#trkSel.trk svg{width:38px}#trkSel.trk b{font-size:13.5px}}
+#menu h3.dstH{margin:0 0 9px;font:italic 900 19px/1 "Titillium Web",sans-serif;color:#fff}
 #hub.trkb #hubTabs{display:none}
 #crashBar{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:27;display:flex;align-items:center;gap:14px;padding:12px 14px 12px 20px;border-radius:14px;background:rgba(14,8,20,.86);border:1px solid var(--red);box-shadow:var(--glowM);max-width:94vw}
 #crashBar b{font:italic 900 24px/1 "Titillium Web",sans-serif;letter-spacing:.06em;color:#ff6b9a;text-shadow:var(--glowM)}
@@ -980,7 +952,35 @@ body.intro #lights,body.intro #msg{display:none}
  <div class="wcby">This game was created by <b>George Wang</b>. He hopes everyone enjoys it, so grab some friends and have fun racing!</div>
  <button id="wcGo">LET’S RACE</button>
 </div></div>
-<div id="setPg" class="ov hide"><div class="card"><button class="x" id="setX" aria-label="Close">✕</button><h2>Settings</h2><div id="setBody"></div><button id="wcAgain" class="linkbtn">About the game</button></div></div>
+<div id="setPg" class="ov hide"><div class="card"><button class="x" id="setX" aria-label="Close">✕</button><h2>Settings</h2><div id="setBody">
+ <section id="raceOpts"><h3>Race</h3><p id="raceNote" class="hide">For Race and Ranked. The mode you picked has its own rules.</p>
+  <div class="sr"><div><b>Distance</b></div><div class="seg" id="lapSel" role="group" aria-label="Distance"><button type="button" data-v="3">3 laps</button><button type="button" data-v="5">5 laps</button><button type="button" data-v="10">10 laps</button></div></div>
+  <div class="sr"><div><b>AI difficulty</b></div><div class="seg" id="diffSel" role="group" aria-label="AI difficulty"><button type="button" data-v="0">Rookie</button><button type="button" data-v="1">Pro</button><button type="button" data-v="2">Legend</button></div></div>
+  <div class="sr qHide"><div><b>Race weekend</b></div><div class="seg" id="qSel" role="group" aria-label="Race weekend"><button type="button" data-v="2">Full</button><button type="button" data-v="1">One lap</button><button type="button" data-v="0">Race only</button></div></div>
+  <div class="sr"><div><b>Starting tyres</b></div><div class="seg" id="tySel" role="group" aria-label="Starting tyres"><button type="button" data-v="A">Auto</button><button type="button" data-v="S">Soft</button><button type="button" data-v="M">Medium</button><button type="button" data-v="H">Hard</button></div></div>
+ </section>
+ <section><h3>Driving</h3>
+  <div class="sr"><div><b>Assists</b><small id="asNote"></small></div><div class="seg" id="asSel" role="group" aria-label="Assists"><button type="button" data-v="0">Easy</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Pro</button></div></div>
+  <div class="sr"><div><b>Racing line</b><small>Green: go. Yellow: lift. Red: brake.</small></div><div class="seg" id="rlSel" role="group" aria-label="Racing line"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="sr"><div><b>Radio tips</b><small>Your engineer helps you race</small></div><div class="seg" id="tipSel" role="group" aria-label="Radio tips"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="sr"><div><b>Car damage</b></div><div class="seg" id="dmgSel" role="group" aria-label="Car damage"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+ </section>
+ <section><h3>Sound and graphics</h3>
+  <div class="sr"><div><b>Sound</b></div><div class="seg" id="sndSeg" role="group" aria-label="Sound"><button type="button" data-s="1">On</button><button type="button" data-s="0">Off</button></div></div>
+  <div class="sr"><div><b>Graphics</b></div><div class="seg" id="gfxSel" role="group" aria-label="Graphics"><button type="button" data-v="1">High</button><button type="button" data-v="0">Fast</button></div></div>
+  <p id="safeNote" class="hide" style="margin:8px 0;color:#ffd21a;font-size:14px;line-height:1.4"><span></span> <button type="button" onclick="store.set('safeGfx2',0);location.reload()">Try full graphics again</button></p>
+ </section>
+ <details><summary>Controls</summary><div class="keys">
+     <div><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Drive</span></div>
+     <div><kbd>Space</kbd><span>Straight Mode in the green zones</span></div>
+     <div><kbd>Shift</kbd><span>Hold for Boost</span></div>
+     <div><kbd>Q</kbd><span>Overtake Mode (within 1 s at the orange point)</span></div>
+     <div><kbd>B</kbd> then <kbd>1</kbd>–<kbd>5</kbd><span>Box, and pick tyres</span></div>
+     <div><kbd>C</kbd> <kbd>R</kbd> <kbd>M</kbd> <kbd>Esc</kbd><span>Camera · reset · sound · pause</span></div>
+     <div><kbd>Pad</kbd><span>A aero · B boost · X overtake · RB box</span></div>
+    </div></details>
+ <p id="gfxVer" style="margin:8px 0;color:var(--muted);font-size:13px;line-height:1.4"></p>
+</div><button id="wcAgain" class="linkbtn">About the game</button></div></div>
 <div id="specBar" class="hide"><b>👁 SPECTATING</b><button data-sp="-1" aria-label="Previous driver">◀</button><select id="specSel" aria-label="Driver to watch"></select><button data-sp="1" aria-label="Next driver">▶</button><span id="specInfo"></span><button id="specRes">Results</button><button id="specJoin" class="hide pri">Join race</button><button id="specRoom" class="hide">Back to party</button></div>
 <div id="modeInfo" class="ov hide"><div class="card"><button class="x" id="miX" aria-label="Close">✕</button><h2 id="miTitle"></h2><p id="miSub"></p><p id="miBody"></p><ul id="miList"></ul><button id="miGo"></button></div></div>
 <div id="tagHud" class="hide"><div class="tgtop"><b id="tgTime">3:00</b><div id="tgState"></div></div><div id="tgList"></div><canvas id="tgMap" width="170" height="170"></canvas><div id="tgArrow" class="hide"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L86 74 L50 56 L14 74 Z"/></svg><span id="tgArrowT"></span></div></div>
@@ -1098,7 +1098,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='31 Dec, version 2';
+const VERSION='31 Dec, version 3';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3282,8 +3282,7 @@ $('pfSave').onclick=()=>{const name=$('pfName').value.replace(/\s+/g,' ').trim()
 $('pfName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pfSave').click()}});
 $('drvChip').onclick=()=>openProfile(false);$('drvChip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProfile(false)}};
 renderDriver();
-function mTab(t){document.querySelectorAll('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('#menu .tpane').forEach(p=>p.classList.toggle('act',p.dataset.p===t))}
-$('mTabs').onclick=e=>{const b=e.target.closest('button');if(b)mTab(b.dataset.t)};$('shopBack').onclick=closeShop;
+$('shopBack').onclick=closeShop;
 $('teamIn').addEventListener('input',e=>{const g=garage();g.name=e.target.value.slice(0,24);store.set('garage',g);refreshPlayerTeam()});
 $('livSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=garage();g.liv=+b.dataset.i;if(g.cust)g.cust.on=false;store.set('garage',g);refreshPlayerTeam();setShowcase(TEAMS[PT]);preview=g.sel;renderShop()});
 $('carList').addEventListener('click',e=>{const b=e.target.closest('button'),g=garage();
@@ -3571,18 +3570,17 @@ for(const [id,key,num] of[['mpTr','track',1],['mpLaps','laps',1]])$(id).addEvent
 function trackSVG(def){const c=trackCurve(def),p=c.getSpacedPoints(120);let a=1e9,b=-1e9,d=1e9,e=-1e9;p.forEach(q=>{a=Math.min(a,q.x);b=Math.max(b,q.x);d=Math.min(d,q.z);e=Math.max(e,q.z)});
  const s=Math.min(100/(b-a),56/(e-d)),ox=(120-(b-a)*s)/2,oy=(62-(e-d)*s)/2;
  return `<svg viewBox="0 0 120 62" aria-hidden="true"><path d="${p.map((q,i)=>(i?'L':'M')+(ox+(q.x-a)*s).toFixed(1)+' '+(oy+(q.z-d)*s).toFixed(1)).join('')}Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`}
-$('trkSel').innerHTML=TRACKS.slice(0,NTRK).map((t,i)=>`<button data-v="${i}">${trackSVG(t)}<b>${t.name}</b><small>${t.sub}</small></button>`).join('');
+$('trkSel').innerHTML=TRACKS.slice(0,NTRK).map((t,i)=>`<button data-v="${i}">${trackSVG(t)}<b>${t.name}</b><small>${t.sub.split(' · ')[0]}</small></button>`).join('');
 function renderMenu(){
  const mark=(id,val)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(val)));
- mark('trkSel',S.track);mark('modeSel',S.mode);mark('lapSel',S.laps);mark('diffSel',S.diff);mark('dmgSel',S.dmg);mark('qSel',S.quali);mark('tySel',S.tyre);mark('gfxSel',S.gfx);mark('asSel',S.assist);mark('rlSel',S.rline);mark('tipSel',S.tips);$('asNote').textContent=['Brakes for you before corners, keeps the car stable and steers along the racing line when you let go.','Brakes for you only when you are far too fast, and catches slides.','No help: real 2026 grip and braking, all down to you.'][S.assist|0];
- const m=S.mode;$('raceOpts').classList.toggle('hide',m==='tt');$('trkWrap').classList.toggle('hide',m==='champ');renderMyCar();
+ mark('trkSel',S.track);mark('modeSel',S.mode);mark('lapSel',S.laps);mark('diffSel',S.diff);mark('dmgSel',S.dmg);mark('qSel',S.quali);mark('tySel',S.tyre);mark('gfxSel',S.gfx);mark('asSel',S.assist);mark('rlSel',S.rline);mark('tipSel',S.tips);$('asNote').textContent=['Brakes for corners and helps you steer','Brakes only if you are far too fast','No help, it is all down to you'][S.assist|0];
+ const m=S.mode;$('trkWrap').classList.toggle('hide',m==='champ');renderMyCar();
  const cb=$('champBox');cb.classList.toggle('hide',m!=='champ');
  if(m==='champ'){const ch=store.get('champ');if(ch&&ch.round<NR){const ld=Object.entries(ch.pts).sort((a,b)=>b[1]-a[1])[0];
    cb.innerHTML=`<b>Season in progress</b> · round ${ch.round+1} of ${NR} at ${TRACKS[ch.round%NR].name}.${ld?' Leader: '+ld[0]+' on '+ld[1]+' pts.':''} Team, difficulty and distance are fixed for the season. <button id="champReset">Start a new season</button>`;
    $('champReset').onclick=()=>{store.set('champ',null);renderMenu()}}
   else cb.innerHTML='<b>'+NR+' rounds</b>, one at each destination, with 25-18-15-12-10-8-6-4-2-1 points for the top ten. Your team, difficulty and distance carry through the season.'}
  const pb=store.get('pb-'+S.track);$('pb').textContent=pb&&m!=='champ'?'Your best lap here: '+fmt(pb):'';
- $('tabRace').classList.toggle('hide',m==='tt');if(m==='tt'&&$('tabRace').classList.contains('on'))mTab('trk');
  {const ch=m==='champ'?(store.get('champ')||{round:0}):null,ti=ch?ch.round%NR:S.track,t=TRACKS[ti],tod=(TODS[S.tod]||TODS.day).n,lp=m==='tt'?'Hot laps':(ch&&ch.laps||S.laps)+' laps';
   const key=m==='champ'?'ROUND '+(ch.round%NR+1)+' OF '+NR:m==='tt'?'PRACTICE TRACK':'RACE';
   if($('psN').textContent!==t.name){const ps=$('poster');ps.classList.remove('flip');void ps.offsetWidth;ps.classList.add('flip')}
@@ -4302,11 +4300,9 @@ function menuTrackSync(){let ti=S.track;if(S.mode==='career')return;if(S.mode===
  if(!T||T.def!==TRACKS[ti]){buildTrack(ti);setupSession('demo')}}
 const _renderMenu=renderMenu;
 renderMenu=function(){const m=S.mode,nm=m==='career'||m==='weekly'||m==='event';_renderMenu();
- const isNew=m==='career'||m==='weekly'||m==='tag';$('trkWrap').classList.toggle('hide',m==='champ'||isNew);$('raceOpts').classList.toggle('hide',m==='tt'||isNew);$('tabRace').classList.toggle('hide',m==='tt'||isNew);
- if((m==='tt'||isNew)&&$('tabRace').classList.contains('on'))mTab('trk');
+ const isNew=m==='career'||m==='weekly'||m==='tag';$('trkWrap').classList.toggle('hide',m==='champ'||isNew);$('raceNote').classList.toggle('hide',!(m==='tt'||isNew||m==='rush'));
  $('careerBox').classList.toggle('hide',m!=='career');$('tagBox').classList.toggle('hide',m!=='tag');$('evBox').classList.toggle('hide',m!=='event');$('wkBox').classList.toggle('hide',m!=='weekly');
- document.querySelectorAll('#raceOpts .evHide').forEach(e=>e.classList.toggle('hide',m==='event'));
- $('mTabs').classList.toggle('hide',m==='career');if(m==='career'){const c=careerGet(),t=c?TEAMS[c.team]:null,un=c?cUnread(c):0;$('go').textContent=c?'OPEN CAREER HUB':'START YOUR CAREER';
+ if(m==='career'){const c=careerGet(),t=c?TEAMS[c.team]:null,un=c?cUnread(c):0;$('go').textContent=c?'OPEN CAREER HUB':'START YOUR CAREER';
   $('careerBox').innerHTML=c?`<div class="wk"><small>SEASON ${c.season} · AGE ${c.age}</small><b>${esc(t.full)}</b><span>P${cStand(c).findIndex(d=>d[0]==='You')+1} in the championship · ${c.tot.w} career win${c.tot.w===1?'':'s'}${un?' · '+un+' new message'+(un>1?'s':''):''}</span></div>`:'<div class="wk"><small>DRIVER CAREER</small><b>Live as an F1 driver</b><span>Sign for a small team at 19. Train, answer your messages, develop your car, fight your rival and win bigger contracts, season after season.</span></div>';
   $('psK').textContent='DRIVER CAREER'+(c?' · SEASON '+c.season:'');$('psN').textContent=!c?'Your story':c.round>=NR?'Season '+(c.season+1):trk(c.cal[c.round%NR]);$('psD').textContent=!c?'From the back of the grid to the title':c.round>=NR?'A new year awaits':'Round '+(c.round+1)+' of '+NR;$('psM').textContent=t?t.full:'';
   $('mSum').innerHTML=(c?['Career',t.name,c.round>=NR?'Season complete':'Round '+(c.round+1)+'/'+NR]:['Career','Sign for a team to begin']).map(x=>'<span>'+esc(x)+'</span>').join('')}
@@ -4557,10 +4553,8 @@ function streakPop(st){if(!st)return;const el=document.createElement('div');el.c
 function xsInit(){if(S.ev==null)S.ev=0;if(S.mode==='champ'||!['race','rush','tt','career','weekly'].includes(S.mode))S.mode='race';S.quali=0; // Grand prix always goes straight to the race (qualifying is part of Career)XS={};
  garageWire();careerWire();menuWire();photoWire();hubWire();lobbyWire();chatWire();mpKindWire();specWire();roomWire();welcomeWire();rtWire();recWire();crashWire();modeInfoWire();mpSpecWire();recentWire();saveWire();tagWire();nameWire();hudLayoutWire();soundWire();rushWire();ownerLinksWire();$('bResume').onclick=()=>togglePause();$('bPause').onclick=()=>togglePause();
  $('go').onclick=()=>startGame();
- const op=document.querySelector('#menu .tpane[data-p=opt]');if(op){op.classList.add('act');$('setBody').appendChild(op)}
  $('openSet').onclick=()=>$('setPg').classList.remove('hide');$('setX').onclick=()=>$('setPg').classList.add('hide');$('setPg').addEventListener('click',e=>{if(e.target.id==='setPg')$('setPg').classList.add('hide')});
  addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('setPg').classList.contains('hide')){$('setPg').classList.add('hide');e.stopImmediatePropagation()}},true);
- $('mTabs').addEventListener('click',()=>{const pn=$('menu').querySelector('.pn'),t=$('mTabs').offsetTop;if(pn.scrollTop>t)pn.scrollTop=t});
  $('bRestart').onclick=()=>{if(G.mp){G.paused=false;$('pause').classList.add('hide');if(au.ctx)au.ctx.resume();mpRestart()}else{G.paused=false;$('pause').classList.add('hide');restartSession()}};
  $('bSkip').onclick=()=>{G.paused=false;$('pause').classList.add('hide');practiceEnd()};
  const _q=$('bQuit').onclick;$('bQuit').onclick=()=>{if(G.weekly&&G.lapList.length){G.paused=false;$('pause').classList.add('hide');showResults()}else if(G.practice){G.paused=false;$('pause').classList.add('hide');practiceEnd()}else _q()};
@@ -4703,11 +4697,12 @@ async function lbRecords(force){if(REC.busy)return REC.busyLp===rcLaps()?REC.bus
   REC.v=out;REC.lp=LP;REC.at=Date.now();REC.busy=null;trkDecorate();return out})();return REC.busy}
 function trkDecorate(){const recs=REC.v||{},LP=REC.lp||rcLaps();document.querySelectorAll('#trkSel button').forEach(b=>{const i=+b.dataset.v,r=recs[i],pb=(store.get('rcpb')||{})[rcKey(i,LP)];let lines=[];
   if(r&&r.top.length){lines=r.top.map((e,k)=>({k:k+1,nm:e.me?'You':e.nm,t:e.t,me:e.me}));
-   const mine=r.me||(pb&&!lines.some(l=>l.me)?{rank:null,t:pb}:null);if(mine&&!lines.some(l=>l.me)){if(lines.length>=3)lines.pop();lines.push({k:mine.rank?'#'+mine.rank:'–',nm:'You',t:mine.t,me:true})}}
+   const mine=r.me||(pb&&!lines.some(l=>l.me)?{rank:null,t:pb}:null);if(mine&&!lines.some(l=>l.me))lines.push({k:mine.rank?'#'+mine.rank:'–',nm:'You',t:mine.t,me:true});
+   lines=lines.filter((l,k)=>!k||l.me).concat(lines[0].me&&lines[1]?[lines[1]]:[])} // a card has room for two: the leader, then you (or whoever is chasing you)
   else if(pb)lines=[{k:'',nm:'Your best',t:pb,me:true}];
   let e=b.querySelector('em');if(!e){e=document.createElement('em');b.appendChild(e)}
   e.title='See every race time at '+TRACKS[i].name;e.dataset.lb=i;
-  const html=lines.map(l=>`<span class="ln${l.me?' me':''}${l.k===1?' p1':''}"><i>${l.k}</i><s>${esc(l.nm)}</s><u>${fmt(l.t)}</u></span>`).join('')+(lines.length?'':'<span class="none">No times yet</span>')+`<b class="tlb">🏆 ${LP}-lap race board${r&&r.total?' · '+r.total:''}</b>`;
+  const html=lines.map(l=>`<span class="ln${l.me?' me':''}${l.k===1?' p1':''}"><i>${l.k}</i><s>${esc(l.nm)}</s><u>${fmt(l.t)}</u></span>`).join('')+(lines.length?'':'<span class="none">No times yet</span>')+`<b class="tlb">🏆 ${LP}-lap times${r&&r.total?' · '+r.total:''}</b>`;
   if(e.dataset.h!==html){e.dataset.h=html;e.innerHTML=html}})}
 function openTrackBoard(i,lp){lp=lp||rcLaps();const h=$('hub');h.classList.remove('hide');h.classList.add('trkb');$('hubTitle').textContent='Race times · '+TRACKS[i].name;
  const b=$('hubBody');b.innerHTML=`<div class="seg rclt">${RC_LAPS.map(l=>`<button data-rl="${l}" class="${l===lp?'on':''}">${l} laps</button>`).join('')}</div><div id="rcBoard"></div>`;
@@ -4719,7 +4714,7 @@ function rcEligible(){return G.mode==='race'&&!G.mp&&!G.weekly&&!G.rush&&!G.prac
   if(!old||t<old){pb[k]=t;store.set('rcpb',pb);setTimeout(()=>toast(old?'NEW BEST RACE':'RACE TIME SET',fmt(t)+' · '+G.laps+'-lap board at '+TRACKS[S.track].name,2.6),1200)}
   lbSubmit(k,t,null,S.track)};
  const _ss=setupSession;setupSession=function(...a){G.rcDone=false;return _ss(...a)}}
-function recWire(){$('lapSel')&&$('lapSel').addEventListener('click',()=>setTimeout(()=>{REC.at=0;lbRecords(true)},60));$('trkSel').addEventListener('click',e=>{const em=e.target.closest('em[data-lb]');if(em){e.stopImmediatePropagation();e.preventDefault();openTrackBoard(+em.dataset.lb)}},true);
+function recWire(){$('lapSel')&&$('lapSel').addEventListener('click',()=>setTimeout(()=>{REC.at=0;lbRecords(true)},60));$('trkSel').addEventListener('click',e=>{const em=e.target.closest('.tlb')&&e.target.closest('em[data-lb]');if(em){e.stopImmediatePropagation();e.preventDefault();openTrackBoard(+em.dataset.lb)}},true);
  const tick=()=>{if(!$('menu').classList.contains('hide'))lbRecords()};setTimeout(tick,1500);setInterval(tick,30000);
  const _ls=lbSubmit;lbSubmit=async function(...a){const r=await _ls(...a);REC.at=0;return r}}
 
@@ -5207,8 +5202,7 @@ function sndSync(){const on=!au.muted,b=$('bSnd');if(b)b.textContent=on?'🔊 So
 function sndSet(on){if(!!on===!au.muted){sndSync();return}toggleMute()}
 function soundWire(){
  const bp=$('bPhoto');if(bp&&!$('bSnd')){const b=document.createElement('button');b.id='bSnd';bp.after(b);b.onclick=()=>{toggleMute();try{au.init();if(au.ctx&&au.ctx.state!=='running')au.ctx.resume()}catch(e){}}}
- const op=document.querySelector('.tpane[data-p=opt]');if(op&&!$('sndSeg')){const w=document.createElement('div');w.innerHTML='<h3>Sound</h3><div class="seg" id="sndSeg"><button type="button" data-s="1">🔊 On</button><button type="button" data-s="0">🔇 Off</button></div><p class="mu sm" style="margin-top:6px">Tip: <kbd>M</kbd> also turns the sound on or off during a race.</p>';op.prepend(w);
-  w.querySelector('#sndSeg').onclick=e=>{const x=e.target.closest('button');if(x)sndSet(x.dataset.s==='1')}}
+ $('sndSeg').onclick=e=>{const x=e.target.closest('button');if(x)sndSet(x.dataset.s==='1')};
  const _tm=toggleMute;toggleMute=function(){_tm();sndSync()};sndSync();
  const _ssS=setupSession;setupSession=function(...a){const r=_ssS(...a);if(au.muted&&G.mode&&G.mode!=='demo')setTimeout(()=>toast('SOUND IS OFF','Press M or use Settings to turn it on',3),1200);return r};
 }
@@ -5299,7 +5293,7 @@ function rushWire(){
  const _ss=setupSession;setupSession=function(...a){const keep=XS&&XS.rush;if(!keep&&RUSH.on){RUSH.on=false;G.rush=null;document.body.classList.remove('rush')}return _ss(...a)};
  $('resBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.act==='rretry'){e.stopImmediatePropagation();rushStart()}},true);
  const _rm=renderMenu;renderMenu=function(){_rm();const on=S.mode==='rush';if(on)rushMenuBox();if($('rushBox'))$('rushBox').classList.toggle('hide',!on);
-  if(!on)return;['trkWrap','raceOpts','tabRace','evBox'].forEach(id=>$(id)&&$(id).classList.add('hide'));if($('tabRace').classList.contains('on'))mTab('trk');
+  if(!on)return;['trkWrap','evBox'].forEach(id=>$(id)&&$(id).classList.add('hide'));
   const D=drGet();$('psK').textContent='DAILY RUSH · '+drNice(D.day).toUpperCase();$('psN').textContent=rushName(drSeed(D.day));$('psD').textContent='Same track for everyone today';$('psM').textContent='1,500+ credits to pass'+(D.streak?' · 🔥 '+D.streak+'-day streak':'');
   $('mSum').innerHTML=['Daily Rush',drNice(D.day),'1 lap to pass',D.medal?['','Passed','Silver','Gold'][D.medal]:'Not passed yet'].map(x=>'<span>'+esc(x)+'</span>').join('');$('go').textContent='START DAILY RUSH'};
 }
