@@ -673,7 +673,7 @@ body.phone .toast,body.phone #toast{transform:scale(.5);transform-origin:top cen
 #rotHint b{font-size:56px}
 body.phone #pitT{right:auto!important;left:50%!important;bottom:auto!important;top:96px!important;transform:translateX(-50%) scale(.8)!important;transform-origin:top center}
 body.phone #pitO{transform:scale(.7);transform-origin:top right;top:104px!important}
-body.phone #radio{transform:scale(.75);transform-origin:top left;top:140px;bottom:auto}
+body.phone #radio{transform:scale(.75);transform-origin:top right}
 body.phone #tvTitle{left:16px!important;bottom:14px!important;transform:scale(.45);transform-origin:bottom left}
 body.phone .tvbug{top:8px!important;transform:scale(.7);transform-origin:top left}
 body.phone #tvSkip{bottom:10px!important;transform:scale(.8);transform-origin:bottom right}
@@ -789,14 +789,13 @@ body.phone #msg{font-size:20px!important;top:17%!important}body.phone #msg small
 @media(max-width:760px){#hud #map{left:auto;right:8px;top:168px;bottom:auto}#dmg{right:auto;left:8px;bottom:auto;top:272px;width:44px;height:74px}}
 #tyT.cold{color:#4cc3ff}#tyT.ok{color:#2bd46f}#tyT.hot{color:#ff6a3a}
 #vscB{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#ffd21a;color:#1a1400;font:italic 900 18px/1 "Titillium Web",sans-serif;padding:9px 16px;border-radius:6px}
-#radio{position:absolute;left:14px;bottom:216px;max-width:290px;background:rgba(14,14,20,.9);border-left:4px solid #ffb020;border-radius:6px;padding:8px 12px;font-size:15px;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
-@media(max-height:760px) and (min-width:761px){body:not(.touch) #radio{left:214px;bottom:150px}}
+#radio{position:absolute;right:14px;top:185px;box-sizing:border-box;width:max-content;max-width:250px;background:rgba(14,14,20,.9);border-left:4px solid #ffb020;border-radius:6px;padding:8px 12px;font-size:15px;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
 #radio.show{opacity:1;transform:none}#radio b{display:block;font:italic 900 12px/1.3 "Titillium Web",sans-serif;color:#ffb020}
 #pitT{position:absolute;top:290px;right:14px;width:250px;display:flex;align-items:center;gap:6px;background:var(--panel);padding:6px 8px;border-radius:10px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
 #pitT span{font-weight:700;color:var(--muted);font-size:13px;margin-right:4px}
 #pitT button{min-height:40px;padding:0 10px;border-radius:8px;border:2px solid #333;background:#1b1c24;font-weight:700;font-size:14px}
 #pitT button.on{border-color:#ffb020;background:#2a1f08}
-@media(max-width:760px){#radio{bottom:140px;left:8px;max-width:220px;font-size:13px}}
+@media(max-width:760px){#radio{right:8px;max-width:200px;font-size:13px}}
 #map{position:absolute;left:14px;bottom:14px;width:190px;height:190px;background:var(--panel);border-radius:10px}
 #lights{position:absolute;top:70px;left:50%;transform:translateX(-50%);display:flex;gap:10px;background:#111;padding:10px 12px;border-radius:10px}
 #lights div{display:flex;flex-direction:column;gap:6px}
@@ -2245,7 +2244,15 @@ function wxVisual(dt){if(G.studio){if(lensC.style.display!=='none')lensC.style.d
 /* ---------- race control: VSC, radio ---------- */
 function vscStart(){if(G.mode!=='race'||G.vsc>0||G.flag)return;G.vsc=22;G.vscEnd=false;toast('VIRTUAL SAFETY CAR','Slow down — no overtaking',2);radio('VSC deployed. Stay under the limit.')}
 const vscLim=i=>Math.min(T.vt[i]*0.62,40);
-let radioT=0;function radio(t,tip){if(G.mode==='demo'||!P||G.sim)return;if(!tip&&RC.hold>0&&!(G.vsc>0)){RC.q.push(t);return}const el=$('radio');el.innerHTML='<b>TEAM RADIO</b>';el.appendChild(document.createTextNode(t));el.classList.add('show');radioT=tip?3.5:5;RC.hold=tip?2.2:0;au.beep(true)}
+// the radio box sits on the right under the lap times. Anything already there (pit messages, tyre choice, map, damage, touch buttons) pushes it down,
+// and if that takes it too far down it goes beside the lap times instead
+function radioPlace(){const el=$('radio'),box=id=>{const e=$(id);if(!e||e.classList.contains('hide'))return null;const b=e.getBoundingClientRect();return b.width&&b.height?b:null};
+ const ti=box('timing')||box('tgList'),q=el.getBoundingClientRect(),w=q.width,h=q.height,W=innerWidth,x0=ti?ti.right:W-14,y0=ti?ti.top:14;
+ const obs=['timing','tgList','pitO','pitT','map','dmg','hudBtns','tA','tE','tO','tX','tB','tG'].map(box).filter(Boolean).sort((a,b)=>a.top-b.top);
+ const fit=x=>{let y=y0;for(const b of obs)if(b.left<x+4&&b.right>x-w-4&&b.top<y+h+6&&b.bottom>y-6)y=b.bottom+8;return y};
+ let x=x0,y=fit(x);if(y+h>innerHeight*.68&&ti){const x2=ti.left-8,y2=fit(x2);if(y2<y){x=x2;y=y2}}
+ el.style.right=Math.round(W-x)+'px';el.style.top=Math.round(y)+'px'}
+let radioT=0;function radio(t,tip){if(G.mode==='demo'||!P||G.sim)return;if(!tip&&RC.hold>0&&!(G.vsc>0)){RC.q.push(t);return}const el=$('radio');el.innerHTML='<b>TEAM RADIO</b>';el.appendChild(document.createTextNode(t));el.classList.add('show');radioPlace();radioT=tip?3.5:5;RC.hold=tip?2.2:0;au.beep(true)}
 // race engineer: live calls for Straight Mode, overtaking and defending. It only speaks when you have not already done it yourself.
 // RC.hold keeps a call on screen long enough to read: ordinary messages wait in RC.q until it is over
 const RC={hold:0,q:[],acc:0,zt:0,said:false,skip:0,smT:-99,atkT:-99,defT:-99,detT:-99,dev:matchMedia('(pointer:coarse)').matches?'touch':'key'};
@@ -2882,7 +2889,7 @@ function hud(dt){
  if(G.state==='lights'){lampEls.forEach((e,i)=>e.querySelectorAll('i').forEach(x=>x.classList.toggle('on',i<G.litN)));if(G.litN!==G.lastLit){if(G.litN>0)au.beep(false);G.lastLit=G.litN}}
  if(T.lamps)T.lamps.forEach(l=>l.m.material.color.setHex(G.state==='lights'&&l.i<G.litN?0xff2200:0x300808));
  if(G.state==='race'&&G.mode!=='tag'&&P.v>6&&!P.ai&&!P.pit&&!P.slide&&!P.air){const dp=Math.sin(P.h)*T.tx[P.idx]+Math.cos(P.h)*T.tz[P.idx];if(dp<-0.3){G.wrongT+=dt;if(G.wrongT>1&&msgT<=0.1)toast('WRONG WAY','Press R to reset',1)}else G.wrongT=0}
- hudT-=dt;if(hudT>0)return;hudT=0.2;
+ hudT-=dt;if(hudT>0)return;hudT=0.2;if(radioT>0)radioPlace();
  const st=standings(),lead=st[0];
  if(G.mode==='race'){
   const lapN=clamp(lead.done+1,1,G.laps);
