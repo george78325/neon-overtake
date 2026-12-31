@@ -32,7 +32,7 @@ for(var k in d)if(typeof d[k]==='string'){if(k.indexOf(O)===0)localStorage.setIt
 <meta name="twitter:description" content="Race AI rivals or your friends online in your browser. Free, no download.">
 <meta name="twitter:image" content="https://neon-overtake.onrender.com/og.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Overtake","url":"https://neon-overtake.onrender.com/","image":"https://neon-overtake.onrender.com/og.jpg","description":"A free 3D open-wheel racing game played in the browser, with online multiplayer, 10 real-world circuit layouts, ranked races, career mode and leaderboards.","genre":["Racing"],"gamePlatform":["Web browser","Desktop","Mobile"],"applicationCategory":"Game","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"author":{"@type":"Person","name":"George Wang"},"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
-<meta name="claude:search" content="A 3D racing game in the style of 2026-rules Formula 1, played in the browser, with a PLAY GAME title screen. Race fourteen AI drivers on ten real F1 circuits, Monaco, Silverstone, Spa-Francorchamps, Monza, Suzuka, Interlagos, Marina Bay, the Red Bull Ring, Barcelona-Catalunya and Montreal, with their real climbs and drops, each with a city skyline and landmark, in the morning, by day, at sunset or at night under floodlights. Earn credits for faster cars in a garage shop, and manage tyres, weather, active aero, ERS, damage and pit stops, with replays and a time trial. Races open and close with TV-style camera sequences and a podium. Fourteen invented drivers race for seven F1-style teams, each with its own livery, sponsor and race numbers. Big crashes throw sparks and debris, and the hardest hits can flip a car. Players create their own driver with a name, country and race number, and the game keeps their career stats. The garage is a showroom where you can spin round your car and driver. Driving assists and a coloured racing line help new players. A cockpit camera shows the halo and a live steering-wheel display. Race friends online in a room by entering a shared room code. Driver levels and XP unlock helmet designs, paint finishes and a special car; there are badges, three daily challenges, a login streak, a weekly event with medals, special events (reverse grid, elimination, wet race, one-lap sprint), full race weekends with practice and Q1/Q2/Q3, a multi-season career with contracts, teammate battles and team offers, car upgrades, a livery and helmet editor, rivals, online leaderboards with ghosts to race, an online rating and a photo mode with depth of field.">
+<meta name="claude:search" content="A 3D racing game in the style of 2026-rules Formula 1, played in the browser, with a PLAY GAME title screen. Race twenty AI drivers on ten real F1 circuits, Monaco, Silverstone, Spa-Francorchamps, Monza, Suzuka, Interlagos, Marina Bay, the Red Bull Ring, Barcelona-Catalunya and Montreal, with their real climbs and drops, each with a city skyline and landmark, in the morning, by day, at sunset or at night under floodlights. Earn credits for faster cars in a garage shop, and manage tyres, weather, active aero, ERS, damage and pit stops, with replays and a time trial. Races open and close with TV-style camera sequences and a podium. Twenty invented drivers race for the ten F1 teams of 2026, and the better teams have the faster cars. Big crashes throw sparks and debris, and the hardest hits can flip a car. Players create their own driver with a name, country and race number, and the game keeps their career stats. The garage is a showroom where you can spin round your car and driver. Driving assists and a coloured racing line help new players. A cockpit camera shows the halo and a live steering-wheel display. Race friends online in a room by entering a shared room code. Driver levels and XP unlock helmet designs, paint finishes and a special car; there are badges, three daily challenges, a login streak, a weekly event with medals, special events (reverse grid, elimination, wet race, one-lap sprint), full race weekends with practice and Q1/Q2/Q3, a multi-season career with contracts, teammate battles and team offers, car upgrades, a livery and helmet editor, rivals, online leaderboards with ghosts to race, an online rating and a photo mode with depth of field.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet">
 <style>
@@ -79,7 +79,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:700px){#splash{padding:24px;background:linear-gradient(0deg,rgba(4,5,9,.95) 0%,rgba(4,5,9,.6) 55%,rgba(4,5,9,.2) 100%);align-items:flex-end;padding-bottom:12vh}.sp-dest{display:none}}
 </style>
 <div id="splash"><div class="sp-in">
- <div class="sp-kick">2026 SEASON · 15 CARS · TEN REAL CIRCUITS</div>
+ <div class="sp-kick">2026 SEASON · 21 CARS · TEN REAL CIRCUITS</div>
  <h1 class="sp-title">OVER<span>TAKE</span></h1>
  <p class="sp-tag">From Monaco to Suzuka, Spa to Interlagos: ten real circuits with real hills. Build a career, chase daily challenges and climb the leaderboards.</p>
  <button id="playBtn">PLAY GAME</button><button id="instBtn" class="inst hide" title="Install Overtake as an app">⬇ Install app</button>
@@ -239,7 +239,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div id="drvChip" class="drvchip" role="button" tabindex="0" title="Edit your driver"></div>
   <div id="hubBar" class="hubbar"></div>
   <div class="modes" id="modeSel">
-   <button data-v="race"><i>01</i><b>Race</b><small>Quick race vs 14 AI</small></button>
+   <button data-v="race"><i>01</i><b>Race</b><small>Quick race vs 20 AI</small></button>
    <button data-v="rush"><i>02</i><b>Daily Rush</b><small>New track every day</small></button>
    <button data-v="tt"><i>03</i><b>Practice track</b><small>Learn it, beat your ghost</small></button>
    <button data-v="career"><i>04</i><b>Career</b><small>Live as an F1 driver, season after season</small></button>
@@ -945,7 +945,7 @@ body.intro #lights,body.intro #msg{display:none}
  <div class="phbtns"><button id="phFocus">Auto focus</button><button id="phHide">Hide</button><button id="phExit">Exit</button><button id="phSave" class="pri">Save photo</button></div></div>
 <div id="welcome" class="ov hide"><div class="card">
  <div class="wch">Welcome to OVER<span>TAKE</span></div>
- <p class="wcsub">A Formula-style racing game you play right in your browser. Pick a destination, line up on the grid with 14 rivals and race wheel to wheel through rain, sunsets and night races.</p>
+ <p class="wcsub">A Formula-style racing game you play right in your browser. Pick a destination, line up on the grid with 20 rivals and race wheel to wheel through rain, sunsets and night races.</p>
  <div class="wcg">
   <div><b>📅 Daily Rush</b><small>A brand-new track every day, the same for everyone. Beat the clock and climb today’s leaderboard.</small></div>
   <div><b>🏁 Race</b><small>Single races, a practice track to learn each circuit against your own ghost, and full race weekends with practice and Q1–Q3.</small></div>
@@ -1032,16 +1032,27 @@ const THEMES={
 CARS.push({id:'ph',name:'Neon Phantom',maker:'Neon',price:75000,c:0x15161a,a:0xc9a13b,s:{pw:1.08,grip:1.065,cd:0.965,brk:1.06,ers:1.09,wear:0.9},blurb:'Unlocked at level 10. The quickest car you can own.'});
 const DEFSPEC={pw:1,grip:1,cd:1,brk:1,ers:1,wear:1};
 const LIVERIES=[[0xf2f2f2,0xe10600],[0xe10600,0xf2f2f2],[0x111114,0xffd21a],[0x0a3d91,0xffb020],[0x00a19c,0x111114],[0xff5fa2,0x1b1b1b],[0x6a2bd8,0x2bd4c4],[0x2c8a3a,0xf2f2f2]];
-// invented teams in the style of a real F1 grid: entry name, title sponsor, livery pattern (st), satin or gloss paint, third livery colour (k)
-const TEAMX=[{full:'Meridian Halcyon F1 Team',spon:'HALCYON',sp2:'VELTRO',st:0,matte:0,k:0x0b1418},{full:'Scuderia Corsa Rossa',spon:'VENTANA',sp2:'KRYNEX',st:1,matte:0,k:0x1a1a1a},
- {full:'Volkov Nordstal Racing',spon:'NORDSTAL',sp2:'NEXORA',st:2,matte:1,k:0x0a0f2e},{full:'Tempest Arclight GP',spon:'ARCLIGHT',sp2:'BLUVANE',st:3,matte:0,k:0x14171c},
- {full:'Aurora Verdant F1 Team',spon:'VERDANT',sp2:'ORBIQ',st:0,matte:1,k:0x0a1f17},{full:'Vanguard Ionix F1 Team',spon:'IONIX',sp2:'KAIRYN',st:2,matte:0,k:0x1d2328},{full:'Zenith Works Team',spon:'SOLARA',sp2:'TORQEN',st:1,matte:1,k:0x2a2a2e}];
-const TEAMS=[['Meridian Racing',1],['Corsa Rossa',2],['Volkov Motorsport',3],['Tempest GP',4],['Aurora Racing',5],['Vanguard F1 Team',6],['Zenith Works',7]].map(([name,k],i)=>Object.assign({name,c:CARS[k].c,a:CARS[k].a,car:CARS[k]},TEAMX[i]));
+// the ten F1 teams, slowest first. How quick each car is follows the 2026 championship points: Mercedes 736, Ferrari 545, Red Bull 485,
+// McLaren 484, Racing Bulls 116, Alpine 89, Haas 32, Audi 29, Williams 16, Aston Martin 7. TALENT (further down) gives the better teams the
+// better drivers as well. The sponsors on the suits and garages are invented. st = livery pattern, k = third livery colour
+const TEAMS=[
+ {name:'Aston Martin',full:'Aston Martin F1 Team',spon:'HALCYON',sp2:'VELTRO',st:0,matte:0,c:0x006a5b,a:0xcedc00,k:0x06201c,car:{id:'t_am',name:'Aston Martin AMR26',s:{pw:0.965,grip:0.98,cd:1.02,brk:0.98,ers:0.95,wear:1.05},blurb:'The slowest car this year. Every point feels like a win.'}},
+ {name:'Williams',full:'Williams F1 Team',spon:'NORDSTAL',sp2:'NEXORA',st:2,matte:0,c:0x0b3bb5,a:0x64c4ff,k:0x06123a,car:{id:'t_wi',name:'Williams FW48',s:{pw:1.0,grip:0.977,cd:0.985,brk:0.98,ers:0.98,wear:1.03},blurb:'Quick on the straights, but it struggles in the corners.'}},
+ {name:'Audi',full:'Audi F1 Team',spon:'KRYNEX',sp2:'ORBIQ',st:3,matte:1,c:0x7d8288,a:0xf50537,k:0x15161a,car:{id:'t_au',name:'Audi R26',s:{pw:0.98,grip:0.993,cd:1.0,brk:0.99,ers:0.97,wear:1.0},blurb:'A new team with a tidy car. The engine still needs work.'}},
+ {name:'Haas',full:'Haas F1 Team',spon:'TORQEN',sp2:'BLUVANE',st:1,matte:0,c:0xf0f1f3,a:0xe6002b,k:0x15161a,car:{id:'t_ha',name:'Haas VF-26',s:{pw:1.01,grip:0.99,cd:1.0,brk:0.99,ers:0.99,wear:1.02},blurb:'A small team that can surprise bigger ones on a good day.'}},
+ {name:'Alpine',full:'Alpine F1 Team',spon:'BLUVANE',sp2:'KAIRYN',st:2,matte:0,c:0x1fa9f5,a:0xff87bc,k:0x0a1a33,car:{id:'t_al',name:'Alpine A526',s:{pw:1.015,grip:1.007,cd:1.0,brk:1.0,ers:1.01,wear:0.98},blurb:'Balanced and kind to its tyres. Often close to the points.'}},
+ {name:'Racing Bulls',full:'Racing Bulls F1 Team',spon:'ARCLIGHT',sp2:'VELTRO',st:3,matte:0,c:0x86b2ff,a:0xffffff,k:0x101c4a,car:{id:'t_rb',name:'Racing Bulls VCARB 03',s:{pw:1.025,grip:1.01,cd:1.0,brk:1.01,ers:1.01,wear:0.98},blurb:'The best of the rest, just behind the four big teams.'}},
+ {name:'McLaren',full:'McLaren F1 Team',spon:'SOLARA',sp2:'TORQEN',st:1,matte:0,c:0xff8f14,a:0x17181c,k:0x17181c,car:{id:'t_mc',name:'McLaren MCL40',s:{pw:1.045,grip:1.037,cd:1.0,brk:1.03,ers:1.04,wear:0.93},blurb:'Strong in the corners and gentle on its tyres. It can win races.'}},
+ {name:'Red Bull',full:'Red Bull Racing',spon:'IONIX',sp2:'KAIRYN',st:2,matte:1,c:0x1b2f80,a:0xffc906,k:0x0a1026,car:{id:'t_re',name:'Red Bull RB22',s:{pw:1.06,grip:1.031,cd:0.98,brk:1.03,ers:1.05,wear:0.96},blurb:'Very fast on the straights. A race winner.'}},
+ {name:'Ferrari',full:'Scuderia Ferrari',spon:'VENTANA',sp2:'KRYNEX',st:1,matte:0,c:0xd40000,a:0xffd400,k:0x1a1a1a,car:{id:'t_fe',name:'Ferrari SF-26',s:{pw:1.06,grip:1.042,cd:0.99,brk:1.04,ers:1.05,wear:0.96},blurb:'Quick everywhere. It fights for the title.'}},
+ {name:'Mercedes',full:'Mercedes F1 Team',spon:'VERDANT',sp2:'ORBIQ',st:0,matte:0,c:0xc3cbd2,a:0x00c8b4,k:0x101416,car:{id:'t_me',name:'Mercedes W17',s:{pw:1.075,grip:1.053,cd:0.98,brk:1.05,ers:1.07,wear:0.93},blurb:'The fastest car on the grid. Everyone is chasing it.'}}];
 const PT=TEAMS.length;TEAMS.push({name:'Your team',full:'Your team',spon:'OVERTAKE',st:0,matte:0,k:0x151517,c:0xf2f2f2,a:0xe10600,car:CARS[0],me:true});
-const DRIVERS=['Valen','Moreau','Kruger','Desai','Okafor','Lindqvist','Braga','Hale','Novak','Sato','Ferro','Ishikawa','Dlamini','Larsen'];
+// two seats for each team, in the same order as TEAMS
+const DRIVERS=['Valen','Moreau','Kruger','Desai','Castell','Virtanen','Okafor','Lindqvist','Whitaker','Romero','Braga','Hale','Novak','Sato','Bauer','Fraser','Ferro','Ishikawa','Dlamini','Larsen'];
 // invented drivers: first name, nationality, race number
 const DRV={Valen:['Luca','ITA',16],Moreau:['Théo','FRA',25],Kruger:['Jonas','GER',15],Desai:['Arjun','IND',23],Okafor:['Daniel','NGR',9],Lindqvist:['Erik','SWE',47],Braga:['Rafael','BRA',31],
- Hale:['Oliver','GBR',12],Novak:['Tomas','CZE',8],Sato:['Kenji','JPN',19],Ferro:['Mateo','ARG',3],Ishikawa:['Ren','JPN',28],Dlamini:['Sipho','RSA',27],Larsen:['Anders','DEN',36]};
+ Hale:['Oliver','GBR',12],Novak:['Tomas','CZE',8],Sato:['Kenji','JPN',19],Ferro:['Mateo','ARG',3],Ishikawa:['Ren','JPN',28],Dlamini:['Sipho','RSA',27],Larsen:['Anders','DEN',36],
+ Castell:['Nico','ESP',41],Virtanen:['Aleksi','FIN',52],Whitaker:['James','USA',45],Romero:['Diego','MEX',21],Bauer:['Felix','AUT',37],Fraser:['Callum','AUS',62]};
 // your driver profile: name, country, race number and career stats
 const COUNTRIES=[['ARG','AR','Argentina'],['AUS','AU','Australia'],['AUT','AT','Austria'],['BAN','BD','Bangladesh'],['BEL','BE','Belgium'],['BRA','BR','Brazil'],['BUL','BG','Bulgaria'],['CAN','CA','Canada'],['CHI','CL','Chile'],['CHN','CN','China'],['COL','CO','Colombia'],['CRO','HR','Croatia'],['CYP','CY','Cyprus'],['CZE','CZ','Czechia'],['DEN','DK','Denmark'],['EGY','EG','Egypt'],['ENG','','England'],['EST','EE','Estonia'],['FIN','FI','Finland'],['FRA','FR','France'],['GER','DE','Germany'],['GHA','GH','Ghana'],['GBR','GB','Great Britain'],['GRE','GR','Greece'],['HKG','HK','Hong Kong'],['HUN','HU','Hungary'],['ISL','IS','Iceland'],['IND','IN','India'],['INA','ID','Indonesia'],['IRL','IE','Ireland'],['ISR','IL','Israel'],['ITA','IT','Italy'],['JAM','JM','Jamaica'],['JPN','JP','Japan'],['KEN','KE','Kenya'],['KOR','KR','South Korea'],['KSA','SA','Saudi Arabia'],['LAT','LV','Latvia'],['LTU','LT','Lithuania'],['LUX','LU','Luxembourg'],['MAS','MY','Malaysia'],['MLT','MT','Malta'],['MEX','MX','Mexico'],['MON','MC','Monaco'],['MAR','MA','Morocco'],['NED','NL','Netherlands'],['NZL','NZ','New Zealand'],['NGR','NG','Nigeria'],['NIR','','Northern Ireland'],['NOR','NO','Norway'],['PAK','PK','Pakistan'],['PER','PE','Peru'],['PHI','PH','Philippines'],['POL','PL','Poland'],['POR','PT','Portugal'],['QAT','QA','Qatar'],['ROU','RO','Romania'],['SCO','','Scotland'],['SRB','RS','Serbia'],['SGP','SG','Singapore'],['SVK','SK','Slovakia'],['SLO','SI','Slovenia'],['RSA','ZA','South Africa'],['ESP','ES','Spain'],['SRI','LK','Sri Lanka'],['SWE','SE','Sweden'],['SUI','CH','Switzerland'],['THA','TH','Thailand'],['TUR','TR','Türkiye'],['UAE','AE','United Arab Emirates'],['UKR','UA','Ukraine'],['USA','US','United States'],['URU','UY','Uruguay'],['VEN','VE','Venezuela'],['VIE','VN','Vietnam'],['WAL','','Wales']];
 function profile(){const p=store.get('profile');return p&&p.name?p:null}
@@ -1059,7 +1070,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='29 Dec, version 6';
+const VERSION='31 Dec, version 1';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -1295,7 +1306,7 @@ const hash2=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imul(y|0,668265263);h=Ma
 function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hash2(xi,yi),b=hash2(xi+1,yi),c=hash2(xi,yi+1),d=hash2(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 function fbm(x,y,o){let s=0,a=0.5,f=1;for(let i=0;i<o;i++){s+=a*vnoise(x*f+i*17.1,y*f-i*9.3);f*=2.03;a*=0.5}return s}
 /* ---------- pit complex geometry (distances in metres from the start line, lateral offsets on the pit side) ---------- */
-const PIT={E0:-275,E1:-165,X0:30,X1:140,LANE:23,BOX:29.5,WALLP:17.2,OUT:33.5,LIM:22.2,BOXES:[-150,-127,-104,-81,-58,-35,-12,11]};
+const PIT={E0:-275,E1:-165,X0:30,X1:140,LANE:23,BOX:29.5,WALLP:17.2,OUT:33.5,LIM:22.2,BOXES:[-149,-133,-117,-101,-85,-69,-53,-37,-21,-5,11],QUEUE:8};
 function relD(i){let k=((i%T.n)+T.n)%T.n;if(k>T.n/2)k-=T.n;return k*T.ds}
 const smt=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 function pitPath(d){if(d<PIT.E0||d>PIT.X1)return null;if(d<PIT.E1)return HW-1.5+(PIT.LANE-HW+1.5)*smt((d-PIT.E0)/(PIT.E1-PIT.E0));if(d<=PIT.X0)return PIT.LANE;return PIT.LANE+(HW-1.5-PIT.LANE)*smt((d-PIT.X0)/(PIT.X1-PIT.X0))}
@@ -1388,7 +1399,7 @@ function buildTrackMesh(){
  // start line + grid
  const sl=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,1.6),new THREE.MeshBasicMaterial({map:texCheck}));texCheck.repeat.set(4,1);
  sl.rotation.order='YXZ';sl.rotation.y=Math.atan2(T.tx[0],T.tz[0]);sl.rotation.x=-Math.PI/2;sl.position.set(T.px[0],0.05,T.pz[0]);G.add(sl);
- for(let s=0;s<15;s++){const p=gridPos(s);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.25),white);m.rotation.order='YXZ';m.rotation.y=p.h;m.rotation.x=-Math.PI/2;m.position.set(p.x+Math.sin(p.h)*3,0.05,p.z+Math.cos(p.h)*3);G.add(m)}
+ for(let s=0;s<PT*2+1;s++){const p=gridPos(s);const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.25),white);m.rotation.order='YXZ';m.rotation.y=p.h;m.rotation.x=-Math.PI/2;m.position.set(p.x+Math.sin(p.h)*3,0.05,p.z+Math.cos(p.h)*3);G.add(m)}
  const stM=new THREE.MeshStandardMaterial({color:0x9aa0a8,roughness:.8}),roofM=new THREE.MeshStandardMaterial({color:0xeef0f2,roughness:.6});
  // gantry
  const gan=new THREE.Group();const dark=new THREE.MeshStandardMaterial({color:0x1d1e22,roughness:.5,metalness:.4});
@@ -1914,7 +1925,7 @@ const kitAt=(L,x,z,ry,y)=>L.map(([g,c])=>{if(g.index)g=g.toNonIndexed();if(ry)g.
 // timing and telemetry screens, drawn once: four across
 let scrT=null;
 function screenTex(){if(scrT)return scrT;const rn=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);return scrT=ctex(1024,192,(g,W,H)=>{g.fillStyle='#05070b';g.fillRect(0,0,W,H);const c=['#25e0ff','#ff3b5c','#3dff8a','#ffd21a'];
- for(let k=0;k<4;k++){const x0=k*256+6,w=244;g.fillStyle='#0b1018';g.fillRect(x0,6,w,H-12);if(k===1){for(let i=0;i<11;i++){g.fillStyle=i%2?'#111927':'#0d141f';g.fillRect(x0,10+i*16,w,16);g.fillStyle=c[(i*7)%4];g.fillRect(x0+4,13+i*16,4,10);g.fillStyle='#e8ecf4';g.font='bold 12px sans-serif';g.fillText((i+1)+'  '+['VAN','KES','NOV','TEM','COR','STR','AUR','MER','SPE','VOL','ZEN'][i],x0+14,22+i*16);g.fillStyle='#8fe3a8';g.fillText('+'+(i*1.37).toFixed(3),x0+90,22+i*16);g.fillStyle='#c9a0ff';g.fillText('1:'+(18+i*0.13).toFixed(3),x0+168,22+i*16)}}
+ for(let k=0;k<4;k++){const x0=k*256+6,w=244;g.fillStyle='#0b1018';g.fillRect(x0,6,w,H-12);if(k===1){for(let i=0;i<11;i++){g.fillStyle=i%2?'#111927':'#0d141f';g.fillRect(x0,10+i*16,w,16);g.fillStyle=c[(i*7)%4];g.fillRect(x0+4,13+i*16,4,10);g.fillStyle='#e8ecf4';g.font='bold 12px sans-serif';g.fillText((i+1)+'  '+['MER','FER','RED','MCL','RAC','ALP','HAA','AUD','WIL','AST','YOU'][i],x0+14,22+i*16);g.fillStyle='#8fe3a8';g.fillText('+'+(i*1.37).toFixed(3),x0+90,22+i*16);g.fillStyle='#c9a0ff';g.fillText('1:'+(18+i*0.13).toFixed(3),x0+168,22+i*16)}}
   else if(k===3){g.strokeStyle='#e8ecf4';g.lineWidth=5;g.lineJoin='round';g.beginPath();[[60,150],[40,90],[80,60],[70,28],[130,24],[150,60],[200,50],[218,96],[170,120],[180,156],[110,140],[60,150]].forEach((p,i)=>i?g.lineTo(x0+p[0],p[1]):g.moveTo(x0+p[0],p[1]));g.stroke();for(let i=0;i<6;i++){g.fillStyle=c[i%4];g.beginPath();g.arc(x0+[60,78,130,205,175,110][i],[110,50,24,60,140,140][i],6,0,7);g.fill()}}
   else for(let q=0;q<(k?2:4);q++){const y=28+q*(k?84:42),hh=k?70:32;g.strokeStyle='#1d2836';g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();g.moveTo(x0+i*w/4,y-16);g.lineTo(x0+i*w/4,y-16+hh);g.stroke()}g.strokeStyle=c[(q+k)%4];g.lineWidth=2;g.beginPath();let v=.5;for(let i=0;i<=60;i++){v+=(rn()-.5)*.5;v=Math.max(.05,Math.min(.95,v));g.lineTo(x0+i*w/60,y-16+v*hh)}g.stroke()}}})}
 // ---------- pit crew and pit garages
@@ -1946,7 +1957,7 @@ function pitBuilding(b,PL,PS,stM,roofM){const th=b.rotation.y,ax=[Math.cos(th),-
  // balcony with a glass rail over the garages
  const xs=T.crew.map(c=>{const dx=c.bp.x-b.position.x,dz=c.bp.z-b.position.z;return dx*ax[0]+dz*ax[1]}),fs=Math.sign(T.crew[0].f[0]*ax[0]+T.crew[0].f[1]*ax[1])||1,so=xs.slice().sort((p,q)=>p-q);
  const out=[],inn=[],lamp=[],scr=[],wl=[],fl=[];let e=-PL/2;
- for(const x of so.concat(PL/2+OP)){const r=x-OP,w=r-e;if(w>0.05){out.push([bxG(w,H2,F-D,e+w/2,H2/2,(F+D)/2),0xb4b8be],[bxG(w,0.05,0.6,e+w/2,0,F+0.3),0x8d9096]);for(const s of[e+0.22,r-0.22])out.push([bxG(0.44,H2,0.12,s,H2/2,F+0.04),0x4a4e57]);if(w>4){out.push([bxG(w-1.6,2.2,0.05,e+w/2,1.5,F+0.02),0xb9bdc3]);for(let i=0;i<3;i++)out.push([bxG(w-1.6,0.03,0.07,e+w/2,0.7+i*0.75,F+0.03),0x8d9096]);if(x<=so[7]){out.push(...kitAt(kit.ext(),e+w/2-1.2,F+0.13,0),[bxG(0.5,0.34,0.04,e+w/2-1.2,1.75,F+0.06),0xc8141c]);out.push(...kitAt(kit.bottle(0x1d4f9e),e+w/2+1.0,F+0.25,0),...kitAt(kit.bottle(0x55595f),e+w/2+1.3,F+0.27,0))}}}e=x+OP}
+ for(const x of so.concat(PL/2+OP)){const r=x-OP,w=r-e;if(w>0.05){out.push([bxG(w,H2,F-D,e+w/2,H2/2,(F+D)/2),0xb4b8be],[bxG(w,0.05,0.6,e+w/2,0,F+0.3),0x8d9096]);for(const s of[e+0.22,r-0.22])out.push([bxG(0.44,H2,0.12,s,H2/2,F+0.04),0x4a4e57]);if(w>4){out.push([bxG(w-1.6,2.2,0.05,e+w/2,1.5,F+0.02),0xb9bdc3]);for(let i=0;i<3;i++)out.push([bxG(w-1.6,0.03,0.07,e+w/2,0.7+i*0.75,F+0.03),0x8d9096]);if(x<=so[so.length-1]){out.push(...kitAt(kit.ext(),e+w/2-1.2,F+0.13,0),[bxG(0.5,0.34,0.04,e+w/2-1.2,1.75,F+0.06),0xc8141c]);out.push(...kitAt(kit.bottle(0x1d4f9e),e+w/2+1.0,F+0.25,0),...kitAt(kit.bottle(0x55595f),e+w/2+1.3,F+0.27,0))}}}e=x+OP}
  for(let x=-PL/2+PL/80;x<PL/2;x+=PL/40)out.push([bxG(PL/40,0.14,1.1,x,H2+0.02,F+0.5),0xc3c7cd],[bxG(PL/40,0.05,0.05,x,H2+1.1,F+1.0),0x9a9da3]);for(let x=-PL/2+1;x<PL/2;x+=2.5)out.push([bxG(0.04,1.05,0.04,x,H2+0.6,F+1.0),0x9a9da3]);
  kit.q=1;
  xs.forEach((x,t)=>{const U=(L,px,pz,ry,y)=>inn.push(...kitAt(L,x+px,pz,ry,y)),acc=[];
@@ -2288,11 +2299,14 @@ function setupSession(mode,grid,mp){
   cars.forEach((c,i)=>{c.skill=base;c.gm=gmD;aiTalent(c)});
   if(mode==='race'){applyProfile();P=newCar(TEAMS[PT],'You',profCode(),true);P.ai=false;cars.push(P);
    // rivals develop their cars too: the better yours is, the better theirs, so an upgraded car helps but doesn't end the race. On Rookie they keep standard cars
-   const share=[0,0.75,0.9][S.diff|0];if(share&&!S.ranked&&!(XS&&XS.career))for(const c of cars)if(c!==P){const q=Object.assign({},c.spec);for(const k in q){const up=k==='cd'||k==='wear'?Math.min(0,P.spec[k]-q[k]):Math.max(0,P.spec[k]-q[k]);q[k]+=up*share}c.spec=q}}
+   // Everybody gets the same step forward, so the good teams stay ahead of the weak ones
+   const share=[0,0.75,0.9][S.diff|0];if(share&&!S.ranked&&!(XS&&XS.career)){const ai=cars.filter(c=>c!==P),up={};
+    for(const k in DEFSPEC)up[k]=share*ai.reduce((m,c)=>m+(k==='cd'||k==='wear'?Math.min(0,P.spec[k]-c.spec[k]):Math.max(0,P.spec[k]-c.spec[k])),0)/ai.length;
+    for(const c of ai){const q=Object.assign({},c.spec);for(const k in up)q[k]+=up[k];c.spec=q}}}
   else cars.forEach(c=>c.skill=0.97+((c.name.length*13)%5)*0.004);
   if(grid&&mode==='race')cars.sort((a,b)=>grid.indexOf(a.name)-grid.indexOf(b.name));
   else{for(let i=cars.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cars[i],cars[j]]=[cars[j],cars[i]]}
-  if(P){cars.splice(cars.indexOf(P),1);cars.splice([5,8,11][S.diff],0,P)}}
+  if(P){cars.splice(cars.indexOf(P),1);cars.splice([7,11,15][S.diff],0,P)}}
   cars.forEach((c,s)=>{const gp=gridPos(s);placeAt(c,gp.i,(s%2?-1:1)*3.4,gp.back,0);c.x=gp.x;c.z=gp.z});
   G.cars=cars;G.laps=mode==='race'?S.laps:9999;
   if(mode==='race'){G.state='lights';G.lightsT=0;G.outAt=4.8+0.4+rnd()*1.8}else G.state='race';
@@ -2499,7 +2513,7 @@ function ai(c,dt){
  if(!c.box&&!c.fin&&(Math.max(...D.pun)>0||(D.fw[0]+D.fw[1])/2>0.4||D.rw>0.5))c.box=true;
  if(!c.box&&!c.fin&&G.mode==='race'){const rem=G.laps-(c.done+1),k=c.ty.c,wt=isWetTyre(k);
   if(rem>=1&&((c.ty.wear>0.74&&rem>1)||(G.wet>0.32&&!wt)||(G.wet>0.68&&k==='I'&&rem>2)||(G.wet<0.2&&wt&&rem>1)||(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)&&rem<=2)))c.box=true}
- if(c.box&&!c.pitMode&&T.pitSide){const dd=relD(c.idx);if(dd>PIT.E0-90&&dd<PIT.E0-5)c.pitMode=true}
+ if(c.box&&!c.pitMode&&T.pitSide){const dd=relD(c.idx);if(dd>PIT.E0-90&&dd<PIT.E0-5&&!mateInPit(c))c.pitMode=true}
  if(c.pitMode){const dd=relD(c.idx);if((dd>PIT.X1+5)||(dd<PIT.E0-120)){c.pitMode=false}}
  const[o,d]=aheadOnTrack(c,70);
  let cap=1e9;
@@ -2542,7 +2556,7 @@ function ai(c,dt){
  let tvS=VT[(c.idx+Math.round(v*0.8/T.ds))%n]*kf;if(o&&!blind&&!c.ghostT&&!o.ghostT&&Math.abs(o.lat-c.lat)<2.6){const os=Math.max(0,o.v-(o.in.brk||(o.soon?0.5:0))*(16+0.0048*o.v*o.v)*0.6);if(v>os)tvS=Math.min(tvS,Math.sqrt(os*os+2*AIDEC(v)*Math.max(0,d-6.5-(v-os)*0.7)))}
  c.tgt=tv;c.soon=v>18&&G.state==='race'&&v+c.in.thr*2>tvS+0.8;
  if(c.pitMode){const dc=relD(c.idx),t=teamIdx(c),bd=PIT.BOXES[t];if(dc>PIT.E1-120&&dc<PIT.X0)tv=Math.min(tv,dc<PIT.E1?Math.sqrt(PIT.LIM**2+2*9*(PIT.E1-dc)):PIT.LIM-0.6);
-  if(!c.served&&dc>PIT.E0&&dc<PIT.X0){const busy=boxTaken(c),stopD=busy?bd-13:bd,dist=stopD-dc;tv=Math.min(tv,busy?Math.sqrt(2*6*Math.max(0,dist-0.3)):Math.max(dist>0.2?2.2:0,Math.sqrt(2*5*Math.max(0,dist-1.6))));if(dist<1.3&&v<3.6){if(!busy)startService(c);else tv=0}
+  if(!c.served&&dc>PIT.E0&&dc<PIT.X0){const busy=boxTaken(c),stopD=busy?bd-PIT.QUEUE:bd,dist=stopD-dc;tv=Math.min(tv,busy?Math.sqrt(2*6*Math.max(0,dist-0.3)):Math.max(dist>0.2?2.2:0,Math.sqrt(2*5*Math.max(0,dist-1.6))));if(dist<1.3&&v<3.6){if(!busy)startService(c);else tv=0}
   c.stuckT=v<1&&!c.pit?(c.stuckT||0)+dt:0;if(c.stuckT>(busy?25:5)){c.stuckT=0;if(!busy&&inLaneZone(dc))startService(c);else c.served=true}}}if(G.state==='lights')tv=0;
  if(c.err&&c.err.k==='lock')tv*=1.22;else if(c.err&&c.err.k==='wide')tv*=0.93;else if(c.err&&c.err.k==='lunge')tv*=1.16;
  if(c.pitMode&&tv<=0.01){c.in.thr=0;c.in.brk=v>0.05?1:0}else if(v<tv-1){c.in.thr=1;c.in.brk=0}else if(v>tv+0.8){c.in.thr=0;c.in.brk=clamp((v-tv)/4,0.25,1)}else{c.in.thr=0.45;c.in.brk=0}
@@ -2622,6 +2636,8 @@ function collide(){
 }
 /* ---------- pit stops ---------- */
 const teamIdx=c=>TEAMS.indexOf(c.team);
+// the garages are close together, so an AI car stays out for one more lap while its teammate is being served, unless it can't wait
+function mateInPit(c){return c!==P&&G.laps-(c.done+1)>1&&!Math.max(...c.D.pun)&&G.cars.some(m=>m!==c&&m.team===c.team&&m.pitMode&&!m.served&&!m.dnf)}
 function boxTaken(c){const t=teamIdx(c);if(G.boxBusy[t]&&G.boxBusy[t]!==c)return true;const d=relD(c.idx),bd=PIT.BOXES[t],i=G.cars.indexOf(c);
  return G.cars.some((m,j)=>{if(m===c||m.team!==c.team||!m.pitMode||m.dnf||m.remote||m.air)return false;const e=relD(m.idx);return m.served?e>bd-1&&e<bd+9:e>PIT.E0&&e<bd+4&&(e>d||(e===d&&j<i))})}
 function startService(c){const t=teamIdx(c),bp=boxPoint(t),rem=Math.max(1,G.laps-(c.done+1));c.pitTyre=(c===P&&(!c.ai||c.autoPit)&&G.nextTyre)||chooseTyre(c,rem);
@@ -2633,7 +2649,7 @@ function pitServe(c,dt){const p=c.pit;p.t-=dt;const w=Math.pow(Math.max(0,1-(p.s
   if(c===P&&(!c.ai||c.autoPit)){toast('GO GO GO','Fresh '+TYRES[c.ty.c].n.toLowerCase()+'s fitted',1.2);radio('Out-lap. The limiter stays on until the pit exit line.')}}}
 // where a pitting AI car wants to be, laterally, at distance d along the lap
 function pitTarget(c,d){let p=pitPath(d);if(p==null)return null;if(inLaneZone(d)){const t=teamIdx(c),bd=PIT.BOXES[t];
-  if(!c.served){const stopD=boxTaken(c)?bd-13:bd;p=PIT.LANE+(PIT.BOX-PIT.LANE)*smt((d-(stopD-26))/20)}else p=PIT.BOX+(PIT.LANE-PIT.BOX)*smt((d-bd-2)/20)}
+  if(!c.served){const stopD=boxTaken(c)?bd-PIT.QUEUE:bd;p=PIT.LANE+(PIT.BOX-PIT.LANE)*smt((d-(stopD-26))/20)}else p=PIT.BOX+(PIT.LANE-PIT.BOX)*smt((d-bd-2)/20)}
  return p*T.pitSide}
 function lapEvent(c){
  c.lapHarv=0;
@@ -2816,9 +2832,10 @@ function tcamTop(c){const m=c.m,g=m&&m.g;if(!g)return 1;if(g.userData.tcamTop!=n
  g.traverse(o=>{if(!o.isMesh||o.isGlow||!o.geometry||o===m.helmet||o.parent===m.helmet)return;const pa=o.geometry.attributes&&o.geometry.attributes.position;if(!pa)return;M.multiplyMatrices(inv,o.matrixWorld);
   for(let i=0;i<pa.count;i++){v.fromBufferAttribute(pa,i).applyMatrix4(M);if(v.x>-0.3&&v.x<0.3&&v.z>-0.45&&v.z<0.15&&v.y>top)top=v.y}});
  return g.userData.tcamTop=Math.min(top,1.6)}
-// how good each AI driver is: +1 = the fastest in the game, -1 = the slowest
-const TALENT={Kruger:1,Valen:0.85,Braga:0.7,Okafor:0.55,Sato:0.4,Larsen:0.25,Hale:0.1,Ishikawa:0,Moreau:-0.15,Lindqvist:-0.3,Desai:-0.45,Dlamini:-0.6,Novak:-0.8,Ferro:-1};
-function aiTalent(c){const t=clamp((TALENT[c.name]||0)+(Math.random()-0.5)*0.3,-1.15,1.15);c.tal=t;c.ersSmart=t>0.7;c.skill=Math.min(1,c.skill+0.035*t);c.gm=(c.gm||1)*(1+0.1*t)}
+// how good each AI driver is: above 0 = faster than average, below 0 = slower (the game allows -1 to +1)
+// The better teams have the better drivers, close enough together that a midfield car can still have a great day
+const TALENT={Dlamini:0.39,Larsen:0.29,Ferro:0.33,Ishikawa:0.23,Bauer:0.29,Fraser:0.16,Novak:0.26,Sato:0.16,Braga:0.07,Hale:0,Whitaker:0.03,Romero:-0.07,Okafor:-0.1,Lindqvist:-0.16,Castell:-0.13,Virtanen:-0.2,Kruger:-0.2,Desai:-0.26,Valen:-0.23,Moreau:-0.33};
+function aiTalent(c){const t=clamp((TALENT[c.name]||0)+(Math.random()-0.5)*0.3,-1.15,1.15);c.tal=t;c.ersSmart=t>0.3;c.skill=Math.min(1,c.skill+0.035*t);c.gm=(c.gm||1)*(1+0.1*t)}
 // racing: a driver within about a second of the car ahead attacks, and one with a car right behind defends; both push harder
 function aiSkill(c,o,d){let k=c.skill;if(G.mode==='race'&&G.state==='race'&&!c.pitMode&&!c.fin&&c.tal!=null){const v=Math.max(c.v,20);
   if(o&&d/v<1.1)k+=0.012+0.006*Math.max(0,c.tal);else{const[b,bd]=behindOnTrack(c,25);if(b&&bd/v<0.6)k+=0.008;
@@ -3541,7 +3558,7 @@ function renderMenu(){
   const key=m==='champ'?'ROUND '+(ch.round%NR+1)+' OF '+NR:m==='tt'?'PRACTICE TRACK':'RACE';
   if($('psN').textContent!==t.name){const ps=$('poster');ps.classList.remove('flip');void ps.offsetWidth;ps.classList.add('flip')}
   $('psK').textContent=key;$('psN').textContent=t.name;$('psD').textContent=t.sub;$('psM').textContent=lp+' · weather and time of day are a surprise';
-  $('mSum').innerHTML=[m==='champ'?'Championship':m==='tt'?'Practice track':'Race',t.name,'Surprise conditions',lp].concat(m==='tt'?[]:[['Rookie','Pro','Legend'][m==='champ'&&ch.diff!=null?ch.diff:S.diff],'14 AI rivals']).map(x=>'<span>'+esc(x)+'</span>').join('')}
+  $('mSum').innerHTML=[m==='champ'?'Championship':m==='tt'?'Practice track':'Race',t.name,'Surprise conditions',lp].concat(m==='tt'?[]:[['Rookie','Pro','Legend'][m==='champ'&&ch.diff!=null?ch.diff:S.diff],PT*2+' AI rivals']).map(x=>'<span>'+esc(x)+'</span>').join('')}
  $('go').textContent=m==='tt'?'START PRACTICE':S.quali?'GO TO QUALIFYING':'LIGHTS OUT'}
 const pick=(id,key,num)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;store.set('set',S);renderMenu();
  if(key==='gfx')applyGfx();if(key==='tod')applyTOD(S.tod);
@@ -3772,7 +3789,7 @@ function garageWire(){
 /* ===================== SESSIONS: race weekend, special events, weekly event, career ===================== */
 XS={};
 const EVENTS=[{id:'reverse',n:'Reverse grid',ic:'🔄',d:'The fastest cars start at the back. Hold them off for as long as you can.'},
- {id:'elim',n:'Elimination',ic:'✂',d:'Five laps. Each time the leader starts a new lap, the last three cars are knocked out.'},
+ {id:'elim',n:'Elimination',ic:'✂',d:'Five laps. Each time the leader starts a new lap, the last four cars are knocked out.'},
  {id:'wet',n:'Wet race',ic:'🌧',d:'Heavy rain from the start. Smooth hands win this one.'},
  {id:'shootout',n:'One-lap sprint',ic:'⚡',d:'A single flat-out lap from the middle of the grid. No second chances.'}];
 const perfOf=s=>0.6*s.grip+0.4*Math.cbrt(s.pw*Math.pow(s.ers,0.4)/s.cd);
@@ -3801,7 +3818,7 @@ refreshPlayerTeam=function(){_refreshPlayerTeam();const t=TEAMS[PT],x=XS||{};t.f
  if(x.career){const ct=TEAMS[x.career.team];Object.assign(t,{name:ct.name,full:ct.full,spon:ct.spon,sp2:ct.sp2,st:ct.st,matte:ct.matte,k:ct.k,c:ct.c,a:ct.a,car:careerCar(x.career)})}};
 const _startRace=startRace;
 startRace=function(grid){XS.lastGrid=grid;const keep=[S.laps,S.weather];if(XS.laps)S.laps=XS.laps;_startRace(grid);S.laps=keep[0];
- if(G.event&&G.event.id==='elim')toast('ELIMINATION','The last three cars are out every lap',2.6);
+ if(G.event&&G.event.id==='elim')toast('ELIMINATION','The last four cars are out every lap',2.6);
  const p=progGet();if(p.rival&&!G.mp&&!XS.career){const rc=G.cars.find(c=>c.name===p.rival);if(rc)setTimeout(()=>{if(G.mode==='race'&&G.cars.includes(rc))radio('Your rival '+fullName(rc)+' starts P'+(G.cars.indexOf(rc)+1)+'. Beat them today.')},11500)}};
 const _startGame=startGame;
 startGame=function(){XS={};const m=S.mode;
@@ -3819,7 +3836,7 @@ function startWeekly(){const W=weeklyDef();XS={weekly:W};S.track=W.tr;S.tod=W.to
 function startEvent(){const E=EVENTS[S.ev|0]||EVENTS[0];XS={event:E};rollConditions();if(E.id==='wet')S.weather='rain';prep();
  if(E.id==='elim')XS.laps=5;if(E.id==='shootout')XS.laps=1;
  let grid=null;if(E.id==='reverse'){G.qTime=simRefLap()/(Math.pow(0.95,0.85)*perfOf(TEAMS[PT].car.s));grid=qualiField().map(r=>r.name).reverse()}
- if(E.id==='shootout'){const names=TEAMS.flatMap((t,ti)=>ti===PT?[]:[DRIVERS[ti*2],DRIVERS[ti*2+1]]);for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}names.splice(7,0,'You');grid=names}
+ if(E.id==='shootout'){const names=TEAMS.flatMap((t,ti)=>ti===PT?[]:[DRIVERS[ti*2],DRIVERS[ti*2+1]]);for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]]}names.splice(10,0,'You');grid=names}
  startRace(grid)}
 
 // ---------- race weekend: practice, then Q1 / Q2 / Q3 ----------
@@ -3858,7 +3875,7 @@ function xsTick(dt){if(G.mode==='demo')return;
  if(G.mode==='race'&&G.state==='race'&&!G.xsStarted&&P){G.xsStarted=true;G.startPos=standings().indexOf(P)+1;XS.base=P.done}
  tkUpd(dt);
  if(G.event&&G.event.id==='elim'&&G.mode==='race'&&G.state!=='lights'&&G.cars.length){const st=standings(),lead=st[0];
-  if(lead&&!lead.fin&&XS.base!=null){const lap=lead.done-XS.base;while(G.elimN<4&&lap>=G.elimN+1){G.elimN++;const alive=st.filter(c=>!c.dnf&&!c.fin);alive.slice(-3).forEach(elimCar)}}}
+  if(lead&&!lead.fin&&XS.base!=null){const lap=lead.done-XS.base;while(G.elimN<4&&lap>=G.elimN+1){G.elimN++;const alive=st.filter(c=>!c.dnf&&!c.fin);alive.slice(-4).forEach(elimCar)}}}
  for(const c of G.cars)if(c.elimT>0){c.elimT-=dt;if(c.elimT<=0&&c.m&&c.m.g&&c!==P)c.m.g.visible=false}}
 function elimCar(c){if(c.dnf)return;c.dnf=true;c.elim=true;c.ai=true;c.box=false;c.sm=false;c.boost=false;c.ghostT=1e9;setGhostLook(c,true);c.elimT=2.5;
  if(c===P){const pos=standings().indexOf(P)+1;toast('ELIMINATED','You are out in P'+pos,3);G.resT=4}else toast('OUT',fullName(c),1.2)}
@@ -3899,26 +3916,35 @@ function onlineRating(s){const p=progGet(),me=p.rating||1000,st=s.st,mi=st.index
 
 // ---------- career: living as an F1 driver ----------
 // One save object (prog.career). Each round: spend your free days, answer messages, race. Results move your points, reputation, fame, energy, rival and offers.
-const SALARY=[900,1200,1600,2100,2700,3400,4200],CDIFF=['Rookie','Pro','Legend'],CFMT=['Race only','One-lap qualifying','Full weekend'];
-const STAFF=[['Helen Marsh','Owen Pike'],['Paolo Ricci','Sara Conti'],['Irina Volkova','Max Brandt'],['Grant Tulloch','Priya Nair'],['Camille Roux','Leo Hartmann'],['Astrid Berg','Tom Whitlock'],['Victor Sandoval','Mei Tanaka']]; // team boss, race engineer
+const SALARY=[900,1100,1350,1600,1900,2300,2800,3300,3700,4200],CDIFF=['Rookie','Pro','Legend'],CFMT=['Race only','One-lap qualifying','Full weekend'];
+const STAFF=[['Helen Marsh','Owen Pike'],['Paolo Ricci','Sara Conti'],['Irina Volkova','Max Brandt'],['Grant Tulloch','Priya Nair'],['Camille Roux','Leo Hartmann'],['Astrid Berg','Tom Whitlock'],['Victor Sandoval','Mei Tanaka'],['Ingrid Solheim','Marco Bellini'],['Desmond Achebe','Julia Kranz'],['Pierre Lemaire','Hana Okuda']]; // team boss, race engineer
 const HOME={MON:0,GBR:1,ENG:1,SCO:1,WAL:1,NIR:1,BEL:2,ITA:3,JPN:4,BRA:5,SGP:6,SIN:6,AUT:7,ESP:8,CAN:9};
 const DRV0=DRIVERS.slice(),CAR0=TEAMS.slice(0,PT).map(t=>t.car),TAL0=Object.assign({},TALENT);
-const teamExp=ti=>14-ti*2,cap1=v=>Math.round(clamp(v,0,100)*10)/10,gain=(v,d)=>cap1(v+(d>0?d*(1.1-v/110):d)),cr_=v=>Math.round(v).toLocaleString(),pickR=a=>a[Math.random()*a.length|0];
+const teamExp=ti=>PT*2-ti*2,cap1=v=>Math.round(clamp(v,0,100)*10)/10,gain=(v,d)=>cap1(v+(d>0?d*(1.1-v/110):d)),cr_=v=>Math.round(v).toLocaleString(),pickR=a=>a[Math.random()*a.length|0];
 const trk=i=>TRACKS[i].name,trkS=i=>['Monaco','Silverstone','Spa','Monza','Suzuka','Interlagos','Marina Bay','Red Bull Ring','Barcelona','Montreal'][i]||trk(i);
 const cName=n=>n==='You'?profName():fullName({name:n}),cFirst=()=>profName().split(/\s+/)[0],cMate=c=>c.ros[c.team*2],homeTr=()=>{const p=profile();return p&&HOME[p.country]!=null?HOME[p.country]:-1};
 const fans=f=>{const n=8000*Math.pow(10,f/30);return n>=1e6?(n/1e6).toFixed(1)+'M':Math.round(n/1000)+'K'};
 function careerCal(season){const r=seeded(hashStr('cal'+season)),a=TRACKS.slice(0,NTRK).map((t,i)=>i);for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
-function careerGoals(team){const g=[{k:'pos',n:clamp(teamExp(team)-1,1,13)},{k:'mate'}];g.push(team<2?{k:'pts',n:[8,16][team]}:team<4?{k:'pts',n:[30,55][team-2]}:team<5?{k:'pod',n:3}:{k:'win',n:team<6?1:3});return g}
+function careerGoals(team){const g=[{k:'pos',n:clamp(teamExp(team)-1,1,PT*2-1)},{k:'mate'}];g.push(team<6?{k:'pts',n:[4,8,14,22,35,50][team]}:team<8?{k:'pod',n:team<7?3:4}:{k:'win',n:team<9?1:3});return g}
 // older saves get the new fields; everything they had is kept
-function careerUp(c){if(c.v>=2)return c;const D={age:18+c.season,energy:80,fame:clamp(4+c.titles*15+(c.season-1)*4+c.team*3,0,100),setup:0,tune:null,dev:0,fit:0,slots:2,did:[],mail:[],news:[],best:{},wins:{},life:{},ms:{},td:{},book:[],
-  sal:SALARY[c.team]||900,goals:careerGoals(c.team),deal:null,riv:{n:null,w:0,l:0,h:0},ros:DRV0.slice(),form:[0,0,0,0,0,0,0],tot:{st:(c.season-1)*NR+c.round,w:0,p:0,pole:0,dnf:0,pts:0,fl:0,title:c.titles||0,team:0}};
+// careers from before the ten F1 teams: each old team became the new one at the same level, with the same drivers. Everything you did stays
+const TEAM7=[['Meridian Racing','Meridian Halcyon F1 Team',0],['Corsa Rossa','Scuderia Corsa Rossa',1],['Volkov Motorsport','Volkov Nordstal Racing',3],['Tempest GP','Tempest Arclight GP',5],['Aurora Racing','Aurora Verdant F1 Team',6],['Vanguard F1 Team','Vanguard Ionix F1 Team',8],['Zenith Works','Zenith Works Team',9]];
+const teamTxt=t=>typeof t==='string'?TEAM7.reduce((m,[n,f,i])=>m.split(f).join(TEAMS[i].full).split(n).join(TEAMS[i].name),t):t;
+function careerTo10(c){const to=t=>TEAM7[t]?TEAM7[t][2]:t,ros=DRV0.slice(),form=TEAMS.slice(0,PT).map(()=>0),tp={};
+ (c.ros||[]).forEach((n,i)=>{ros[to(i>>1)*2+(i&1)]=n});(c.form||[]).forEach((f,i)=>{form[to(i)]=f});for(const k in c.ch.tpts||{})tp[teamTxt(k)]=c.ch.tpts[k];
+ c.ros=ros;c.form=form;c.ch.tpts=tp;c.team=to(c.team);if(c.next!=null)c.next=to(c.next);for(const o of c.offers||[])o.team=to(o.team);
+ for(const m of c.mail||[])if((m.k==='offer'||m.k==='rumour')&&m.a&&m.a.t!=null)m.a.t=to(m.a.t);
+ for(const n of c.news||[])n.t=teamTxt(n.t);c.log=(c.log||[]).map(teamTxt);for(const b of c.book||[])b.team=teamTxt(b.team);
+ c.goals=careerGoals(c.team);c.v=3;return c}
+function careerUp(c){if(c.v>=3)return c;if(c.v===2)return careerTo10(c);const neu=c.neu;delete c.neu;const D={age:18+c.season,energy:80,fame:clamp(4+c.titles*15+(c.season-1)*4+c.team*3,0,100),setup:0,tune:null,dev:0,fit:0,slots:2,did:[],mail:[],news:[],best:{},wins:{},life:{},ms:{},td:{},book:[],
+  sal:SALARY[c.team]||900,goals:careerGoals(c.team),deal:null,riv:{n:null,w:0,l:0,h:0},ros:neu?DRV0.slice():DRV0.filter((n,i)=>TEAM7.some(t=>t[2]===i>>1)),form:(neu?DRV0.slice(PT):TEAM7).map(()=>0),tot:{st:(c.season-1)*NR+c.round,w:0,p:0,pole:0,dnf:0,pts:0,fl:0,title:c.titles||0,team:0}};
  for(const k in D)if(c[k]===undefined)c[k]=D[k];
  for(const h of c.hist||[]){if(h.pos){if(h.pos===1){c.tot.w++;c.wins[h.tr]=(c.wins[h.tr]||0)+1}if(h.pos<=3)c.tot.p++;c.tot.pts+=PTS[h.pos-1]||0;c.best[h.tr]=Math.min(c.best[h.tr]||99,h.pos)}else c.tot.dnf++}
  for(const l of c.log||[]){const m=/^Season (\d+): P(\d+) in the championship with (.+)\.$/.exec(l);if(m&&+m[1]<c.season)c.book.push({s:+m[1],pos:+m[2],team:m[3],pts:null,w:null})}
- c.v=2;if(!c.mail.length)cMail(c,'hub');return c}
+ c.v=neu?3:2;if(!c.mail.length)cMail(c,'hub');return neu?c:careerTo10(c)}
 function careerGet(){const c=progGet().career;return c?careerUp(c):null}
 function careerSet(c){const p=progGet();p.career=c;progSet(p)}
-function careerNew(team,diff,laps,fmt){const c=careerUp({season:1,round:0,team,diff,laps,fmt,rep:30,contract:1,ch:{pts:{},tpts:{}},h2h:{q:[0,0],r:[0,0]},offers:[],next:null,hist:[],titles:0,cal:careerCal(1),log:['Signed for '+TEAMS[team].full+'.'],mail:[]});
+function careerNew(team,diff,laps,fmt){const c=careerUp({neu:1,season:1,round:0,team,diff,laps,fmt,rep:30,contract:1,ch:{pts:{},tpts:{}},h2h:{q:[0,0],r:[0,0]},offers:[],next:null,hist:[],titles:0,cal:careerCal(1),log:['Signed for '+TEAMS[team].full+'.'],mail:[]});
  c.mail=[];cMail(c,'welcome');cMail(c,'family0');cNews(c,`${TEAMS[team].name} sign rookie ${profName()} for the new season`);careerSet(c);return c}
 
 // the career world: driver moves, driver form and each team's car form only apply while a career session is running
@@ -4025,7 +4051,7 @@ const CMS=[['pts','🔟','First points','Finish in the top ten',c=>c.tot.pts>0,1
  ['all','🌍','Won everywhere','Win at all ten circuits',c=>nWin(c)>=NTRK,20000],['title','👑','World champion','Win the drivers’ championship',c=>c.tot.title>0,10000],['cons','🏭','Best team','Win the teams’ championship',c=>c.tot.team>0,8000],['small','🪨','Giant killer','Win a race with one of the two slowest teams',c=>!!c.ms_small,10000],
  ['t3','💫','Dynasty','Win three championships',c=>c.tot.title>=3,25000],['star','⭐','Superstar','Reach 80 fame',c=>c.fame>=80,10000]];
 function careerMiles(c){const got=[];for(const m of CMS)if(!c.ms[m[0]]){let ok=false;try{ok=m[4](c)}catch(e){}if(ok){c.ms[m[0]]=c.season;cPay(m[5]);got.push(m)}}return got}
-function goalNow(c,g){const ds=cStand(c),me=ds.findIndex(d=>d[0]==='You')+1||15;if(g.k==='pos')return{t:'Finish P'+g.n+' or better in the championship',v:c.hist.length?'P'+me+' now':'',ok:me<=g.n&&c.hist.length>0};if(g.k==='mate')return{t:'Beat '+cName(cMate(c))+' in races',v:c.h2h.r[0]+'–'+c.h2h.r[1],ok:c.h2h.r[0]>c.h2h.r[1]};
+function goalNow(c,g){const ds=cStand(c),me=ds.findIndex(d=>d[0]==='You')+1||PT*2+1;if(g.k==='pos')return{t:'Finish P'+g.n+' or better in the championship',v:c.hist.length?'P'+me+' now':'',ok:me<=g.n&&c.hist.length>0};if(g.k==='mate')return{t:'Beat '+cName(cMate(c))+' in races',v:c.h2h.r[0]+'–'+c.h2h.r[1],ok:c.h2h.r[0]>c.h2h.r[1]};
  const n=g.k==='pts'?c.ch.pts.You||0:c.hist.filter(h=>h.pos&&h.pos<=(g.k==='win'?1:3)).length;return{t:g.k==='pts'?'Score '+g.n+' points':g.k==='pod'?'Take '+g.n+' podiums':'Win '+g.n+' race'+(g.n>1?'s':''),v:n+' of '+g.n,ok:n>=g.n}}
 const cStand=c=>{const o=Object.assign({You:0},c.ch.pts);c.ros.forEach((n,i)=>{if(i!==c.team*2+1&&o[n]==null)o[n]=0});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
 const cTeamOf=(c,n)=>n==='You'?c.team:c.ros.indexOf(n)>>1;
@@ -4043,7 +4069,7 @@ function careerAfterRace(s){const c=careerGet();if(!c||c.round>=NR||G.careerDone
  if(XS.qVs){if(XS.qVs[0]<XS.qVs[1])c.h2h.q[0]++;else c.h2h.q[1]++;if(XS.qVs[0]===1)c.tot.pole++;XS.qVs=null}
  // totals
  const tr=S.track,home=homeTr()===tr;c.tot.st++;if(s.dnf)c.tot.dnf++;else{c.tot.pts+=PTS[s.pos-1]||0;c.best[tr]=Math.min(c.best[tr]||99,s.pos);if(s.pos<=3)c.tot.p++;if(s.pos===1){c.tot.w++;c.wins[tr]=(c.wins[tr]||0)+1;if(c.team<2)c.ms_small=1}}if(s.fastest)c.tot.fl++;
- const exp=teamExp(c.team),dRep=Math.round(clamp((exp-(s.dnf?16:s.pos))*1.2,-7,8)+(myP<tmP?2:-2)),dFame=s.dnf?-1:s.pos===1?(home?12:6):s.pos<=3?(home?5:3):s.pos<=10?1:0;c.rep=gain(c.rep,dRep);c.fame=gain(c.fame,dFame-0.4-c.fame/55);
+ const exp=teamExp(c.team),dRep=Math.round(clamp((exp-(s.dnf?PT*2+2:s.pos))*1.2,-7,8)+(myP<tmP?2:-2)),dFame=s.dnf?-1:s.pos===1?(home?12:6):s.pos<=3?(home?5:3):s.pos<=10?1:0;c.rep=gain(c.rep,dRep);c.fame=gain(c.fame,dFame-0.4-c.fame/55);
  let pay=Math.round(c.sal*(c.life.mgr?1.15:1))+(s.dnf?0:Math.max(0,11-s.pos)*150);
  if(c.deal){const d=c.deal,rc=st.find(x=>x.name===d.n),ok=!s.dnf&&(d.k==='beat'?(!rc||rc.dnf||st.indexOf(rc)+1>s.pos):d.k==='top'?s.pos<=d.n:d.k==='gain'?s.start-s.pos>=d.n:d.k==='fl'?s.fastest:s.dmgFree);
   if(ok){pay+=d.cr;lines.push('✅ Sponsor bonus: '+dealTxt(d)+'. +'+cr_(d.cr)+' credits');cMail(c,'dealok',{cr:d.cr})}else{c.fame=cap1(c.fame-2);lines.push('❌ Sponsor bonus missed: '+dealTxt(d))}c.deal=null}
@@ -4060,13 +4086,13 @@ function careerAfterRace(s){const c=careerGet();if(!c||c.round>=NR||G.careerDone
  // people do not wait for ever: messages about one race close after it, others after two
  for(const m of c.mail)if(cOpen(m)&&c.tot.st-(m.at==null?c.tot.st-1:m.at)>=(['deal','tune','home','tired','sick','peace','rtalk'].includes(m.k)?1:2)){m.d=-1;m.o=1}
  const A={t:tr,p:s.pos,d:s.dnf?1:0};
- if(!end){cMail(c,cFresh(c,PRESS[s.dnf||s.pos>=Math.min(exp+2,14)?'pbad':s.pos===1?'pwin':s.pos<=3?'ppod':'pmid']),A);
-  if(!c.riv.n&&c.round>=2)cRival(c);careerPost(c,me,ds,exp-(s.dnf?16:s.pos))}
+ if(!end){cMail(c,cFresh(c,PRESS[s.dnf||s.pos>=Math.min(exp+2,PT*2-1)?'pbad':s.pos===1?'pwin':s.pos<=3?'ppod':'pmid']),A);
+  if(!c.riv.n&&c.round>=2)cRival(c);careerPost(c,me,ds,exp-(s.dnf?PT*2+2:s.pos))}
  const got=careerMiles(c),msgs=[];
  // offers: half way and at the end of the season
  if(c.round===Math.ceil(NR/2)||end)for(const o of careerOffers(c)){c.offers.push(o);msgs.push('📩 '+(o.team===c.team?'Contract offer from '+TEAMS[o.team].name:'Offer from '+TEAMS[o.team].full)+'!');cMail(c,'offer',{t:o.team})}
  let seasonEnd=null;
- if(end){seasonEnd={pos:me,ds};const ts=Object.entries(c.ch.tpts).sort((a,b)=>b[1]-a[1]),met=c.goals.filter(g=>goalNow(c,g).ok).length,b=met*(1500+c.team*700);
+ if(end){seasonEnd={pos:me,ds};const ts=Object.entries(c.ch.tpts).sort((a,b)=>b[1]-a[1]),met=c.goals.filter(g=>goalNow(c,g).ok).length,b=met*(1500+c.team*470);
   if(c.h2h.r[0]>c.h2h.r[1])c.ms_mate=1;if(ts[0]&&ts[0][0]===TEAMS[c.team].name)c.tot.team++;
   if(me===1){c.titles++;c.tot.title++;c.fame=gain(c.fame,12);const p0=progGet();p0.st.cTitles++;progSet(p0);cPay(25000);cNews(c,`${profName()} is world champion!`);cMail(c,'champ')}else cNews(c,`${cName(lead[0])} is world champion`);
   if(b)cPay(b);c.rep=cap1(c.rep+[-8,0,4,8][met]);cMail(c,'review',{s:c.season,p:me,m:met,b});lines.push('🎯 Team goals met: '+met+' of 3'+(b?' (+'+cr_(b)+' credits)':''));
@@ -4086,15 +4112,15 @@ function cRival(c){const ds=cStand(c),y=ds.find(d=>d[0]==='You')[1],mate=cMate(c
 function careerPost(c,me,ds,df){const nt=c.cal[c.round%NR],seen=c.seen||{},CD={easier:6,harder:22,deal:2,tune:3,rtalk:4,tired:3,title:9,matedn:6,mateup:9,tv:14,book:25,char:12,fam1:7,test:7,floor:9,rumour:10,sick:16,peace:12,oldk:16,kid:999},recent={includes:k=>seen[k]!=null&&c.tot.st-seen[k]<(CD[k]||6)},left=NR-c.round,lead=me===1?ds[0][1]-ds[1][1]:ds[0][1]-(c.ch.pts.You||0),add=(k,a)=>{cMail(c,k,a);return true},exp=teamExp(c.team);
  // things you decided earlier
  const due=(c.fu||[]).filter(f=>f.at<=c.tot.st);if(due.length){c.fu=c.fu.filter(f=>f.at>c.tot.st);for(const f of due){const a=f.a;if(f.k==='trust'){if(a.s!==c.season)continue;a.ok=c.h2h.r[0]-c.h2h.r[1]>a.r?1:0;c.rep=gain(c.rep,a.ok?6:-5)}if(f.k==='prove'){a.ok=df>=0?1:0;c.rep=gain(c.rep,a.ok?5:-3);if(a.ok)c.fame=gain(c.fame,3)}add(f.k,a)}if(due.length>1)return}
- const l3=c.hist.slice(-3);if(l3.length===3&&c.diff>0&&l3.every(h=>!h.pos||h.pos>=13)&&!recent.includes('easier'))return add('easier');if(l3.length===3&&c.diff<2&&l3.every(h=>h.pos&&h.pos<=Math.max(1,exp-9))&&!recent.includes('harder'))return add('harder');
+ const l3=c.hist.slice(-3);if(l3.length===3&&c.diff>0&&l3.every(h=>!h.pos||h.pos>=PT*2-2)&&!recent.includes('easier'))return add('easier');if(l3.length===3&&c.diff<2&&l3.every(h=>h.pos&&h.pos<=Math.max(1,exp-12))&&!recent.includes('harder'))return add('harder');
  if(nt===homeTr())add('home',{t:nt});if(c.energy<35&&!recent.includes('tired'))return add('tired');
  if(left<=3&&lead<=left*20&&!recent.includes('title'))return add('title',{p:me,g:lead});
  const pool=[];const w=(k,n,a)=>{if(!recent.includes(k))for(let i=0;i<n;i++)pool.push([k,a])};
- const dk=[{k:'top',n:clamp(exp-3,1,10)},{k:'gain',n:2+(Math.random()*3|0)},{k:'clean'},{k:'fl'}];if(c.riv.n)dk.push({k:'beat',n:c.riv.n},{k:'beat',n:c.riv.n});const d=Object.assign({},pickR(dk));d.cr=Math.round((1200+c.team*400+c.fame*18)*(d.k==='fl'?1.8:d.k==='clean'?0.7:1)/100)*100;
- w('deal',5,d);w('tune',4,{t:nt});if(c.riv.n)w('rtalk',3,{n:c.riv.n,q:Math.random()*3|0});w('fam1',2);w('kid',2);w('char',1);w('test',2);w('floor',c.dev<9?2:0);w('oldk',1);w('sick',1);if(c.fame>=15)w('tv',2);if(c.fame>=30)w('book',2);if(c.riv.n&&c.riv.h>=1)w('peace',2);if(c.rep>=45&&c.next==null)w('rumour',2,{t:c.team<6?c.team+1:5});
+ const dk=[{k:'top',n:clamp(exp-3,1,10)},{k:'gain',n:2+(Math.random()*3|0)},{k:'clean'},{k:'fl'}];if(c.riv.n)dk.push({k:'beat',n:c.riv.n},{k:'beat',n:c.riv.n});const d=Object.assign({},pickR(dk));d.cr=Math.round((1200+c.team*270+c.fame*18)*(d.k==='fl'?1.8:d.k==='clean'?0.7:1)/100)*100;
+ w('deal',5,d);w('tune',4,{t:nt});if(c.riv.n)w('rtalk',3,{n:c.riv.n,q:Math.random()*3|0});w('fam1',2);w('kid',2);w('char',1);w('test',2);w('floor',c.dev<9?2:0);w('oldk',1);w('sick',1);if(c.fame>=15)w('tv',2);if(c.fame>=30)w('book',2);if(c.riv.n&&c.riv.h>=1)w('peace',2);if(c.rep>=45&&c.next==null)w('rumour',2,{t:c.team<PT-1?c.team+1:PT-2});
  if(c.h2h.r[0]>=c.h2h.r[1]+2)w('mateup',2);if(c.h2h.r[1]>=c.h2h.r[0]+2)w('matedn',3);if(pool.length)add(...pickR(pool))}
 function careerOffers(c){const out=[],end=c.round>=NR,beat=c.h2h.r[0]>=c.h2h.r[1],sal=t=>Math.round(SALARY[t]*(0.95+c.rep/400+c.fame/500)/10)*10;
- if(c.next==null)for(let t=6;t>c.team&&out.length+c.offers.length<2;t--)if(!c.offers.some(o=>o.team===t)&&c.rep>=38+(t-c.team)*7&&beat)out.push({team:t,yrs:t>=5?2:1,sal:sal(t)});
+ if(c.next==null)for(let t=PT-1;t>c.team&&out.length+c.offers.length<2;t--)if(!c.offers.some(o=>o.team===t)&&c.rep>=38+(t-c.team)*5&&beat)out.push({team:t,yrs:t>=PT-4?2:1,sal:sal(t)});
  if(c.next==null&&c.contract<=c.season&&c.rep>=22&&!c.offers.some(o=>o.team===c.team))out.push({team:c.team,yrs:c.rep>60?2:1,sal:Math.max(c.sal,sal(c.team))});return out}
 function careerSign(c,i){const o=c.offers[i];if(!o)return;c.next=o.team;c.nextYrs=o.yrs;c.nextSal=o.sal||SALARY[o.team];c.offers=[];c.log.push('Signed a '+o.yrs+'-season deal with '+TEAMS[o.team].full+'.');cNews(c,`${profName()} ${o.team===c.team?'stays with':'signs for'} ${TEAMS[o.team].name}`);careerSet(c)}
 function careerHaggle(c,i){const o=c.offers[i];if(!o||o.ask)return;o.ask=1;const p=clamp(0.25+(c.rep-35)/90+c.fame/250,0.15,0.9),r=Math.random();let m;if(r<p){o.sal=Math.round((o.sal||SALARY[o.team])*1.2/10)*10;m='They said yes: '+cr_(o.sal)+' credits a race.'}else if(r<p+(1-p)*0.7||o.team===c.team)m='They won’t go higher. The offer still stands.';else{c.offers.splice(i,1);m=TEAMS[o.team].name+' took their offer back.'}careerSet(c);return m}
@@ -4112,7 +4138,7 @@ function careerRetire(){const p=progGet(),c=p.career&&careerUp(p.career);if(!c)r
 const CR={on:false,tab:'home',mail:0,pickT:0,msg:''};
 const CTABS=[['home','Home'],['mail','Messages'],['season','Season'],['car','Car'],['deal','Contract'],['life','Life'],['tro','Trophies']];
 function careerOpen(){if(CR.on)return;const c=careerGet();CR.on=true;CR.tab='home';CR.msg='';$('menu').classList.add('hide');$('cr').classList.remove('hide');careerShow();careerDraw()}
-function careerShow(){const c=careerGet(),t=c||{team:CR.pickT};careerWorld(c);XS={career:c||careerUp({season:1,round:0,team:t.team,titles:0,mail:[{}],ch:{pts:{}},h2h:{r:[0,0],q:[0,0]}})};refreshPlayerTeam();setShowcase(TEAMS[PT]);$('stuHint').classList.add('hide')}
+function careerShow(){const c=careerGet(),t=c||{team:CR.pickT};careerWorld(c);XS={career:c||careerUp({neu:1,season:1,round:0,team:t.team,titles:0,mail:[{}],ch:{pts:{}},h2h:{r:[0,0],q:[0,0]}})};refreshPlayerTeam();setShowcase(TEAMS[PT]);$('stuHint').classList.add('hide')}
 function careerHide(){if(!CR.on)return;CR.on=false;$('cr').classList.add('hide');if(G.showcaseM){studio.remove(G.showcaseM.g);G.showcaseM.mats.forEach(m=>m.dispose());G.showcaseM=null}if(G.showDrv){studio.remove(G.showDrv);G.showDrv=null}studioMirror([]);studioOn(false);G.showcase=null;G.camPos=null;G.tvPt=null;XS={};careerWorld(null);refreshPlayerTeam()}
 function careerClose(){careerHide();$('menu').classList.remove('hide');renderMenu()}
 {const _pw=stuPanelW;stuPanelW=function(){return CR.on?$('crP').offsetWidth:_pw()}}
@@ -4150,7 +4176,7 @@ const CV={
    <div class="cracts">${ACTS.map(a=>{const e=cCost(c,a[4]),no=e<0&&c.energy+e<0?'Too tired for this':a[0]==='fac'&&c.dev>=10?'Car fully developed':a[0]==='gym'&&c.fit>=10?'As fit as you can be':a[0]==='sim'&&c.setup>=3?'You know this track':'';
      return`<button data-cact="${a[0]}" ${no?'disabled':''}><i>${a[1]}</i><b>${a[2]}</b><span>${actTxt(c,a[0])}</span><em>${no||(e>0?'':'Uses '+-e+' energy')}</em></button>`}).join('')}</div>`:
    `<h3>Free days</h3><p>${names.length?'You used them for: '+names.join(', ')+'. ':'You have none left. '}You get ${all} more after ${esc(trkS(nt))}.</p>${en}`;
-  const ahead=c.h2h.r[0]>=c.h2h.r[1],rTxt=c.team>=6?'You are already in the fastest team.':c.rep<45?`Reach 45 and beat your teammate, and faster teams will want you.`:ahead?'High enough for offers from faster teams.':'High enough for faster teams, but you must beat your teammate first.';
+  const ahead=c.h2h.r[0]>=c.h2h.r[1],rTxt=c.team>=PT-1?'You are already in the fastest team.':c.rep<45?`Reach 45 and beat your teammate, and faster teams will want you.`:ahead?'High enough for offers from faster teams.':'High enough for faster teams, but you must beat your teammate first.';
   return top+days+(work&&!end?`<p class="crwork">Your work so far gives the car ${work} for ${esc(trkS(nt))}.</p>`:'')+`
   <h3>Your name in the paddock</h3><div class="crtwo"><div><div class="crm"><span>Reputation</span>${cBar(c.rep,'#00c8e0')}<b>${Math.round(c.rep)}</b></div><p>${rTxt}</p></div><div><div class="crm"><span>Fame</span>${cBar(c.fame,'#ff5fd0')}<b>${Math.round(c.fame)}</b></div><p>${fans(c.fame)} followers. More fame means more sponsor money.</p></div></div>
   <div class="crtwo"><div><h3>What the team wants this season</h3>${c.goals.map(g=>{const x=goalNow(c,g);return`<div class="crgoal ${x.ok?'ok':''}"><i>${x.ok?'✓':''}</i><span>${esc(x.t)}</span><b>${x.v}</b></div>`}).join('')}</div>
@@ -4674,12 +4700,12 @@ function frWire(){frHowSync();$('fcHow').addEventListener('toggle',()=>{$('fcHow
 
 /* ===================== WHAT EACH MODE IS (the ⓘ buttons) ===================== */
 const MODEINFO={
- race:['Race','Quick race against the AI','Pick a destination and race 14 AI drivers. Choose the laps and the difficulty, then it is straight to the start lights: no qualifying, no waiting.',['Best for a quick race','Earns credits and XP','Finishing places count towards daily challenges']],
+ race:['Race','Quick race against the AI','Pick a destination and race 20 AI drivers from ten F1 teams. Choose the laps and the difficulty, then it is straight to the start lights: no qualifying, no waiting.',['Best for a quick race','Earns credits and XP','Finishing places count towards daily challenges']],
  tag:['Neon Arena','Tag in a glowing stadium','One car is “it” and glows red. Touch another car to pass it on. Every time you get tagged you respawn somewhere random and become “it”. When the timer runs out, the driver tagged the fewest times wins.',['Choose 2, 3, 5 or 8 minutes','Play against bots, or your friends online (pick Game: Neon Tag in a party)','Boost pads, pillars to dodge round, and a radar showing who is it']],
  tt:['Practice track','Just you and the clock','No other cars, so you can learn each circuit at your own pace. Drive as many laps as you like and set your fastest time. A see-through ghost of your best lap drives with you so you can see where you are losing time.',['Your best lap goes on that destination’s leaderboard','Race other players’ ghosts from the leaderboards','Always dry, so times are fair']],
  career:['Driver Career','Live as an F1 driver','Sign for one of the slowest teams at 19 and build a career over as many seasons as you like. Between races you choose how to spend your free days: practise, develop the car, get fit, earn money or rest. Your results change your reputation, your rival, your messages and which teams want you.',['Your own hub with your car, stats, messages, contract and trophies','Full race weekends, a points championship and team goals','Your progress saves automatically']],
  rush:['Daily Rush','One new track a day, the same for everyone','Every day at midnight a brand-new random track appears, and everyone gets the same one. Finish one lap inside the time limit to pass, go faster for silver and gold, and set the best lap on today\'s leaderboard. Pass on days in a row to build a streak.',['Same track for everyone today: compare at school','Credits for passing, more for silver and gold, plus a streak bonus','Unlimited tries: every lap is another go']],
- event:['Events','Races with a twist','Special races with their own rules: Reverse grid (fastest cars start at the back), Elimination (the last three are knocked out every lap), Wet race (rain from the start) and One-lap sprint.',['Each event tracks your best result','Bonus XP for winning','Win them all for a badge']],
+ event:['Events','Races with a twist','Special races with their own rules: Reverse grid (fastest cars start at the back), Elimination (the last four are knocked out every lap), Wet race (rain from the start) and One-lap sprint.',['Each event tracks your best result','Bonus XP for winning','Win them all for a badge']],
  weekly:['Weekly event','Same challenge for everyone','Every week there is one destination, one time of day and one car, the same for all players. Set your best lap to win bronze, silver or gold and climb the weekly leaderboard.',['Everyone drives the same car, so it is all about skill','Medals pay up to 7,000 credits','A new challenge every Monday']]};
 function modeInfoOpen(m){const d=MODEINFO[m];if(!d)return;$('miTitle').textContent=d[0];$('miSub').textContent=d[1];$('miBody').textContent=d[2];
  $('miList').innerHTML=d[3].map(x=>`<li>${esc(x)}</li>`).join('');$('miGo').dataset.m=m;$('miGo').textContent='Choose '+d[0];$('modeInfo').classList.remove('hide')}
@@ -5309,7 +5335,7 @@ setInterval(frFoldTick,400);
 
 // ===== s31: every car has its own look =====
 // Each car in the garage has fixed colours, paint finish, its own body parts (wings, fins, scoops...) and its own neon colour,
-// so you can tell them apart at a glance — in the garage, in races (the AI teams drive these cars too) and online.
+// so you can tell them apart at a glance — in the garage, in races and online. The ten F1 teams (t_...) have their own.
 // Every car also gets extra detail: mirrors, turning vanes, bargeboard vanes, diffuser fins, brake-duct winglets,
 // and neon on the halo, mirrors, front wing edges and a rear light bar, each with a soft glow round it.
 // There is no paint shop: the body is one plain colour and the car's parts carry the rest of the look.
@@ -5322,6 +5348,17 @@ const LOOKS={
  au: {c:0x0b6e4f,a:0xc8f000,k:0x0a1f17,matte:1,      neon:0xc8f000,neon2:0xc8f000, kit:['covers','under','stripTop'],                     rw:'std', fw:1.0, tag:'Aero wheel covers, lime underglow'},
  vg: {c:0xc3cbd2,a:0x00e5d4,k:0x1d2328,fin:'chrome', neon:0x00e5d4,neon2:0x00e5d4, kit:['strips','stripTop','fin','finNeon','swan','wheelNeon'],rw:'std',fw:1.04,tag:'Chrome body, teal neon everywhere'},
  zn: {c:0x111114,a:0xffb020,k:0x111114,              neon:0xffb020,neon2:0xffd060, kit:['twin','fin','finNeon','canards','plates','wingNeon','stripTop','under'],rw:'std',fw:1.06,tag:'Twin wing, gold fin, gold neon glow'},
+ // the F1 teams
+ t_am:{c:0x006a5b,a:0xcedc00,k:0x06201c,             neon:0xcedc00,neon2:0xcedc00, kit:['canards','plates'],            rw:'std', fw:1.0},
+ t_wi:{c:0x0b3bb5,a:0x64c4ff,k:0x06123a,             neon:0x64c4ff,neon2:0xffffff, kit:['fin'],                         rw:'low', fw:0.96},
+ t_au:{c:0x7d8288,a:0xf50537,k:0x15161a,matte:1,     neon:0xff2347,neon2:0xff2347, kit:['fin','swan'],                  rw:'std', fw:1.0},
+ t_ha:{c:0xf0f1f3,a:0xe6002b,k:0x15161a,             neon:0xff3b4e,neon2:0xffffff, kit:['airbox','canards'],            rw:'std', fw:1.0},
+ t_al:{c:0x1fa9f5,a:0xff87bc,k:0x0a1a33,             neon:0xff87bc,neon2:0x5fd0ff, kit:['swan','plates'],               rw:'std', fw:1.02},
+ t_rb:{c:0x86b2ff,a:0xffffff,k:0x101c4a,             neon:0xffffff,neon2:0x9db8ff, kit:['fin','plates'],                rw:'std', fw:1.0},
+ t_mc:{c:0xff8f14,a:0x17181c,k:0x17181c,             neon:0xffb060,neon2:0x47c7fc, kit:['swan','canards','plates'],     rw:'high',fw:1.04},
+ t_re:{c:0x1b2f80,a:0xffc906,k:0x0a1026,matte:1,     neon:0xff2a3d,neon2:0xffc906, kit:['fin','plates'],                rw:'low', fw:0.98},
+ t_fe:{c:0xd40000,a:0xffd400,k:0x1a1a1a,             neon:0xffd400,neon2:0xffffff, kit:['airbox','swan','canards'],     rw:'std', fw:1.02},
+ t_me:{c:0xc3cbd2,a:0x00c8b4,k:0x101416,             neon:0x00e5d0,neon2:0x00e5d0, kit:['swan','canards','fin'],        rw:'std', fw:1.04},
  ph: {c:0x0d0d12,a:0xff2bd6,k:0x0d0d12,matte:1,      neon:0x00f0ff,neon2:0xff2bd6, kit:['strips','stripTop','under','finNeon','fin','wheelNeon','wingNeon','swan','podNeon'],rw:'low',fw:1.0,tag:'Full neon: glowing strips, wheels and underglow'}};
 for(const id in LOOKS)LOOKS[id].id=id;
 const linC=h=>new THREE.Color(h).convertSRGBToLinear().getHex(); // shows the colour as picked, not washed out
@@ -5341,7 +5378,7 @@ function kitBar(a,b,r){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b)
  g.translate(0,L/2,0);const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));g.translate(A.x,A.y,A.z);return g}
 function kitTube(pts,r){return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),40,r,6,false)}
 const kB=(w,h,d,x,y,z)=>new THREE.BoxGeometry(w,h,d).translate(x,y,z);
-// many small parts -> one mesh per material (keeps the game fast with 15 cars on track)
+// many small parts -> one mesh per material (keeps the game fast with 21 cars on track)
 function kitMerge(list){let n=0;const ps=list.map(g=>{const x=g.index?g.toNonIndexed():g;if(!x.attributes.normal)x.computeVertexNormals();n+=x.attributes.position.count;return x});
  const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;for(const x of ps){pos.set(x.attributes.position.array,o*3);nor.set(x.attributes.normal.array,o*3);o+=x.attributes.position.count}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.computeBoundingSphere();return g}
@@ -5873,10 +5910,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 @media(max-width:700px){#shop #shopBack{margin:12px -14px 0;width:calc(100% + 28px)}#carList{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 </style>`);
 
-// ===== s39: Ranked vs AI — race 14 rated AI drivers; your rating moves exactly like online (Elo) =====
+// ===== s39: Ranked vs AI — race 20 rated AI drivers; your rating moves exactly like online (Elo) =====
 // Every AI driver gets a rating near yours. A higher rating makes them genuinely faster (better lines and more grip),
 // so beating higher-rated drivers is harder and is worth more.
-MODEINFO.ranked=['Ranked','Climb your rating against rated AI','Race 14 AI drivers who each have a rating close to yours. Your rating goes up or down exactly like an online race: beating higher-rated drivers earns more, losing to lower-rated ones costs more. Higher-rated AI drivers are faster.',['Counts towards your rating and the rating leaderboard','AI ratings are shown on the grid and in the results','Pick any track and number of laps']];
+MODEINFO.ranked=['Ranked','Climb your rating against rated AI','Race 20 AI drivers who each have a rating close to yours. Your rating goes up or down exactly like an online race: beating higher-rated drivers earns more, losing to lower-rated ones costs more. Higher-rated AI drivers are faster.',['Counts towards your rating and the rating leaderboard','AI ratings are shown on the grid and in the results','Pick any track and number of laps']];
 {const ms=$('modeSel');if(ms&&!ms.querySelector('[data-v=ranked]')){ms.insertAdjacentHTML('beforeend','<button data-v="ranked"><i>05</i><b>Ranked</b><small>Climb your rating vs AI</small></button>');try{modeInfoWire()}catch(e){}
  // Ranked is a normal race with ratings switched on
  ms.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b||e.target.closest('.minfo'))return;
@@ -5887,13 +5924,15 @@ const rankedOn=()=>S.mode==='race'&&!!S.ranked&&!G.mp;
 function rtSkill(r){const t=(r-1000)/300,hi=clamp((r-1200)/300,0,1.2);return{skill:clamp(0.945+0.042*t,0.85,1),gm:clamp(1.05+0.05*t,0.93,1.25)+0.21*hi,tal:clamp(t,-1,1.2),ers:r>=1200,up:Math.round(UPMAX*clamp((r-1050)/400,0,1))}}
 {const _rm=renderMenu;renderMenu=function(){_rm();const rb=document.querySelector('#modeSel [data-v=ranked]'),race=document.querySelector('#modeSel [data-v=race]');if(!rb)return;
  const on=S.mode==='race'&&!!S.ranked;rb.classList.toggle('on',on);if(on&&race)race.classList.remove('on');
- if(on){const me=Math.round(progGet().rating||1000);$('mSum').innerHTML=['Ranked',TRACKS[S.track].name,S.laps+' laps','Your rating '+me,'14 rated AI'].map(x=>'<span>'+esc(x)+'</span>').join('');$('go').textContent='RANKED · LIGHTS OUT';
+ if(on){const me=Math.round(progGet().rating||1000);$('mSum').innerHTML=['Ranked',TRACKS[S.track].name,S.laps+' laps','Your rating '+me,PT*2+' rated AI'].map(x=>'<span>'+esc(x)+'</span>').join('');$('go').textContent='RANKED · LIGHTS OUT';
   const k=$('psK');if(k)k.textContent='RANKED RACE'}}}
 // set up the rated field
 {const _ss=setupSession;setupSession=function(mode,grid,mp){const r=_ss(mode,grid,mp);try{if(mode==='race'&&rankedOn()&&!mp&&G.cars.length){
   const me=Math.round(progGet().rating||1000),ai=G.cars.filter(c=>c!==P),n=ai.length;
-  // spread from about 300 below to 300 above your rating, in a random order
-  const offs=ai.map((_,i)=>-300+600*i/Math.max(1,n-1)+(Math.random()-0.5)*60);for(let i=offs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[offs[i],offs[j]]=[offs[j],offs[i]]}
+  // spread from about 300 below to 300 above your rating
+  const offs=ai.map((_,i)=>-300+600*i/Math.max(1,n-1)+(Math.random()-0.5)*60);
+  // the good teams get the higher ratings, with some luck in it
+  offs.sort((a,b)=>a-b);const str=new Map(ai.map(c=>[c,perfOf(c.team.car.s)+0.03*(TALENT[c.name]||0)+(Math.random()-0.5)*0.03]));ai.sort((a,b)=>str.get(a)-str.get(b));
   ai.forEach((c,i)=>{c.rt=Math.max(300,Math.round(me+offs[i]));const k=rtSkill(c.rt);c.skill=k.skill;c.gm=k.gm;c.tal=k.tal;c.ersSmart=k.ers;if(k.up){const u={};UPG.forEach(([q])=>u[q]=k.up);c.spec=upgSpec({s:c.spec},u)} /* rated 1100+ race upgraded cars: 1300 = level 5, 1400 = 7, 1450+ = fully upgraded */});G.ranked={me}}else if(mode==='race')G.ranked=null}catch(e){console.warn('ranked',e)}return r}}
 // after the race: same Elo maths as online, against every AI driver (penalties count)
 function rankedRating(){const p=progGet(),me=p.rating||1000,st=finalOrder(),mi=st.indexOf(P);let d=0,n=0;
@@ -6023,12 +6062,12 @@ body.phone #muChip{right:8px;bottom:8px;transform:scale(.85);transform-origin:bo
 function pitRescue(c,dt){if(!(c.box||c.pitMode||c.autoPit)||c.pit||c.air||c.dnf||c.fin||c.remote||G.state!=='race'||!T.pitSide){c.prW=null;return}
  const dc=relD(c.idx),t=teamIdx(c),bd=PIT.BOXES[t];
  // waiting behind a team-mate who is in the box is fine
- if(!c.served&&boxTaken(c)&&Math.abs(dc-(bd-13))<9){c.prW=null;return}
+ if(!c.served&&boxTaken(c)&&Math.abs(dc-(bd-PIT.QUEUE))<9){c.prW=null;return}
  const W=c.prW;if(!W||W.t>3.5){c.prW={x:c.x,z:c.z,t:0};if(!W)return;
   if(Math.hypot(c.x-W.x,c.z-W.z)>=4)return}else{W.t+=dt;return}
  const n=T.n;let k,off;
  if(dc<PIT.E0-5){k=(c.idx+2)%n;off=T.off[k]}                       // not at the pit entry yet: back on the track, it carries on into the pits
- else{let want=c.served?Math.max(dc+6,PIT.X1+8):Math.min(Math.max(dc+6,PIT.E0+10),boxTaken(c)?bd-13:bd-2);let best=1e9;k=c.idx;
+ else{let want=c.served?Math.max(dc+6,PIT.X1+8):Math.min(Math.max(dc+6,PIT.E0+10),boxTaken(c)?bd-PIT.QUEUE:bd-2);let best=1e9;k=c.idx;
   for(let s=-Math.round(300/T.ds);s<=Math.round(500/T.ds);s++){const j=((c.idx+s)%n+n)%n,e=Math.abs(relD(j)-want);if(e<best){best=e;k=j}}
   const lt=c.served&&want>PIT.X1?null:pitTarget(c,relD(k));off=lt!=null?lt:T.off[k]}
  ghostStart(c);c.x=T.px[k]+T.nx[k]*off;c.z=T.pz[k]+T.nz[k]*off;c.h=Math.atan2(T.tx[k],T.tz[k]);c.vx=Math.sin(c.h)*5;c.vz=Math.cos(c.h)*5;c.v=5;c.steer=0;c.lane=c.laneT=0;c.idx=k;
