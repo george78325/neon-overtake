@@ -5490,11 +5490,7 @@ for(const c of CARS){const L=LOOKS[c.id];if(L){c.c=L.c;c.a=L.a;if(L.tag)c.look=L
 for(const t of TEAMS)if(t.car&&LOOKS[t.car.id]){const L=LOOKS[t.car.id];if(!t.me){t.c=L.c;t.a=L.a;t.k=L.k}}
 // plain body paint: carbon underneath, accent on the nose tip, the car's colour everywhere else (no stripes or patterns)
 const _livery=livery;livery=function(st,x,z,yn,cM,cA,cC,cS){if(st===-1){if(yn<0.31)return cC;if(z>2.28)return cA;return cM}
- if(st<-1){if(yn<0.31)return cC;const ax=Math.abs(x),mix=t=>{t=clamp(t,0,1);t=t*t*(3-2*t);return{r:cM.r+(cS.r-cM.r)*t,g:cM.g+(cS.g-cM.g)*t,b:cM.b+(cS.b-cM.b)*t}};
-  if(st===-2)return(((z+ax*0.55)%0.52)+0.52)%0.52<0.22?cA:cM;                    // stripes
-  if(st===-3)return mix((1.5-z)/3.1);                                             // one colour fading into another, nose to tail
-  if(st===-4)return x>0?cM:cA;                                                    // a different colour on each side
-  return mix((0.95-yn)/0.6)}                                                      // dark at the bottom, bright on top
+ if(st<-1)return yn<0.31?cC:{r:1,g:1,b:1}; // a painted pattern goes on top as a picture, so its edges stay sharp
  return _livery(st,x,z,yn,cM,cA,cC,cS)};
 // soft round glow for underglow and exhaust
 const KIT_GLOW=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
@@ -5572,10 +5568,25 @@ function kitApply(m,L,ghost){if(ghost)return;const g=m.g,mats=[];
   const cover=KG_COVER||(KG_COVER=new THREE.CylinderGeometry(0.3,0.3,0.018,28).rotateZ(Math.PI/2)),ring=KG_RING||(KG_RING=new THREE.TorusGeometry(0.29,0.013,6,32).rotateY(Math.PI/2));
   m.wheels.forEach((sp,i)=>{const s=i%2===0?1:-1,w=i<2?0.28:0.375,x=s*(w/2+0.012);if(cm){const c=new THREE.Mesh(cover,cm);c.position.x=x;sp.add(c)}const r=new THREE.Mesh(ring,rm);r.position.x=x+s*0.006;sp.add(r)})}
  m.mats.push(...mats);m.look=L}
+// ---- painted patterns: drawn once per car as a picture wrapped over the body, the same on both sides ----
+// x = metres back from the tip of the nose, y = metres down from the centre line, measured along the paint
+const PNTW=4.9,PNTH=2,PTEX={};
+const PAINT={
+ bg(g,c,a){for(const[x,w]of[[2.95,.3],[3.4,.2],[3.72,.13],[3.96,.08],[4.13,.05]])slant(g,a,x,w);g.fillStyle=a;g.fillRect(0,0,.34,PNTH);g.fillRect(.42,0,.05,PNTH);g.fillRect(.47,0,1.45,.035)},
+ mn(g){const q=g.createLinearGradient(.2,0,4.7,0);[[0,'#ffc21f'],[.3,'#ff8a1c'],[.55,'#f5386f'],[.78,'#b01f9e'],[1,'#43189a']].forEach(e=>q.addColorStop(...e));g.fillStyle=q;g.fillRect(0,0,PNTW,PNTH);g.fillStyle='#fff';g.fillRect(0,.075,PNTW,.014)},
+ dm(g,c,a){const s=.095;g.fillStyle=a;for(let i=0;i<16;i++)for(let j=0;j<22;j++)if((i+j)%2&&i*s>.0)g.fillRect(3.3+i*s,j*s,s,s);g.fillStyle='#e3101e';g.fillRect(0,0,PNTW,.05);g.fillStyle='#fff';g.fillRect(0,.05,PNTW,.02);g.fillStyle='#e3101e';g.fillRect(3.24,0,.06,PNTH)},
+ rt(g,c,a,k){const wave=(col,o)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,PNTH);for(let x=0;x<=PNTW;x+=.02){const t=clamp((x-1.5)/1.1,0,1);g.lineTo(x,.17+.33*t*t*(3-2*t)+(.02+.055*t)*Math.sin(x*5.4)+o)}g.lineTo(PNTW,PNTH);g.fill()};wave(a,0);wave(c,.035);wave(a,.07);wave(k,.11)}};
+const slant=(g,col,x,w)=>{g.fillStyle=col;g.beginPath();g.moveTo(x,0);g.lineTo(x+w,0);g.lineTo(x+w-1.1,PNTH);g.lineTo(x-1.1,PNTH);g.fill()};
+function paintTex(L){return PTEX[L.id]||(PTEX[L.id]=ctex(2048,1024,(g,w,h)=>{g.scale(w/PNTW,h/PNTH);g.fillStyle=hex(L.c);g.fillRect(0,0,PNTW,PNTH);PAINT[L.id](g,hex(L.c),hex(L.a),hex(L.k))}))}
+function paintUV(g){if(g.attributes.uv)return;const M=56,p=g.attributes.position,R=(p.count-2)/M,uv=new Float32Array(p.count*2).fill(1);
+ for(let r=0;r<R;r++)for(const d of[1,-1])for(let j=0,s=0,l=null;j<=M/2;j++){const i=r*M+(M/4+d*j+M)%M;if(l!==null)s+=Math.hypot(p.getX(i)-p.getX(l),p.getY(i)-p.getY(l));l=i;uv[i*2]=(2.6-p.getZ(i))/PNTW;uv[i*2+1]=1-s/PNTH}
+ uv[(p.count-2)*2]=.01;uv[(p.count-1)*2]=.98;g.setAttribute('uv',new THREE.BufferAttribute(uv,2))}
+function paintBody(m,L){const bm=m.mats[2];if(PAINT[L.id]){m.g.traverse(o=>{if(o.isMesh&&o.material===bm)paintUV(o.geometry)});bm.map=paintTex(L)}
+ if(L.stealth)m.g.traverse(o=>{if(!o.isMesh)return;const t=o.material;if(t===matHalo)o.material=matBlack;else if(t.map&&!t.shared&&t.transparent&&(o.geometry===CG.num||t.isMeshStandardMaterial))t.color.setHex(0x0c0c0e)})}
 const _makeCar=makeCar;
 makeCar=function(team,ghost,num,compound,tcamY){const L=lookOf(team);if(!L)return _makeCar(team,ghost,num,compound,tcamY);
  const q=L.pat?h=>h:linC,t=Object.assign({},team,{c:q(L.c),a:q(L.a),k:q(L.k),st:L.pat||-1,matte:L.matte?1:0,fin:L.fin||null});
- const m=_makeCar(t,ghost,num,compound,tcamY);try{kitApply(m,L,ghost)}catch(e){console.warn('kit',e)}return m};
+ const m=_makeCar(t,ghost,num,compound,tcamY);try{if(!ghost)paintBody(m,L);kitApply(m,L,ghost)}catch(e){console.warn('kit',e)}return m};
 // your team takes the colours of the car you drive (no paint shop any more)
 {const _rpt=refreshPlayerTeam;refreshPlayerTeam=function(){_rpt();const t=TEAMS[PT],L=lookOf(t);if(L&&!(XS&&XS.career)){t.c=L.c;t.a=L.ta||L.a;t.k=L.k;t.st=-1;t.matte=L.matte?1:0;t.fin=L.fin||null}};refreshPlayerTeam()}
 // the shop: a line saying what makes each car look different
@@ -5885,12 +5896,13 @@ CARS.push(
  {id:'uv',name:'Ultraviolet UV-9',maker:'Ultraviolet',price:180000,c:0x0d0618,a:0xff2bd6,s:{pw:1.105,grip:1.09,cd:0.955,brk:1.085,ers:1.155,wear:0.88},blurb:'Endless battery. It leaps out of every corner.'},
  {id:'mg',name:'Magma MX',maker:'Magma',price:200000,c:0x0c0a0a,a:0xff5a00,s:{pw:1.14,grip:1.08,cd:0.95,brk:1.08,ers:1.11,wear:0.97},blurb:'The most powerful engine of all. It eats its tyres.'},
  {id:'bo',name:'Blackout Zero',maker:'Blackout',price:250000,c:0x050506,a:0x1a1b20,s:{pw:1.13,grip:1.105,cd:0.95,brk:1.105,ers:1.14,wear:0.86},blurb:'Pace everywhere, and kind to its tyres too.'},
- {id:'bg',name:'Bengal B4',maker:'Bengal',price:34000,c:0x1668ff,a:0x08090c,s:{pw:1.035,grip:1.02,cd:1.0,brk:1.02,ers:1.0,wear:0.98},blurb:'Small, angry and hard to shake off.'},
- {id:'mn',name:'Midnight M7',maker:'Midnight',price:68000,c:0x3fa9ff,a:0x05070d,s:{pw:1.065,grip:1.07,cd:0.985,brk:1.06,ers:1.07,wear:0.88},blurb:'Smooth and graceful. Lovely in long corners.'},
- {id:'dm',name:'Domino D2',maker:'Domino',price:105000,c:0x0f4dff,a:0x0b0b0d,s:{pw:1.09,grip:1.075,cd:0.975,brk:1.10,ers:1.09,wear:0.92},blurb:'Two sides, one car. Superb on the brakes.'},
- {id:'rt',name:'Riptide RT',maker:'Riptide',price:130000,c:0x1f8fff,a:0x041033,s:{pw:1.095,grip:1.08,cd:0.95,brk:1.075,ers:1.10,wear:0.90},blurb:'Slips through the air and pulls away on the straights.'},
- {id:'vt',name:'Voltage V12',maker:'Voltage',price:220000,c:0x05070c,a:0x1e90ff,s:{pw:1.125,grip:1.09,cd:0.955,brk:1.09,ers:1.17,wear:0.89},blurb:'The strongest hybrid system in the game.'},
- {id:'sn',name:'Supernova SN',maker:'Supernova',price:320000,c:0x0a0512,a:0x2a6bff,s:{pw:1.14,grip:1.115,cd:0.95,brk:1.11,ers:1.15,wear:0.86},blurb:'The fastest car in the game. Save up for this one.'});
+ {id:'bg',name:'Bengal B4',maker:'Bengal',price:34000,c:0xff6a00,a:0x0b0b0d,s:{pw:1.035,grip:1.02,cd:1.0,brk:1.02,ers:1.0,wear:0.98},blurb:'Small, angry and hard to shake off.'},
+ {id:'mn',name:'Horizon H7',maker:'Horizon',price:68000,c:0xffb01f,a:0xd81e8c,s:{pw:1.065,grip:1.07,cd:0.985,brk:1.06,ers:1.07,wear:0.88},blurb:'Smooth and graceful. Lovely in long corners.'},
+ {id:'dm',name:'Domino D2',maker:'Domino',price:105000,c:0xf4f4f6,a:0x0b0b0d,s:{pw:1.09,grip:1.075,cd:0.975,brk:1.10,ers:1.09,wear:0.92},blurb:'Two sides, one car. Superb on the brakes.'},
+ {id:'rt',name:'Riptide RT',maker:'Riptide',price:130000,c:0x1f7dff,a:0xffffff,s:{pw:1.095,grip:1.08,cd:0.95,brk:1.075,ers:1.10,wear:0.90},blurb:'Slips through the air and pulls away on the straights.'},
+ {id:'vt',name:'Voltage V12',maker:'Voltage',price:220000,c:0x05070c,a:0xffe600,s:{pw:1.125,grip:1.09,cd:0.955,brk:1.09,ers:1.17,wear:0.89},blurb:'The strongest hybrid system in the game.'},
+ {id:'ox',name:'Onyx',maker:'Onyx',price:280000,c:0x060607,a:0x0b0b0c,s:{pw:1.135,grip:1.11,cd:0.95,brk:1.11,ers:1.13,wear:0.87},blurb:'No colour, no neon, no mercy.'},
+ {id:'sn',name:'Supernova SN',maker:'Supernova',price:320000,c:0x0a0512,a:0xffb400,s:{pw:1.14,grip:1.115,cd:0.95,brk:1.11,ers:1.15,wear:0.86},blurb:'The fastest car in the game. Save up for this one.'});
 Object.assign(LOOKS,{
  nv:{c:0xf4f4f8,a:0x7c4dff,k:0x16121f,neon:0xb388ff,neon2:0x00e5ff,kit:['swan','strips','stripTop','under','wheelNeon','canards'],rw:'std',fw:1.04,tag:'Pearl white with violet and cyan neon'},
  sr:{c:0x0a3d2e,a:0xffc400,k:0x0b1510,neon:0xffc400,neon2:0xffe57f,kit:['podwings','podNeon','beam','covers','plates','stripTop','under'],rw:'huge',fw:1.12,tag:'Giant wing, gold wheel covers'},
@@ -5902,14 +5914,16 @@ Object.assign(LOOKS,{
  uv:{c:0x0d0618,a:0x1a0b2e,k:0x080410,deep:1,neon:0x9d3bff,neon2:0xff2bd6,kit:['flow','under','wheelNeon','wingBar','wingNeon','strips','fin','finNeon'],rw:'std',fw:1.04,tag:'Black violet, purple and pink light lines'},
  mg:{c:0x0c0a0a,a:0x1c0f0a,k:0x080606,matte:1,deep:1,neon:0xff4a00,neon2:0xffb300,kit:['cracks','under','wheelNeon','wingBar','strips','ramscoop','flames'],rw:'high',fw:1.04,tag:'Black rock with glowing lava cracks'},
  bo:{c:0x050506,a:0x15161a,k:0x050506,deep:1,neon:0x00e5fe,neon2:0xff2bd5,fx:'rainbow',kit:['ribs','flow','under','wheelNeon','wingBar','wingNeon','strips','fin','finNeon','twin'],rw:'low',fw:1.0,tag:'Pure black, neon that changes colour'},
- // painted patterns (pat, see livery below)
- bg:{c:0x1668ff,a:0x08090c,k:0x08090c,pat:-2,neon:0x2f8cff,neon2:0x2f8cff,kit:['airbox','canards','strips','wheelNeon'],rw:'high',fw:1.0,tag:'Blue and black tiger stripes'},
- mn:{c:0x3fa9ff,a:0x05070d,k:0x05070d,pat:-3,neon:0x7fd0ff,neon2:0xffffff,kit:['covers','swan','plates','under'],rw:'std',fw:1.04,tag:'Sky blue fading into black'},
- dm:{c:0x0f4dff,a:0x08080a,k:0x08080a,pat:-4,neon:0xffffff,neon2:0xffffff,kit:['twin','canards','strips','under','wheelNeon'],rw:'std',fw:1.0,tag:'Half blue, half black, white neon'},
- rt:{c:0x1f8fff,a:0x041033,k:0x041033,pat:-5,neon:0x19e0ff,neon2:0xffffff,kit:['waves','swan','fin','finNeon','strips','under','wheelNeon'],rw:'low',fw:0.96,tag:'Deep sea blue with glowing waves'},
- vt:{c:0x05070c,a:0x0d1320,k:0x05070c,deep:1,neon:0x1e90ff,neon2:0xbfe9ff,kit:['circuit','under','wheelNeon','wingBar','wingNeon','strips','canards'],rw:'std',fw:1.04,tag:'Black with electric blue circuit lines'},
- sn:{c:0x0a0512,a:0x1a0d26,k:0x0a0512,deep:1,neon:0x2a6bff,neon2:0x8a5cff,fx:'pulse',kit:['warp','stars','under','wheelNeon','wingBar','wingNeon','strips','fin','finNeon','twin'],rw:'low',fw:1.0,tag:'Black night sky, stars and pulsing blue streaks'}});
-for(const id of['nv','sr','sx','mr','gl','tx','uv','mg','bo','bg','mn','dm','rt','vt','sn']){LOOKS[id].id=id;const c=CARS.find(x=>x.id===id),L=LOOKS[id];c.look=L.tag;c.c=L.c;c.a=L.a;
+ // painted patterns: see PAINT below
+ bg:{c:0xff6a00,a:0x0b0b0d,k:0x0b0b0d,pat:-2,neon:0xff8a1f,neon2:0xff8a1f,kit:['airbox','canards','strips','wheelNeon'],rw:'high',fw:1.0,tag:'Orange with sharp black speed bars'},
+ mn:{c:0xffb01f,a:0xd81e8c,k:0x4a1a9e,pat:-2,neon:0xff4fb0,neon2:0xffb01f,kit:['covers','swan','plates','under'],rw:'std',fw:1.04,tag:'Sunset fade: yellow, pink, purple'},
+ dm:{c:0xf4f4f6,a:0x0b0b0d,k:0x0b0b0d,pat:-2,neon:0xff1f2d,neon2:0xff1f2d,kit:['twin','canards','strips','under','wheelNeon'],rw:'std',fw:1.0,tag:'White, red stripe, black checks'},
+ rt:{c:0x1f7dff,a:0xffffff,k:0x06123f,pat:-2,neon:0x19e0ff,neon2:0xffffff,kit:['swan','fin','finNeon','strips','under','wheelNeon'],rw:'low',fw:0.96,tag:'Blue with clean white waves'},
+ vt:{c:0x07070a,a:0x15140a,k:0x07070a,deep:1,neon:0xffe600,neon2:0xfff6a8,kit:['circuit','under','wheelNeon','wingBar','wingNeon','strips','canards'],rw:'std',fw:1.04,tag:'Black with electric yellow circuit lines'},
+ sn:{c:0x0a0508,a:0x1f0d14,k:0x0a0508,deep:1,neon:0xffb400,neon2:0xff2f7d,fx:'pulse',kit:['warp','stars','under','wheelNeon','wingBar','wingNeon','strips','fin','finNeon','twin'],rw:'low',fw:1.0,tag:'Black with stars, pulsing gold and pink'},
+ // black all over: no neon, and the name and number are dark too
+ ox:{c:0x060607,a:0x0b0b0c,k:0x050506,ta:0x2c2d31,stealth:1,neon:0x030304,neon2:0x030304,kit:['covers','fin','swan','canards','twin'],rw:'low',fw:1.0,tag:'Black all over. No neon at all'}});
+for(const id of['nv','sr','sx','mr','gl','tx','uv','mg','bo','bg','mn','dm','rt','vt','sn','ox']){LOOKS[id].id=id;const c=CARS.find(x=>x.id===id),L=LOOKS[id];c.look=L.tag;c.c=L.c;c.a=L.a;
  // on the black cars the suit, signs and shop swatch take the neon colour, and the glow is kept deep instead of washed out
  if(L.deep){c.a=L.ta=L.neon;L.neon=linC(L.neon);L.neon2=linC(L.neon2)}}
 // stat bars: wider scale so the new cars still show a difference
@@ -5946,9 +5960,6 @@ function bodyPt(z,a,up){let i=0;while(i<BODY.length-2&&z<BODY[i+1][0])i++;const 
   trace('n',[[2.4,1.2],[1.75,1.2],[1.6,0.8],[0.95,0.8],[0.85,1.05]],0.01);trace('n',[[2.2,0.45],[1.35,0.45],[1.2,0.2],[0.8,0.2]],0.009);trace('n2',[[1.85,0.85],[1.7,0.62],[1.3,0.62]],0.006);
   trace('n',[[0.45,0.5],[-0.1,0.5],[-0.25,0.85],[-0.9,0.85],[-1.05,0.5],[-1.9,0.5]],0.011);trace('n',[[0.4,0.22],[-0.35,0.22],[-0.5,0.42],[-0.85,0.42]],0.01);
   trace('n',[[0.3,0.05],[-0.6,0.05],[-0.75,0.24],[-1.5,0.24]],0.01);trace('n',[[0.35,-0.03],[-0.2,-0.03],[-0.35,0.02],[-1.3,0.02]],0.01);trace('n2',[[-0.45,1.15],[-1.2,1.15],[-1.3,0.95],[-1.7,0.95]],0.007)}
- // waves: curling lines along both sides
- if(has('waves'))for(const s of S){const wv=(k,z0,z1,yA,h,w)=>{const n=30;line(k,Array.from({length:n+1},(_,i)=>{const z=z0+(z1-z0)*i/n,a=yA+h*Math.sin(z*7.5);return bodyPt(z,s>0?a:Math.PI-a,0.008)}),w)};
-  wv('n',2.35,0.8,0.32,0.2,0.01);wv('n2',2.2,0.8,0.8,0.16,0.007);wv('n',0.42,-1.95,0.05,0.045,0.012);wv('n2',0.38,-1.95,0.3,0.12,0.008);wv('n',-0.45,-1.95,0.8,0.16,0.009)}
  // stars: little white dots scattered over the paint. warp: streaks of light shooting back from the nose
  if(has('stars')){const r=seeded(777);for(let i=0;i<130;i++){const z=2.3-r()*4.3,q=r(),a=z<0.75?(q<0.5?q*q*3.2-0.05:Math.PI+0.05-(1-q)*(1-q)*3.2):0.06+q*(Math.PI-0.12);if(z>-0.4&&z<0.75&&a>0.9&&a<Math.PI-0.9)continue;P.push([new THREE.OctahedronGeometry(0.005+r()*r()*0.011).translate(...bodyPt(z,a,0.004)),'star','g'])}}
  if(has('warp')){const r=seeded(91);for(const s of S)for(let i=0;i<15;i++){const f=i<6,a=f?0.2+i*0.22:(i-6)*(i-6)*0.012-0.05,z=f?2.35-r()*0.5:0.42-r()*0.7,l=f?0.45+r()*0.7:0.7+r()*1.1,A=x=>s>0?x:Math.PI-x;line(i%2?'n2':'n',run(z,Math.max(f?0.8:-2.1,z-l),A(a),A(a+(f?0:0.12)),10),0.006+r()*0.006)}}
