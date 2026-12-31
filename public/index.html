@@ -310,7 +310,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .medals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}.medals div{padding:9px;border-radius:10px;background:#16171e;border:2px solid #24262f;opacity:.55}.medals div.got{opacity:1;border-color:#6b5414}.medals b{display:block}.medals span{color:var(--muted);font-size:13px}
 .cbat{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.cbat>div{padding:10px 12px;border-radius:10px;background:#16171e}.cbat small{display:block;font-size:11px;letter-spacing:.1em;color:var(--muted);font-weight:800}.cbat b{font-size:15px}
 /* garage */
-.gtabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 6px;padding:4px;border-radius:12px;background:#121318}
+.gtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:14px 0 6px;padding:4px;border-radius:12px;background:#121318}
 .gtabs button{min-height:40px;border:0;border-radius:9px;background:transparent;font-weight:800;font-size:14px;color:var(--muted)}.gtabs button.on{background:#262833;color:#fff;box-shadow:inset 0 -3px var(--red)}
 .upg{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border-radius:12px;background:#16171e;border:2px solid #22242c;margin:8px 0}
 .upg small{display:block;color:var(--muted);font-size:13px}.upg button{min-height:42px;padding:0 14px;border-radius:9px;border:0;background:var(--red);font-weight:800;font-size:14px}.upg button.dis,.upg button:disabled{background:#2a2c36;color:var(--muted)}
@@ -1031,7 +1031,7 @@ const CARS=[
  {id:'tp',name:'Tempest T9',maker:'Tempest',price:30000,c:0xff7a00,a:0x1a8cff,s:{pw:0.99,grip:1.045,cd:1.04,brk:1.03,ers:0.98,wear:0.92},blurb:'High downforce. Glued to the road, slower at the end of straights.'},
  {id:'au',name:'Aurora A26',maker:'Aurora',price:38000,c:0x0b6e4f,a:0xc8f000,s:{pw:1.02,grip:1.03,cd:0.99,brk:1.02,ers:1.04,wear:0.9},blurb:'Strong hybrid system and kind to tyres.'},
  {id:'vg',name:'Vanguard V-E',maker:'Vanguard',price:46000,c:0xc3cbd2,a:0x00b8a9,s:{pw:1.05,grip:1.04,cd:0.98,brk:1.03,ers:1.06,wear:0.95},blurb:'A front-runner with few weaknesses.'},
- {id:'zn',name:'Zenith Z-Prime',maker:'Zenith',price:60000,c:0x111114,a:0xffb020,s:{pw:1.07,grip:1.06,cd:0.97,brk:1.05,ers:1.08,wear:0.92},blurb:'The benchmark. The fastest car on the grid.'}];
+ {id:'zn',name:'Zenith Z-Prime',maker:'Zenith',price:60000,c:0x111114,a:0xffb020,s:{pw:1.07,grip:1.06,cd:0.97,brk:1.05,ers:1.08,wear:0.92},blurb:'The benchmark. Fast everywhere, with no weak spot.'}];
 const THEMES={
  ny:{forest:0.45,water:'sea',lm:'statue',city:{n:430,lo:30,hi:120,dt:380,mix:0.55,col:[0x8a93a0,0xb8b2a6,0x6d7684]}},
  paris:{forest:0.5,water:'river',lm:'lattice',city:{n:380,lo:18,hi:30,dt:30,mix:0.04,col:[0xe8dcc4,0xe2d4bc,0xd9cbb2],roof:true,far:14}},
@@ -1052,7 +1052,7 @@ const THEMES={
  barcelona:{forest:0.3,hills:1.1,city:{n:90,lo:8,hi:24,dt:40,mix:0.05,col:[0xf0e2c8,0xe6d3b0,0xd8c4a0],roof:true}},
  montreal:{forest:0.45,water:'river',seaU:[-0.6,-0.8],lm:'biosphere',hills:0.15,city:{n:220,lo:30,hi:180,dt:260,mix:0.8,col:[0x9aa6b4,0xb8bcc4,0x7c8796]}},
  riviera:{forest:0.35,palms:true,water:'sea',lm:'riviera',city:{n:340,lo:14,hi:40,dt:70,mix:0.15,col:[0xf2e2c4,0xe9cfae,0xf4ecdc],roof:true}}};
-CARS.push({id:'ph',name:'Neon Phantom',maker:'Neon',price:75000,c:0x15161a,a:0xc9a13b,s:{pw:1.08,grip:1.065,cd:0.965,brk:1.06,ers:1.09,wear:0.9},blurb:'Unlocked at level 10. The quickest car you can own.'});
+CARS.push({id:'ph',name:'Neon Phantom',maker:'Neon',price:75000,c:0x15161a,a:0xc9a13b,s:{pw:1.08,grip:1.065,cd:0.965,brk:1.06,ers:1.09,wear:0.9},blurb:'Unlocked at level 10. Fast, light and glowing.'});
 const DEFSPEC={pw:1,grip:1,cd:1,brk:1,ers:1,wear:1};
 const LIVERIES=[[0xf2f2f2,0xe10600],[0xe10600,0xf2f2f2],[0x111114,0xffd21a],[0x0a3d91,0xffb020],[0x00a19c,0x111114],[0xff5fa2,0x1b1b1b],[0x6a2bd8,0x2bd4c4],[0x2c8a3a,0xf2f2f2]];
 // the ten F1 teams, slowest first. How quick each car is follows the 2026 championship points: Mercedes 736, Ferrari 545, Red Bull 485,
@@ -3116,7 +3116,7 @@ function renderShop(){const g=garage();$('credits').innerHTML=`<b>${g.credits.to
  $('livSel').innerHTML=LIVERIES.map((l,i)=>`<button data-i="${i}" class="${i===g.liv?'on':''}" aria-label="Livery ${i+1}" style="background:${hex(l[0])}"><i style="background:${hex(l[1])}"></i></button>`).join('');
  $('carList').innerHTML=CARS.map(c=>{const own=g.owned.includes(c.id),sel=g.sel===c.id,afford=g.credits>=c.price;
   const lockd=c.id==='ph'&&!own&&!unlocked('car','ph');
-  const btn=lockd?'<button class="act dis" disabled>🔒 Reach level 10 to unlock</button>':sel?'<button class="act" disabled>Driving this car</button>':own?`<button class="act" data-sel="${c.id}">Drive this car</button>`:`<button class="act buy${afford?'':' dis'}" data-buy="${c.id}">${afford?'Buy for '+c.price.toLocaleString():'Need '+(c.price-g.credits).toLocaleString()+' more credits'}</button>`;
+  const btn=lockd?'<button class="act dis" disabled>🔒 Reach level 10 to unlock</button>':sel?'<button class="act" disabled>Driving this car</button>':own?`<button class="act" data-sel="${c.id}">Drive this car</button>`:`<button class="act buy${afford?'':' dis'}" data-buy="${c.id}">${afford?'Buy for '+c.price.toLocaleString():'Need '+(c.price-g.credits).toLocaleString()+' more'}</button>`;
   return `<div class="car${sel?' sel':''}${preview===c.id&&!sel?' pv':''}" data-pv="${c.id}"><div class="ch"><span class="dot" style="background:${hex(c.c)}"><i style="background:${hex(c.a)}"></i></span><div><b>${c.name}</b><small>${c.maker}</small></div><em class="${own?'own':''}">${own?'Owned':c.price.toLocaleString()+' cr'}</em></div>
    <p>${c.blurb}</p><div class="stats">${STATS.map(([n,f,lo,hi])=>`<div class="st">${n}<div><i style="width:${statPct(f,c.s,lo,hi)}%"></i></div></div>`).join('')}</div>${btn}</div>`}).join('')}
 // ---------- garage studio: a showroom away from the track, with its own lighting ----------
@@ -3498,7 +3498,7 @@ const MP={pzSeen:new Map(),room:null,code:null,host:false,raceId:null,sendAcc:0,
 const mpNick=p=>String(p&&p.nm||'Player').slice(0,16);
 const mpCodeOf=p=>(mpNick(p).replace(/[^A-Za-z0-9]/g,'').slice(0,3).toUpperCase()||'P');
 const mpName=()=>{let n=(store.get('mpname')||'').trim();return n||(profile()?profile().name:'Driver')};
-function mpMe(){const pf=profile();return{v:1,nm:mpName(),n:NUMS.You,ct:pf?pf.country:'',c:TEAMS[PT].c,a:TEAMS[PT].a,st:TEAMS[PT].st|0,k:TEAMS[PT].k,fin:TEAMS[PT].fin||'',rt:progGet().rating,car:garage().sel,cos:cosNet(),host:MP.host?1:0,set:MP.host?{tr:S.track,tod:S.tod,wx:S.weather,laps:S.laps,kind:S.mpKind==='casual'?'casual':'proper',game:'race',ai:+S.mpAI||0}:null}}
+function mpMe(){const pf=profile();return{v:1,nm:mpName(),n:NUMS.You,ct:pf?pf.country:'',c:TEAMS[PT].c,a:TEAMS[PT].a,st:TEAMS[PT].st|0,k:TEAMS[PT].k,fin:TEAMS[PT].fin||'',rt:progGet().rating,car:garage().sel,host:MP.host?1:0,set:MP.host?{tr:S.track,tod:S.tod,wx:S.weather,laps:S.laps,kind:S.mpKind==='casual'?'casual':'proper',game:'race',ai:+S.mpAI||0}:null}}
 function mpHostPeer(){const ps=MP.room.peers().filter(x=>x.p&&x.p.host);ps.sort((a,b)=>a.peer<b.peer?-1:1);return ps[0]||null}
 function mpStatus(t,bad){const el=$('mpStatus');el.textContent=t;el.className=bad?'bad':''}
 async function mpOpen(){$('menu').classList.add('hide');$('mp').classList.remove('hide');$('mpName').value=mpName();mpRender();
@@ -3513,7 +3513,7 @@ async function mpLeave(){if(MP.room){await MP.room.leave();MP.room=null}MP.host=
 function mpRender(){const inRoom=!!MP.room;$('mpLobby').classList.toggle('hide',!inRoom);$('mpJoinBox').classList.toggle('hide',inRoom||NET.kind==='none');if(!inRoom)return;
  $('mpCodeShow').textContent=MP.code.toUpperCase();const ps=MP.room.peers(),hp=mpHostPeer(),set=hp&&hp.p.set;
  $('mpSettings').textContent=set?`${(TRACKS[set.tr]||TRACKS[0]).name} · ${set.game==='tag'?'🏷 NEON TAG in the arena · '+Math.round((+set.dur||180)/60)+' minutes · fewest tags wins':set.laps+' laps · '+(set.kind==='casual'?'Casual race':'Proper race')+' · surprise weather and time of day'}`:'Waiting for a host…';
- $('mpPlayers').innerHTML=ps.filter(x=>x.p&&x.p.v).map(x=>`<div class="mpp"><span class="lv" style="background:${hex(+x.p.c||0x888888)}"><i style="background:${hex(+x.p.a||0xffffff)}"></i></span><b>${esc(mpNick(x.p))}${x.me?' (you)':''}${cosTitleHTML(x.p)} ${rtPill(clamp(+x.p.rt||1000,100,4000))}</b><small>${esc((CARS.find(c=>c.id===x.p.car)||CARS[0]).name)}${x.p.host?' · host':''}</small></div>`).join('')||'<p class="mu">Nobody here yet</p>';
+ $('mpPlayers').innerHTML=ps.filter(x=>x.p&&x.p.v).map(x=>`<div class="mpp"><span class="lv" style="background:${hex(+x.p.c||0x888888)}"><i style="background:${hex(+x.p.a||0xffffff)}"></i></span><b>${esc(mpNick(x.p))}${x.me?' (you)':''} ${rtPill(clamp(+x.p.rt||1000,100,4000))}</b><small>${esc((CARS.find(c=>c.id===x.p.car)||CARS[0]).name)}${x.p.host?' · host':''}</small></div>`).join('')||'<p class="mu">Nobody here yet</p>';
  $('mpHostBox').classList.toggle('hide',!MP.host);$('mpWait').classList.toggle('hide',MP.host);
  if(MP.host){$('mpTr').value=S.track;$('mpLaps').value=S.laps}}
 function mpRestart(){if(!MP.room||!MP.host||!G.mp)return;const here=MP.room.peers().filter(x=>x.p&&x.p.v).map(x=>x.peer),grid=G.mp.grid.filter(id=>here.includes(id)).concat(here.filter(id=>!G.mp.grid.includes(id)));
@@ -3526,11 +3526,11 @@ function mpRace(race){MP.pzSeen.clear();if(G.replay){G.replay=null;$('rp').class
  au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();applyTOD(S.tod);if(!T||T.def!==TRACKS[S.track])buildTrack(S.track);
  setupSession('race',null,race);G.champ=false;$('mp').classList.add('hide');showHud();introStart();toast('ONLINE RACE',G.cars.length+' drivers · '+TRACKS[S.track].name,2)}
 function mpPeerInfo(id){const x=MP.room&&MP.room.peers().find(q=>q.peer===id);return x?x.p:null}
-function mpRemoteCar(id){const pr=mpPeerInfo(id)||{},tm={name:mpNick(pr)+"'s team",c:+pr.c||0x888888,a:+pr.a||0xffffff,st:clamp(pr.st|0,0,6),k:+pr.k||0x151517,fin:['gloss','satin','chrome','gold','carbon'].includes(pr.fin)?pr.fin:null,car:CARS.find(x=>x.id===pr.car)||CARS[0],cos:cosClean(pr.cos)};
+function mpRemoteCar(id){const pr=mpPeerInfo(id)||{},tm={name:mpNick(pr)+"'s team",c:+pr.c||0x888888,a:+pr.a||0xffffff,st:clamp(pr.st|0,0,6),k:+pr.k||0x151517,fin:['gloss','satin','chrome','gold','carbon'].includes(pr.fin)?pr.fin:null,car:CARS.find(x=>x.id===pr.car)||CARS[0]};
  const c=newCar(tm,mpNick(pr),mpCodeOf(pr),false,false,clamp(pr.n|0,1,99)||1);c.num=clamp(pr.n|0,1,99)||1;c.nat=String(pr.ct||'').replace(/[^A-Z]/g,'').slice(0,3);c.remote=true;c.peer=id;c.ai=false;c.buf=[];return c}
 // called every frame
 function mpTick(dt){if(!MP.room)return;MP.uiAcc+=dt;const lobby=!G.mp;
- if(lobby&&MP.uiAcc>0.5){MP.uiAcc=0;mpPub({s:null,nm:mpName(),c:TEAMS[PT].c,a:TEAMS[PT].a,st:TEAMS[PT].st|0,k:TEAMS[PT].k,fin:TEAMS[PT].fin||'',rt:progGet().rating,car:garage().sel,cos:cosNet(),host:MP.host?1:0,set:MP.host?{tr:S.track,tod:S.tod,wx:S.weather,laps:S.laps,kind:S.mpKind==='casual'?'casual':'proper',game:'race',ai:+S.mpAI||0}:null});if(!$('mp').classList.contains('hide'))mpRender();
+ if(lobby&&MP.uiAcc>0.5){MP.uiAcc=0;mpPub({s:null,nm:mpName(),c:TEAMS[PT].c,a:TEAMS[PT].a,st:TEAMS[PT].st|0,k:TEAMS[PT].k,fin:TEAMS[PT].fin||'',rt:progGet().rating,car:garage().sel,host:MP.host?1:0,set:MP.host?{tr:S.track,tod:S.tod,wx:S.weather,laps:S.laps,kind:S.mpKind==='casual'?'casual':'proper',game:'race',ai:+S.mpAI||0}:null});if(!$('mp').classList.contains('hide'))mpRender();
   }
  if(!MP.host){const hp=mpHostPeer();const rc=hp&&hp.p.race,me=MP.room.myId();if(rc&&rc.id!==MP.raceId&&Array.isArray(rc.grid)&&(!me||rc.grid.includes(me))&&(Date.now()-(+rc.at||0)<120000||(typeof raceRunning==='function'&&raceRunning())))mpRace(rc)}
  if(!G.mp||!P)return;
@@ -3824,7 +3824,7 @@ const perfOf=s=>0.6*s.grip+0.4*Math.cbrt(s.pw*Math.pow(s.ers,0.4)/s.cd);
 const skipName=()=>XS&&XS.skip!=null?DRIVERS[XS.skip]:null;
 
 // ---------- weekly event: same track, conditions and car for everyone this week ----------
-function weeklyDef(wk){wk=wk||weekKey();const r=seeded(hashFrom(SEED.week,wk));const tr=r()*NTRK|0,tod=['morning','day','sunset','night'][r()*4|0],wx=r()<0.7?'dry':'mixed',car=CARS[1+(r()*7|0)];
+function weeklyDef(wk){wk=wk||weekKey();const r=seeded(hashFrom(SEED.week,wk));const tr=r()*NTRK|0,tod=['morning','day','sunset','night'][r()*4|0],wx=r()<0.7?'dry':'mixed',car=CARS.find(c=>c.id===['m26','cr','vk','tp','au','vg','zn'][r()*7|0]);
  return{wk,tr,tod,wx,car,laps:3}}
 function weeklyTargets(W){const ref=simRefLap(),p=perfOf(W.car.s);return[0.88,0.93,0.97].map(sk=>ref/(Math.pow(sk,0.85)*p))} // bronze, silver, gold
 function medalOf(t,tg){if(!t||!tg)return 0;return t<=tg[2]?3:t<=tg[1]?2:t<=tg[0]?1:0}
@@ -5510,7 +5510,7 @@ makeCar=function(team,ghost,num,compound,tcamY){const L=lookOf(team);if(!L)retur
  const t=Object.assign({},team,{c:linC(L.c),a:linC(L.a),k:linC(L.k),st:-1,matte:L.matte?1:0,fin:L.fin||null});
  const m=_makeCar(t,ghost,num,compound,tcamY);try{kitApply(m,L,ghost)}catch(e){console.warn('kit',e)}return m};
 // your team takes the colours of the car you drive (no paint shop any more)
-{const _rpt=refreshPlayerTeam;refreshPlayerTeam=function(){_rpt();const t=TEAMS[PT],L=lookOf(t);if(L&&!(XS&&XS.career)){t.c=L.c;t.a=L.a;t.k=L.k;t.st=-1;t.matte=L.matte?1:0;t.fin=L.fin||null}};refreshPlayerTeam()}
+{const _rpt=refreshPlayerTeam;refreshPlayerTeam=function(){_rpt();const t=TEAMS[PT],L=lookOf(t);if(L&&!(XS&&XS.career)){t.c=L.c;t.a=L.ta||L.a;t.k=L.k;t.st=-1;t.matte=L.matte?1:0;t.fin=L.fin||null}};refreshPlayerTeam()}
 // the shop: a line saying what makes each car look different
 {const _rs=renderShop;renderShop=function(){_rs();document.querySelectorAll('#carList .car').forEach(el=>{const c=CARS.find(x=>x.id===el.dataset.pv);if(!c||!c.look||el.querySelector('.lookT'))return;
   const p=el.querySelector('p');if(p)p.insertAdjacentHTML('afterend',`<small class="lookT">✦ ${esc(c.look)}</small>`)})}}
@@ -5806,119 +5806,79 @@ function estTotal(c,ref){if(c.dnf)return Infinity;if(c.fin)return c.fin+c.pen;if
 // the gap shown for a car still on track, measured from the winner, penalties included
 function estGap(c,lead){if(G.mp||c.fin||c.dnf)return '';const ref=resRef();if(!ref)return '';const t=estTotal(c,ref),l=estTotal(lead,ref);if(t>=1e6||l>=1e6)return '';return '+'+(t-l).toFixed(1)}
 
-// ===== s37: three new top cars + rare cosmetics you can only win by racing =====
+// ===== s37: more cars. The dearest four are black with moving or patterned neon =====
 // ---- new cars (each with its own look) ----
 CARS.push(
  {id:'nv',name:'Nova NX-1',maker:'Nova',price:85000,c:0xf4f4f8,a:0x7c4dff,s:{pw:1.08,grip:1.065,cd:0.975,brk:1.055,ers:1.13,wear:0.9},blurb:'Hybrid monster. Huge battery boost out of every corner.'},
- {id:'sr',name:'Stratos Sierra',maker:'Stratos',price:110000,c:0x0a3d2e,a:0xffc400,s:{pw:1.07,grip:1.095,cd:1.02,brk:1.09,ers:1.08,wear:0.93},blurb:'Downforce king. Unbeatable through fast corners.'},
- {id:'sx',name:'Spectre SX',maker:'Spectre',price:140000,c:0x2a2d33,a:0xff1744,s:{pw:1.11,grip:1.085,cd:0.955,brk:1.08,ers:1.11,wear:0.88},blurb:'The fastest car in the game. Hard on its tyres.'});
+ {id:'sr',name:'Stratos Sierra',maker:'Stratos',price:110000,c:0x0a3d2e,a:0xffc400,s:{pw:1.07,grip:1.095,cd:1.02,brk:1.09,ers:1.08,wear:0.93},blurb:'Downforce king. Superb through fast corners.'},
+ {id:'sx',name:'Spectre SX',maker:'Spectre',price:140000,c:0x2a2d33,a:0xff1744,s:{pw:1.11,grip:1.085,cd:0.955,brk:1.08,ers:1.11,wear:0.88},blurb:'Huge top speed and strong brakes. Few cars can live with it.'},
+ {id:'mr',name:'Mirage MR-8',maker:'Mirage',price:53000,c:0xff4fa3,a:0xffffff,s:{pw:1.06,grip:1.05,cd:0.985,brk:1.04,ers:1.07,wear:0.93},blurb:'Light on its feet and quick to change direction.'},
+ {id:'gl',name:'Glacier G7',maker:'Glacier',price:97000,c:0xa9dcf5,a:0x1557ff,s:{pw:1.075,grip:1.08,cd:0.985,brk:1.075,ers:1.09,wear:0.84},blurb:'Ice cool. Its tyres last longer than anything else here.'},
+ {id:'tx',name:'Toxin TX',maker:'Toxin',price:160000,c:0x08090a,a:0x39ff14,s:{pw:1.10,grip:1.10,cd:0.97,brk:1.10,ers:1.10,wear:0.90},blurb:'Venom in the corners. Brakes late and grips hard.'},
+ {id:'uv',name:'Ultraviolet UV-9',maker:'Ultraviolet',price:180000,c:0x0d0618,a:0xff2bd6,s:{pw:1.105,grip:1.09,cd:0.955,brk:1.085,ers:1.155,wear:0.88},blurb:'Endless battery. It leaps out of every corner.'},
+ {id:'mg',name:'Magma MX',maker:'Magma',price:200000,c:0x0c0a0a,a:0xff5a00,s:{pw:1.14,grip:1.08,cd:0.95,brk:1.08,ers:1.11,wear:0.97},blurb:'The most powerful engine of all. It eats its tyres.'},
+ {id:'bo',name:'Blackout Zero',maker:'Blackout',price:250000,c:0x050506,a:0x1a1b20,s:{pw:1.13,grip:1.105,cd:0.95,brk:1.105,ers:1.14,wear:0.86},blurb:'The fastest car in the game. Nothing else comes close.'});
 Object.assign(LOOKS,{
  nv:{c:0xf4f4f8,a:0x7c4dff,k:0x16121f,neon:0xb388ff,neon2:0x00e5ff,kit:['swan','strips','stripTop','under','wheelNeon','canards'],rw:'std',fw:1.04,tag:'Pearl white with violet and cyan neon'},
  sr:{c:0x0a3d2e,a:0xffc400,k:0x0b1510,neon:0xffc400,neon2:0xffe57f,kit:['podwings','podNeon','beam','covers','plates','stripTop','under'],rw:'huge',fw:1.12,tag:'Giant wing, gold wheel covers'},
- sx:{c:0x2a2d33,a:0xff1744,k:0x0e0f12,matte:1,neon:0xff1744,neon2:0xff6e40,kit:['twin','fin','finNeon','strips','stripTop','under','wheelNeon','wingNeon','ramscoop'],rw:'low',fw:0.96,tag:'Twin wing and red neon everywhere'}});
-for(const id of['nv','sr','sx']){LOOKS[id].id=id;const c=CARS.find(x=>x.id===id);c.look=LOOKS[id].tag}
+ sx:{c:0x2a2d33,a:0xff1744,k:0x0e0f12,matte:1,neon:0xff1744,neon2:0xff6e40,kit:['twin','fin','finNeon','strips','stripTop','under','wheelNeon','wingNeon','ramscoop'],rw:'low',fw:0.96,tag:'Twin wing and red neon everywhere'},
+ mr:{c:0xff4fa3,a:0xffffff,k:0x1c1016,neon:0xff8ad0,neon2:0xffffff,kit:['swan','canards','strips','stripTop','fin'],rw:'high',fw:1.04,tag:'Hot pink, white shark fin'},
+ gl:{c:0xa9dcf5,a:0x1557ff,k:0x0c1626,fin:'chrome',neon:0x5fd8ff,neon2:0xffffff,kit:['fin','finNeon','covers','under','stripTop','plates'],rw:'std',fw:1.04,tag:'Ice chrome, blue wheel covers'},
+ // black cars where the neon does the talking
+ tx:{c:0x08090a,a:0x101510,k:0x050605,matte:1,deep:1,neon:0x39ff14,neon2:0xc6ff00,kit:['ribs','under','wheelNeon','wingBar','wingNeon','strips'],rw:'low',fw:1.0,tag:'Black with glowing acid green ribs'},
+ uv:{c:0x0d0618,a:0x1a0b2e,k:0x080410,deep:1,neon:0x9d3bff,neon2:0xff2bd6,kit:['flow','under','wheelNeon','wingBar','wingNeon','strips','fin','finNeon'],rw:'std',fw:1.04,tag:'Black violet, purple and pink light lines'},
+ mg:{c:0x0c0a0a,a:0x1c0f0a,k:0x080606,matte:1,deep:1,neon:0xff4a00,neon2:0xffb300,kit:['cracks','under','wheelNeon','wingBar','strips','ramscoop','flames'],rw:'high',fw:1.04,tag:'Black rock with glowing lava cracks'},
+ bo:{c:0x050506,a:0x15161a,k:0x050506,deep:1,neon:0x00e5fe,neon2:0xff2bd5,fx:'rainbow',kit:['ribs','flow','under','wheelNeon','wingBar','wingNeon','strips','fin','finNeon','twin'],rw:'low',fw:1.0,tag:'Pure black, neon that changes colour'}});
+for(const id of['nv','sr','sx','mr','gl','tx','uv','mg','bo']){LOOKS[id].id=id;const c=CARS.find(x=>x.id===id),L=LOOKS[id];c.look=L.tag;c.c=L.c;c.a=L.a;
+ // on the black cars the suit, signs and shop swatch take the neon colour, and the glow is kept deep instead of washed out
+ if(L.deep){c.a=L.ta=L.neon;L.neon=linC(L.neon);L.neon2=linC(L.neon2)}}
 // stat bars: wider scale so the new cars still show a difference
-{const HI=[1.1,1.19,1.1,1.1,1.14,1.16];STATS.forEach((s,i)=>s[3]=HI[i])}
+{const HI=[1.085,1.22,1.12,1.12,1.17,1.2];STATS.forEach((s,i)=>s[3]=HI[i])}
 
-// ---- cosmetics: neon kits, wheels and titles. Rarer ones drop less often. They can't be bought. ----
-const RAR={c:['Common','#b8c0cc',500],r:['Rare','#3aa0ff',1500],e:['Epic','#b04dff',4000],l:['Legendary','#ffb020',10000]};
-const COS=[
- // neon kits: [id, kind, rarity, name, neon, neon2, special]
- ['n_ice','n','c','Ice White',0xeaf6ff,0xffffff],['n_lime','n','c','Lime',0x9dff3a,0x9dff3a],['n_ruby','n','c','Ruby',0xff1744,0xff1744],
- ['n_sunset','n','r','Sunset',0xff7a18,0xff2bd6],['n_ocean','n','r','Ocean',0x00e5ff,0x2962ff],['n_violet','n','r','Ultraviolet',0x8a2be2,0xd500f9],
- ['n_toxic','n','e','Toxic',0x76ff03,0xaa00ff],['n_royal','n','e','Royal',0xffc400,0x7c4dff],
- ['n_rainbow','n','l','Rainbow',0xff0000,0x00ff00,'rainbow'],['n_pulse','n','l','Heartbeat',0xff1744,0xffffff,'pulse'],
- // wheels: [id, kind, rarity, name, colour, ring colour, finish]
- ['r_white','r','c','White discs',0xf2f2f2,0,'paint'],['r_black','r','c','Gloss black',0x0d0d10,0,'paint'],
- ['r_red','r','r','Red ring',0x15161a,0xff1744,'paint'],['r_carbon','r','r','Carbon discs',0x1c1d22,0,'carbon'],
- ['r_chrome','r','e','Chrome',0xdfe6ee,0,'chrome'],['r_ice','r','e','Ice glow',0x10202a,0x7fe9ff,'paint'],
- ['r_gold','r','l','Solid gold',0xd4a640,0xffd76a,'gold'],
- // titles (shown next to your name online): [id, kind, rarity, text]
- ['t_weekend','t','c','Weekend Warrior'],['t_rookie','t','c','Rookie Sensation'],['t_brake','t','r','Late Braker'],['t_kerb','t','r','Kerb Hopper'],
- ['t_rain','t','e','Rain Master'],['t_pit','t','e','Pit Wall Boss'],['t_legend','t','l','Overtake Legend'],['t_phantom','t','l','The Phantom']];
-const COSK={n:'Neon kit',r:'Wheels',t:'Title'},cosById=id=>COS.find(x=>x[0]===id);
-function cosGet(){const g=garage();return Object.assign({own:[],eq:{},pity:0,seen:0},g.cos||{})}
-function cosSet(c){const g=garage();g.cos=c;store.set('garage',g)}
-// what you have equipped, checked against the list (so nothing strange can come in from online)
-function cosClean(o){const r={};if(!o||typeof o!=='object')return r;for(const k of['n','r','t']){const x=cosById(String(o[k]||''));if(x&&x[1]===k)r[k]=x[0]}return r}
-const cosNet=()=>cosClean(cosGet().eq);
-// your team (and the online players' teams) carry their cosmetics to makeCar
-{const _rpt=refreshPlayerTeam;refreshPlayerTeam=function(){_rpt();TEAMS[PT].cos=cosNet()};refreshPlayerTeam()}
-
-// ---- cars: neon kit swaps the car's two neon colours (and makes sure it has underglow); wheels add discs ----
-const COS_A=0x010203,COS_B=0x010204; // stand-in colours for animated kits, found again after the car is built
-{const _lo=lookOf;lookOf=function(team){const L=_lo(team);if(!L||!team||!team.cos||!team.cos.n)return L;const x=cosById(team.cos.n);if(!x)return L;
-  const kit=L.kit.slice();for(const k of['under','strips'])if(!kit.includes(k))kit.push(k);
-  return Object.assign({},L,{id:L.id+'~neon',kit,neon:x[6]?COS_A:x[4],neon2:x[6]?COS_B:x[5]})}}
-const COS_ANIM=[];
-{const _mk=makeCar;makeCar=function(team,ghost,num,compound,tcamY){const m=_mk(team,ghost,num,compound,tcamY);if(!team||!team.cos||ghost)return m;
- try{const n=team.cos.n&&cosById(team.cos.n);if(n&&n[6]){const a=[],b=[];for(const mt of m.mats||[]){if(!mt||!mt.color)continue;const h=mt.color.getHex();if(h===COS_A)a.push(mt);else if(h===COS_B)b.push(mt);if(mt.emissive&&mt.emissive.getHex()===COS_A)a.push(mt)}
-   m.g.traverse(o=>{const mt=o.material;if(mt&&mt.emissive&&mt.emissive.getHex()===COS_A&&!a.includes(mt))a.push(mt)});COS_ANIM.push({g:m.g,a,b,fx:n[6],t0:Math.random()*10})}
-  const r=team.cos.r&&cosById(team.cos.r);if(r&&m.wheels){const fin=r[6],disc=new THREE.MeshPhysicalMaterial({color:linC(fin==='gold'?0xffc23a:r[4]),roughness:fin==='chrome'?.12:fin==='gold'?.2:fin==='carbon'?.55:.3,metalness:fin==='chrome'?.6:fin==='gold'?.55:.2,clearcoat:1,emissive:fin==='gold'?linC(0x3a2600):0});
-   const ring=r[5]?new THREE.MeshBasicMaterial({color:r[5],toneMapped:false}):null;m.mats.push(disc);if(ring)m.mats.push(ring);
-   const dg=COSG.d||(COSG.d=new THREE.CylinderGeometry(0.255,0.255,0.02,28).rotateZ(Math.PI/2)),rg=COSG.r||(COSG.r=new THREE.TorusGeometry(0.262,0.016,6,32).rotateY(Math.PI/2));
-   m.wheels.forEach((sp,i)=>{const s=i%2===0?1:-1,w=i<2?0.28:0.375,x=s*(w/2+0.016);const d=new THREE.Mesh(dg,disc);d.position.x=x;sp.add(d);if(ring){const q=new THREE.Mesh(rg,ring);q.position.x=x+s*0.008;sp.add(q)}})}}catch(e){console.warn('cos',e)}
- return m}}
-const COSG={};
-// animated neon kits: rainbow cycles through every colour, heartbeat pulses
-function cosAnimTick(){if(!COS_ANIM.length)return;const t=performance.now()/1000,c=new THREE.Color();
- for(let i=COS_ANIM.length-1;i>=0;i--){const A=COS_ANIM[i];if(!A.g.parent&&A.dead++>120){COS_ANIM.splice(i,1);continue}if(A.g.parent)A.dead=0;
-  if(A.fx==='rainbow'){c.setHSL(((t+A.t0)*0.18)%1,1,0.55);A.a.forEach(m=>{m.color.copy(c);if(m.emissive)m.emissive.copy(c)});c.setHSL(((t+A.t0)*0.18+0.33)%1,1,0.55);A.b.forEach(m=>m.color.copy(c))}
-  else{const p=Math.pow(Math.max(0,Math.sin((t+A.t0)*5.2)),6)+Math.pow(Math.max(0,Math.sin((t+A.t0)*5.2-0.9)),10)*0.7;c.setHex(0xff1744).multiplyScalar(0.25+p*1.1);A.a.forEach(m=>{m.color.copy(c);if(m.emissive)m.emissive.copy(c)});c.setRGB(0.3+p,0.3+p,0.3+p);A.b.forEach(m=>m.color.copy(c))}}}
-{const _rr=R.render.bind(R);R.render=function(sc,c){try{cosAnimTick()}catch(e){}return _rr(sc,c)}}
-
-// ---- drops: after you finish a race ----
-function cosRoll(chance){const c=cosGet();c.pity=(c.pity|0)+1;const hit=Math.random()<chance||c.pity>=6; // never more than 5 finishes in a row without one
- if(!hit){cosSet(c);return null}c.pity=0;const u=Math.random()*100,tier=u<3?'l':u<15?'e':u<45?'r':'c',pool=COS.filter(x=>x[2]===tier),it=pool[Math.random()*pool.length|0];
- const dup=c.own.includes(it[0]);if(!dup)c.own.push(it[0]);cosSet(c);if(dup){const g=garage();g.credits+=RAR[tier][2];store.set('garage',g)}return{it,dup}}
-function cosReveal(d){if(!d)return;const [id,k,tier,name]=d.it,R2=RAR[tier];let el=$('cosDrop');if(!el){el=document.createElement('div');el.id='cosDrop';document.body.appendChild(el)}
- el.innerHTML=`<div class="cd" style="--rc:${R2[1]}"><small>${d.dup?'Duplicate':'New item'} · ${COSK[k]}</small><b>${esc(name)}</b><em>${R2[0]}</em>${d.dup?`<p>You already have it, so you get <b>${R2[2].toLocaleString()} credits</b> instead.</p>`:`<p>${k==='t'?'Shows next to your name online.':'Shows on every car you drive, online too.'}</p>`}
-  <div class="bt">${d.dup?'':`<button data-eq="${id}">Equip now</button>`}<button data-x>Nice</button></div></div>`;
- el.className='show t'+tier;try{au.init();au.click()}catch(e){}
- el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.eq)cosEquip(b.dataset.eq,true);el.className=''}}
-function cosEquip(id,on){const x=cosById(id),c=cosGet();if(!x||!c.own.includes(id))return;if(on===undefined)on=c.eq[x[1]]!==id;if(on)c.eq[x[1]]=id;else delete c.eq[x[1]];cosSet(c);
- try{garageApply(true)}catch(e){}if(typeof gTabNow!=='undefined'&&gTabNow==='cos')renderCos()}
-{const _sr=showResults;showResults=function(refresh){_sr(refresh);try{if(!refresh&&G.mode==='race'&&P&&!P.dnf&&!G.spectator&&G.dropFor!==P){G.dropFor=P;const pos=finalOrder().indexOf(P)+1;
-  const d=cosRoll(0.3+(pos<=3?0.1:0)+(pos===1?0.1:0));if(d)setTimeout(()=>cosReveal(d),1600)}}catch(e){console.warn('drop',e)}}}
-
-
-// ---- garage: Collection tab ----
-{const tabs=$('gTabs');if(tabs&&!tabs.querySelector('[data-g=cos]')){tabs.insertAdjacentHTML('beforeend','<button data-g="cos">Collection</button>');
- $('helmPane').insertAdjacentHTML('afterend','<div class="gp hide" data-g="cos" id="cosPane"></div>');
- $('cosPane').onclick=e=>{const b=e.target.closest('button[data-cos]');if(b)cosEquip(b.dataset.cos)}}}
-function renderCos(){const c=cosGet(),n=c.own.length;
- $('cosPane').innerHTML=`<p class="mu">Rare items drop after you finish races. Rarer ones are harder to find, and they <b>can't be bought</b>. You have <b>${n} of ${COS.length}</b>.</p>
-  <div class="cosOdds">${['c','r','e','l'].map(t=>`<span style="--rc:${RAR[t][1]}">${RAR[t][0]} ${t==='c'?55:t==='r'?30:t==='e'?12:3}%</span>`).join('')}</div>`+
-  ['n','r','t'].map(k=>`<h3>${COSK[k]}s</h3><div class="cosG">`+COS.filter(x=>x[1]===k).map(x=>{const own=c.own.includes(x[0]),on=c.eq[k]===x[0],R2=RAR[x[2]];
-   const sw=k==='n'?`<i class="sw" style="background:${x[6]==='rainbow'?'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)':`linear-gradient(90deg,${hex(x[4])},${hex(x[5])})`}"></i>`:k==='r'?`<i class="sw rim" style="background:${hex(x[4])};box-shadow:inset 0 0 0 3px ${x[5]?hex(x[5]):'transparent'}"></i>`:'';
-   return own?`<button data-cos="${x[0]}" class="ci${on?' on':''}" style="--rc:${R2[1]}">${sw}<b>${esc(x[3])}</b><small>${R2[0]}${on?' · equipped':''}</small></button>`
-    :`<div class="ci lk" style="--rc:${R2[1]}"><i class="sw"></i><b>???</b><small>${R2[0]}</small></div>`}).join('')+'</div>').join('');}
-{const _rgp=renderGaragePanes;renderGaragePanes=function(){if(gTabNow==='cos')renderCos();else _rgp()}}
-
-// ---- titles online: next to your name in the lobby and party list ----
-function cosTitleHTML(p){const t=p&&p.cos&&cosClean(p.cos).t;if(!t)return'';const x=cosById(t);return` <span class="cosT" style="--rc:${RAR[x[2]][1]}">${esc(x[3])}</span>`}
+// ---- glowing lines that follow the bodywork, for the black neon cars at the top of the shop ----
+// a point on the body surface: z along the car, a = angle round it (0 = right side, PI/2 = top, PI = left side), up = how far off the paint
+function bodyPt(z,a,up){let i=0;while(i<BODY.length-2&&z<BODY[i+1][0])i++;const t=clamp((BODY[i][0]-z)/(BODY[i][0]-BODY[i+1][0]),0,1),B=k=>BODY[clamp(k,0,BODY.length-1)],v=k=>crs(B(i-1)[k],B(i)[k],B(i+1)[k],B(i+2)[k],t);
+ const yb=v(1),yt=v(2),wl=v(3),wh=v(4),sh=v(5),cx=Math.cos(a),cy=Math.sin(a),ex=Math.sign(cx)*Math.pow(Math.abs(cx),0.6),ey=Math.sign(cy)*Math.pow(Math.abs(cy),0.6),yn=(ey+1)/2,f=clamp((yn-(sh-0.1))/0.2,0,1),ff=f*f*(3-2*f);
+ return[ex*(wl*(1-ff)+wh*ff)+cx*up,yb+yn*(yt-yb)+cy*up,z]}
+{const _kp=kitParts;kitParts=function(L){const P=_kp(L),has=k=>L.kit.includes(k),S=[1,-1];
+ // five sides and no ends: there are hundreds of these pieces, and they are too thin to tell
+ const thin=(a,b,r)=>{const A=new THREE.Vector3(...a),d=new THREE.Vector3(...b).sub(A),n=d.length();return new THREE.CylinderGeometry(r,r,n*1.06,5,1,true).translate(0,n/2,0).applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()))).translate(A.x,A.y,A.z)};
+ const poly=(pts,r)=>{const g=[];for(let i=1;i<pts.length;i++)g.push(thin(pts[i-1],pts[i],r));return g};
+ const line=(k,pts,r)=>{for(const g of poly(pts,r))P.push([g,k,'g']);for(const g of poly(pts,r*2.9))P.push([g,k==='n'?'glow':'glow2','g'])};
+ const run=(z0,z1,a0,a1,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n;return bodyPt(z0+(z1-z0)*t,a0+(a1-a0)*t,0.008)});
+ // ribs: hoops over the nose, sidepods and engine cover
+ if(has('ribs')){for(const z of[2.05,1.8,1.55,1.3,1.05])line('n',run(z,z,0.25,Math.PI-0.25,14),0.009);
+  for(const z of[-0.75,-1.0,-1.25,-1.5,-1.75,-2.0])line('n',run(z,z,0.12,Math.PI-0.12,16),0.01);
+  for(const s of S)for(const z of[0.32,0.12,-0.08,-0.28,-0.48])line('n2',run(z,z-0.1,s>0?0.02:Math.PI-0.02,s>0?0.75:Math.PI-0.75,7),0.009)}
+ // flow: long lines sweeping from the nose to the tail
+ if(has('flow'))for(const s of S){const A=a=>s>0?a:Math.PI-a;
+  line('n',run(2.4,0.82,A(1.15),A(0.95),14),0.01);line('n2',run(2.2,0.72,A(0.55),A(0.3),14),0.009);
+  line('n',run(0.5,-2.1,A(0.42),A(0.75),26),0.011);line('n2',run(0.42,-2.0,A(0.2),A(0.45),26),0.009);line('n',run(0.3,-1.8,A(0.03),A(0.12),22),0.009)}
+ // cracks: jagged glowing cracks, the same on every car that has them
+ if(has('cracks')){const r=seeded(4021);
+  const crack=(z,a,dz,n,k,w)=>{const pts=[bodyPt(z,a,0.006)];for(let i=0;i<n;i++){z+=dz*(0.5+r());a=clamp(a+(r()-0.5)*0.38,0.02,Math.PI-0.02);if(z>2.45||z<-2.15)break;pts.push(bodyPt(z,a,0.006));if(w>0.006&&r()<0.3)crack(z,a,dz*(r()<0.4?-0.7:0.7),3,'n2',w*0.6)}if(pts.length>1)line(k,pts,w)};
+  for(const a of[0.5,1.1,2.0,2.7])crack(2.35,a,-0.15,9,'n',0.01);
+  for(const a of[0.12,0.5,Math.PI-0.12,Math.PI-0.5])crack(0.4,a,-0.17,13,'n',0.011);
+  for(const a of[1.15])crack(-0.7,a,-0.14,8,'n',0.01)}
+ // rear wing outlined in neon (it opens and closes with the wing)
+ if(has('wingBar'))for(const[y,z]of[[1.075,-2.4],[0.63,-2.03]]){P.push([kitBar([-0.52,y,z],[0.52,y,z],0.013).translate(0,-0.75,2.1),'n','rw']);P.push([kitBar([-0.52,y,z],[0.52,y,z],0.038).translate(0,-0.75,2.1),'glow','rw'])}
+ return P}}
+// ---- colour-shifting neon: the glow slowly runs through every colour ----
+const NEON_FX=[];
+{const _ka=kitApply;kitApply=function(m,L,ghost){const n0=m.mats.length;_ka(m,L,ghost);if(ghost||L.fx!=='rainbow')return;
+ const A=[],B=[];for(const mt of new Set(m.mats.slice(n0).concat(m.g.userData.dmats||[]))){if(!mt||!mt.color)continue;const h=mt.emissive&&mt.emissive.getHex()===L.neon?L.neon:mt.isMeshBasicMaterial?mt.color.getHex():-1;if(h===L.neon)A.push(mt);else if(h===L.neon2)B.push(mt)}
+ NEON_FX.push({g:m.g,A,B,off:Math.random(),gone:0})}}
+function neonFxTick(){if(!NEON_FX.length)return;const t=performance.now()/1000,c=new THREE.Color(),put=m=>{m.color.copy(c);if(m.emissive)m.emissive.copy(c)};
+ for(let i=NEON_FX.length-1;i>=0;i--){const F=NEON_FX[i];if(!F.g.parent){if(++F.gone>120)NEON_FX.splice(i,1);continue}F.gone=0;
+  const h=t*0.09+F.off;c.setHSL(h%1,1,0.5).convertSRGBToLinear();F.A.forEach(put);c.setHSL((h+0.3)%1,1,0.5).convertSRGBToLinear();F.B.forEach(put)}}
+{const _rr=R.render.bind(R);R.render=function(sc,c){try{neonFxTick()}catch(e){}return _rr(sc,c)}}
+// the shop lists cars from cheapest to dearest, so the black neon cars come last
+CARS.sort((a,b)=>a.price-b.price);
 
 // styles
 document.head.insertAdjacentHTML('beforeend',`<style>
-.gtabs{grid-template-columns:repeat(4,1fr)!important}
+.gtabs{grid-template-columns:repeat(3,1fr)!important}
 .upg .pips i.pro{border-color:#ffb020}.upg .pips i.pro.on{background:#ffb020}
-.cosOdds{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}.cosOdds span{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;color:var(--rc);border:1px solid var(--rc)}
-.cosG{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
-.ci{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px;border-radius:12px;border:2px solid color-mix(in srgb,var(--rc) 55%,transparent);background:#15161c;text-align:left;color:#fff;min-height:84px}
-.ci b{font-size:14px}.ci small{font-size:11px;color:var(--rc);font-weight:800}.ci.on{background:color-mix(in srgb,var(--rc) 22%,#15161c);border-color:var(--rc);box-shadow:0 0 14px color-mix(in srgb,var(--rc) 45%,transparent)}
-.ci.lk{opacity:.55}.ci .sw{width:46px;height:12px;border-radius:6px;background:#2a2c35}.ci .sw.rim{width:22px;height:22px;border-radius:50%}
-.cosT{font-size:11px;font-weight:800;color:var(--rc);border:1px solid var(--rc);border-radius:99px;padding:1px 7px;margin-left:4px;white-space:nowrap}
-#cosDrop{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(5,5,9,.55);backdrop-filter:blur(3px)}
-#cosDrop.show{display:flex}
-#cosDrop .cd{width:min(360px,88vw);text-align:center;padding:26px 22px 20px;border-radius:20px;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--rc) 40%,#17181f),#121318 70%);border:2px solid var(--rc);box-shadow:0 0 40px color-mix(in srgb,var(--rc) 55%,transparent);animation:cdIn .55s cubic-bezier(.2,1.4,.4,1)}
-#cosDrop.tl .cd{animation:cdIn .55s cubic-bezier(.2,1.4,.4,1),cdGlow 1.6s ease-in-out infinite alternate}
-#cosDrop small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#cfd3da;font-weight:800}
-#cosDrop b{display:block;font:italic 900 34px/1.05 "Titillium Web",sans-serif;margin:10px 0 4px;color:#fff}
-#cosDrop em{display:inline-block;font-style:normal;font-weight:900;color:var(--rc);letter-spacing:.1em;text-transform:uppercase}
-#cosDrop p{font-size:13px;color:#cfd3da;margin:12px 0 16px}#cosDrop p b{display:inline;font:inherit;font-weight:800;color:#fff;margin:0}
-#cosDrop .bt{display:flex;gap:8px;justify-content:center}#cosDrop button{min-height:42px;padding:0 18px;border-radius:11px;border:0;font-weight:800;background:#2a2c35;color:#fff}#cosDrop button[data-eq]{background:var(--rc);color:#111}
-@keyframes cdIn{from{transform:scale(.6) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes cdGlow{from{box-shadow:0 0 30px rgba(255,176,32,.5)}to{box-shadow:0 0 70px rgba(255,176,32,.95)}}
 </style>`);
 
 // ===== s38: roomier garage — more on screen at once, bigger tabs, filters, keyboard friendly =====
@@ -5948,27 +5908,30 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cfil{display:flex;gap:6px;margin:2px 0 10px;flex-wrap:wrap}
 .cfil button{min-height:36px;padding:0 14px;border-radius:99px;border:1px solid #2c2f3a;background:#15161c;color:#c3c7d0;font-weight:800;font-size:13.5px}
 .cfil button span{opacity:.65;margin-left:3px}.cfil button.on{background:#262833;border-color:var(--cyan);color:#fff}
-#carList{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
-#carList .car{margin:0!important;display:flex;flex-direction:column;padding:11px 12px!important}
+#carList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#carList .car{margin:0!important;display:flex;flex-direction:column;padding:9px 10px!important;min-width:0}
+/* the name gets the full width; the price sits under it, where the maker used to be */
+#carList .car .ch{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 8px;align-items:center}
+#carList .car .ch .dot{grid-row:1/3;width:34px;height:26px;margin:0}#carList .car .ch small{display:none}#carList .car .ch>div{min-width:0}
+#carList .car .ch b{display:block;line-height:1.08}#carList .car .ch em{grid-column:2;margin:0;font-size:12.5px;text-align:left}
 #carList .car.hide{display:none}
-#carList .car .ch b{font-size:16px}
-#carList .car p{font-size:13px!important;margin:6px 0 4px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
-#carList .car .lookT{font-size:12px!important;margin:0 0 6px!important;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
-#carList .stats{grid-template-columns:1fr 1fr!important;gap:4px 10px!important;margin-top:auto}
-#carList .st{grid-template-columns:62px 1fr!important;font-size:11.5px!important;gap:6px!important}
-#carList .car .act{min-height:40px!important;font-size:14px!important;margin-top:9px!important}
+#carList .car .ch b{font-size:15px}
+#carList .car p{font-size:12.5px!important;margin:6px 0 4px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+#carList .car .lookT{font-size:12px!important;margin:0 0 6px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#carList .stats{grid-template-columns:minmax(0,1fr)!important;gap:3px!important;margin-top:auto}
+#carList .st{grid-template-columns:76px minmax(0,1fr)!important;font-size:11.5px!important;gap:6px!important}
+#carList .car .act{min-height:38px!important;font-size:13px!important;padding:4px 6px!important;margin-top:9px!important}
 #carList .car:focus-visible,#shop button:focus-visible,#shop input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
 /* upgrades: two columns, car stats on top */
 #upgPane:not(.hide){display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;align-content:start}
 #upgPane>p{grid-column:1/-1;order:-2;margin:0 0 2px}
 #upgPane>.stats{grid-column:1/-1;order:-1;padding:10px 12px;border-radius:12px;background:#16171e;border:2px solid #22242c;margin-bottom:4px}
 #upgPane .upg{margin:0!important}
-#cosPane .cosG{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 /* back button always reachable */
 #shop #shopBack{position:sticky;bottom:0;margin:14px -22px 0;width:calc(100% + 44px);border-radius:0;min-height:54px;background:#1c1e27;border-top:1px solid #2c2f3a;z-index:4}
 @media(max-height:520px){#shop .pn{padding-top:10px!important}#shop h2{font-size:24px!important}#shop #credits{font-size:13px}#shop .tn{margin-top:4px;font-size:0}#shop .tn input{min-height:30px;padding:4px 10px;font-size:13px;margin:0}
  #shop .gtabs{top:-10px;margin:6px 0 6px!important;padding:3px}#shop .gp[data-g=cars]>h3,#upgPane>p{display:none}#stuHint{display:none!important}#shop .gtabs button{min-height:34px!important;font-size:13px!important}#shop #shopBack{min-height:40px}.cfil button{min-height:30px}}
-@media(max-width:700px){#shop #shopBack{margin:12px -14px 0;width:calc(100% + 28px)}#carList{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+@media(max-width:700px){#shop #shopBack{margin:12px -14px 0;width:calc(100% + 28px)}#carList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>`);
 
 // ===== s39: Ranked vs AI — race 20 rated AI drivers; your rating moves exactly like online (Elo) =====
