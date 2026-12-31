@@ -5551,7 +5551,7 @@ function kitApply(m,L,ghost){if(ghost)return;const g=m.g,mats=[];
  const basic=(c,o)=>{const x=new THREE.MeshBasicMaterial(Object.assign({color:c,toneMapped:false},o||{}));mats.push(x);return x};
  const N=L.neon||L.a,N2=L.neon2||N,has=k=>L.kit.includes(k),GL={transparent:true,opacity:0.26,blending:THREE.AdditiveBlending,depthWrite:false};
  const M={main:mat(linC(L.c),L.fin==='chrome'?{roughness:.07,metalness:.92}:L.matte?{roughness:.5,clearcoat:.25}:{}),acc:mat(linC(L.a)),dark:mat(0x111216,{roughness:.4}),hole:basic(0x050506),
-  star:basic(0xffffff),n:basic(N),n2:basic(N2),glow:basic(N,GL),glow2:basic(N2,GL)};
+  n:basic(N),n2:basic(N2),glow:basic(N,GL),glow2:basic(N2,GL)};
  // wing sizes
  const rw=m.rw;if(L.rw==='low')rw.scale.set(1,0.72,0.88);else if(L.rw==='high')rw.scale.set(1.06,1.22,1.08);else if(L.rw==='huge')rw.scale.set(1.14,1.34,1.22);
  if(L.fw&&L.fw!==1)m.fw.forEach(h=>h.scale.x=L.fw);
@@ -5576,6 +5576,7 @@ const PAINT={
  mn(g){const q=g.createLinearGradient(.2,0,4.7,0);[[0,'#ffc21f'],[.3,'#ff8a1c'],[.55,'#f5386f'],[.78,'#b01f9e'],[1,'#43189a']].forEach(e=>q.addColorStop(...e));g.fillStyle=q;g.fillRect(0,0,PNTW,PNTH);g.fillStyle='#fff';g.fillRect(0,.075,PNTW,.014)},
  dm(g,c,a){const s=.095;g.fillStyle=a;for(let i=0;i<16;i++)for(let j=0;j<22;j++)if((i+j)%2&&i*s>.0)g.fillRect(3.3+i*s,j*s,s,s);g.fillStyle='#e3101e';g.fillRect(0,0,PNTW,.05);g.fillStyle='#fff';g.fillRect(0,.05,PNTW,.02);g.fillStyle='#e3101e';g.fillRect(3.24,0,.06,PNTH)},
  rt(g,c,a,k){const wave=(col,o)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,PNTH);for(let x=0;x<=PNTW;x+=.02){const t=clamp((x-1.5)/1.1,0,1);g.lineTo(x,.17+.33*t*t*(3-2*t)+(.02+.055*t)*Math.sin(x*5.4)+o)}g.lineTo(PNTW,PNTH);g.fill()};wave(a,0);wave(c,.035);wave(a,.07);wave(k,.11)}};
+PAINT.sn=(g,c,a)=>{const low=(col,o)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,PNTH);for(let x=0;x<=PNTW;x+=.02){const t=clamp((x-1.6)/.9,0,1),u=clamp((x-2.9)/1.7,0,1);g.lineTo(x,.2+.4*t*t*(3-2*t)-.42*u*u*(3-2*u)+o)}g.lineTo(PNTW,PNTH);g.fill()};low('#ffffff',0);low(a,.018)};
 const slant=(g,col,x,w)=>{g.fillStyle=col;g.beginPath();g.moveTo(x,0);g.lineTo(x+w,0);g.lineTo(x+w-1.1,PNTH);g.lineTo(x-1.1,PNTH);g.fill()};
 function paintTex(L){return PTEX[L.id]||(PTEX[L.id]=ctex(2048,1024,(g,w,h)=>{g.scale(w/PNTW,h/PNTH);g.fillStyle=hex(L.c);g.fillRect(0,0,PNTW,PNTH);PAINT[L.id](g,hex(L.c),hex(L.a),hex(L.k))}))}
 function paintUV(g){if(g.attributes.uv)return;const M=56,p=g.attributes.position,R=(p.count-2)/M,uv=new Float32Array(p.count*2).fill(1);
@@ -5901,8 +5902,8 @@ CARS.push(
  {id:'dm',name:'Domino D2',maker:'Domino',price:105000,c:0xf4f4f6,a:0x0b0b0d,s:{pw:1.09,grip:1.075,cd:0.975,brk:1.10,ers:1.09,wear:0.92},blurb:'Two sides, one car. Superb on the brakes.'},
  {id:'rt',name:'Riptide RT',maker:'Riptide',price:130000,c:0x1f7dff,a:0xffffff,s:{pw:1.095,grip:1.08,cd:0.95,brk:1.075,ers:1.10,wear:0.90},blurb:'Slips through the air and pulls away on the straights.'},
  {id:'vt',name:'Voltage V12',maker:'Voltage',price:220000,c:0x05070c,a:0xffe600,s:{pw:1.125,grip:1.09,cd:0.955,brk:1.09,ers:1.17,wear:0.89},blurb:'The strongest hybrid system in the game.'},
- {id:'ox',name:'Onyx',maker:'Onyx',price:280000,c:0x060607,a:0x0b0b0c,s:{pw:1.135,grip:1.11,cd:0.95,brk:1.11,ers:1.13,wear:0.87},blurb:'No colour, no neon, no mercy.'},
- {id:'sn',name:'Supernova SN',maker:'Supernova',price:320000,c:0x0a0512,a:0xffb400,s:{pw:1.14,grip:1.115,cd:0.95,brk:1.11,ers:1.15,wear:0.86},blurb:'The fastest car in the game. Save up for this one.'});
+ {id:'ox',name:'Onyx',maker:'Onyx',price:280000,c:0x060607,a:0x0fa0ff,s:{pw:1.135,grip:1.11,cd:0.95,brk:1.11,ers:1.13,wear:0.87},blurb:'Pitch black until the lights come on.'},
+ {id:'sn',name:'Supernova SN',maker:'Supernova',price:320000,c:0xffbe2e,a:0x0a0a0c,s:{pw:1.14,grip:1.115,cd:0.95,brk:1.11,ers:1.15,wear:0.86},blurb:'The fastest car in the game. Save up for this one.'});
 Object.assign(LOOKS,{
  nv:{c:0xf4f4f8,a:0x7c4dff,k:0x16121f,neon:0xb388ff,neon2:0x00e5ff,kit:['swan','strips','stripTop','under','wheelNeon','canards'],rw:'std',fw:1.04,tag:'Pearl white with violet and cyan neon'},
  sr:{c:0x0a3d2e,a:0xffc400,k:0x0b1510,neon:0xffc400,neon2:0xffe57f,kit:['podwings','podNeon','beam','covers','plates','stripTop','under'],rw:'huge',fw:1.12,tag:'Giant wing, gold wheel covers'},
@@ -5920,9 +5921,10 @@ Object.assign(LOOKS,{
  dm:{c:0xf4f4f6,a:0x0b0b0d,k:0x0b0b0d,pat:-2,neon:0xff1f2d,neon2:0xff1f2d,kit:['twin','canards','strips','under','wheelNeon'],rw:'std',fw:1.0,tag:'White, red stripe, black checks'},
  rt:{c:0x1f7dff,a:0xffffff,k:0x06123f,pat:-2,neon:0x19e0ff,neon2:0xffffff,kit:['swan','fin','finNeon','strips','under','wheelNeon'],rw:'low',fw:0.96,tag:'Blue with clean white waves'},
  vt:{c:0x07070a,a:0x15140a,k:0x07070a,deep:1,neon:0xffe600,neon2:0xfff6a8,kit:['circuit','under','wheelNeon','wingBar','wingNeon','strips','canards'],rw:'std',fw:1.04,tag:'Black with electric yellow circuit lines'},
- sn:{c:0x0a0508,a:0x1f0d14,k:0x0a0508,deep:1,neon:0xffb400,neon2:0xff2f7d,fx:'pulse',kit:['warp','stars','under','wheelNeon','wingBar','wingNeon','strips','fin','finNeon','twin'],rw:'low',fw:1.0,tag:'Black with stars, pulsing gold and pink'},
- // black all over: no neon, and the name and number are dark too
- ox:{c:0x060607,a:0x0b0b0c,k:0x050506,ta:0x2c2d31,stealth:1,neon:0x030304,neon2:0x030304,kit:['covers','fin','swan','canards','twin'],rw:'low',fw:1.0,tag:'Black all over. No neon at all'}});
+ // the top car: polished gold over gloss black, one clean line between them
+ sn:{c:0xffbe2e,a:0x0a0a0c,k:0x0a0a0c,pat:-2,fin:'gold',neon:0xffc23a,neon2:0xffffff,kit:['swan','fin','finNeon','covers','under','strips','canards'],rw:'std',fw:1.04,tag:'Polished gold over gloss black'},
+ // black all over, with one electric blue neon line sweeping down each side. The name and number are dark too
+ ox:{c:0x060607,a:0x0b0b0c,k:0x050506,stealth:1,deep:1,neon:0x0fa0ff,neon2:0x0fa0ff,kit:['edge','covers','under','strips','wingBar','fin','finNeon','swan'],rw:'low',fw:1.0,tag:'Pitch black, one clean electric blue neon line'}});
 for(const id of['nv','sr','sx','mr','gl','tx','uv','mg','bo','bg','mn','dm','rt','vt','sn','ox']){LOOKS[id].id=id;const c=CARS.find(x=>x.id===id),L=LOOKS[id];c.look=L.tag;c.c=L.c;c.a=L.a;
  // on the black cars the suit, signs and shop swatch take the neon colour, and the glow is kept deep instead of washed out
  if(L.deep){c.a=L.ta=L.neon;L.neon=linC(L.neon);L.neon2=linC(L.neon2)}}
@@ -5960,21 +5962,19 @@ function bodyPt(z,a,up){let i=0;while(i<BODY.length-2&&z<BODY[i+1][0])i++;const 
   trace('n',[[2.4,1.2],[1.75,1.2],[1.6,0.8],[0.95,0.8],[0.85,1.05]],0.01);trace('n',[[2.2,0.45],[1.35,0.45],[1.2,0.2],[0.8,0.2]],0.009);trace('n2',[[1.85,0.85],[1.7,0.62],[1.3,0.62]],0.006);
   trace('n',[[0.45,0.5],[-0.1,0.5],[-0.25,0.85],[-0.9,0.85],[-1.05,0.5],[-1.9,0.5]],0.011);trace('n',[[0.4,0.22],[-0.35,0.22],[-0.5,0.42],[-0.85,0.42]],0.01);
   trace('n',[[0.3,0.05],[-0.6,0.05],[-0.75,0.24],[-1.5,0.24]],0.01);trace('n',[[0.35,-0.03],[-0.2,-0.03],[-0.35,0.02],[-1.3,0.02]],0.01);trace('n2',[[-0.45,1.15],[-1.2,1.15],[-1.3,0.95],[-1.7,0.95]],0.007)}
- // stars: little white dots scattered over the paint. warp: streaks of light shooting back from the nose
- if(has('stars')){const r=seeded(777);for(let i=0;i<130;i++){const z=2.3-r()*4.3,q=r(),a=z<0.75?(q<0.5?q*q*3.2-0.05:Math.PI+0.05-(1-q)*(1-q)*3.2):0.06+q*(Math.PI-0.12);if(z>-0.4&&z<0.75&&a>0.9&&a<Math.PI-0.9)continue;P.push([new THREE.OctahedronGeometry(0.005+r()*r()*0.011).translate(...bodyPt(z,a,0.004)),'star','g'])}}
- if(has('warp')){const r=seeded(91);for(const s of S)for(let i=0;i<15;i++){const f=i<6,a=f?0.2+i*0.22:(i-6)*(i-6)*0.012-0.05,z=f?2.35-r()*0.5:0.42-r()*0.7,l=f?0.45+r()*0.7:0.7+r()*1.1,A=x=>s>0?x:Math.PI-x;line(i%2?'n2':'n',run(z,Math.max(f?0.8:-2.1,z-l),A(a),A(a+(f?0:0.12)),10),0.006+r()*0.006)}}
+ // edge: a single line from the nose tip, up over the sidepod and along to the tail
+ if(has('edge'))for(const s of S){const A=a=>s>0?a:Math.PI-a;line('n',run(2.42,0.8,A(0.75),A(0.75),16),0.013);line('n',run(0.46,-2.1,A(0.1),A(0.3),30),0.014)}
  // rear wing outlined in neon (it opens and closes with the wing)
  if(has('wingBar'))for(const[y,z]of[[1.075,-2.4],[0.63,-2.03]]){P.push([kitBar([-0.52,y,z],[0.52,y,z],0.013).translate(0,-0.75,2.1),'n','rw']);P.push([kitBar([-0.52,y,z],[0.52,y,z],0.038).translate(0,-0.75,2.1),'glow','rw'])}
  return P}}
-// ---- moving neon: 'rainbow' slowly runs through every colour, 'pulse' brightens and dims ----
+// ---- moving neon: 'rainbow' slowly runs through every colour ----
 const NEON_FX=[];
-{const _ka=kitApply;kitApply=function(m,L,ghost){const n0=m.mats.length;_ka(m,L,ghost);if(ghost||!L.fx)return;
+{const _ka=kitApply;kitApply=function(m,L,ghost){const n0=m.mats.length;_ka(m,L,ghost);if(ghost||L.fx!=='rainbow')return;
  const A=[],B=[];for(const mt of new Set(m.mats.slice(n0).concat(m.g.userData.dmats||[]))){if(!mt||!mt.color)continue;const h=mt.emissive&&mt.emissive.getHex()===L.neon?L.neon:mt.isMeshBasicMaterial?mt.color.getHex():-1;if(h===L.neon)A.push(mt);else if(h===L.neon2)B.push(mt);
   if(mt.emissive&&h===L.neon)CB.ids.set(mt,null)} // changes its glow, so it can't be drawn together with other cars' parts
- NEON_FX.push({g:m.g,L,A,B,off:Math.random(),gone:0})}}
+ NEON_FX.push({g:m.g,A,B,off:Math.random(),gone:0})}}
 function neonFxTick(){if(!NEON_FX.length)return;const t=performance.now()/1000,c=new THREE.Color(),put=m=>{m.color.copy(c);if(m.emissive)m.emissive.copy(c)};
  for(let i=NEON_FX.length-1;i>=0;i--){const F=NEON_FX[i];if(!F.g.parent){if(++F.gone>120)NEON_FX.splice(i,1);continue}F.gone=0;
-  if(F.L.fx==='pulse'){const w=k=>0.35+0.65*Math.pow(0.5+0.5*Math.sin(t*2.4+F.off*6.28+k),1.5);c.setHex(F.L.neon).multiplyScalar(w(0));F.A.forEach(put);c.setHex(F.L.neon2).multiplyScalar(w(2.4));F.B.forEach(put);continue}
   const h=t*0.09+F.off;c.setHSL(h%1,1,0.5).convertSRGBToLinear();F.A.forEach(put);c.setHSL((h+0.3)%1,1,0.5).convertSRGBToLinear();F.B.forEach(put)}}
 {const _rr=R.render.bind(R);R.render=function(sc,c){try{neonFxTick()}catch(e){}return _rr(sc,c)}}
 // the shop lists cars from cheapest to dearest, so the black neon cars come last
