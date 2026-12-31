@@ -32,7 +32,7 @@ for(var k in d)if(typeof d[k]==='string'){if(k.indexOf(O)===0)localStorage.setIt
 <meta name="twitter:description" content="Race AI rivals or your friends online in your browser. Free, no download.">
 <meta name="twitter:image" content="https://neon-overtake.onrender.com/og.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Overtake","url":"https://neon-overtake.onrender.com/","image":"https://neon-overtake.onrender.com/og.jpg","description":"A free 3D open-wheel racing game played in the browser, with online multiplayer, 10 real-world circuit layouts, ranked races, career mode and leaderboards.","genre":["Racing"],"gamePlatform":["Web browser","Desktop","Mobile"],"applicationCategory":"Game","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"author":{"@type":"Person","name":"George Wang"},"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
-<meta name="claude:search" content="A 3D racing game in the style of 2026-rules Formula 1, played in the browser, with a PLAY GAME title screen. Race twenty AI drivers on ten real F1 circuits, Monaco, Silverstone, Spa-Francorchamps, Monza, Suzuka, Interlagos, Marina Bay, the Red Bull Ring, Barcelona-Catalunya and Montreal, with their real climbs and drops, each with a city skyline and landmark, in the morning, by day, at sunset or at night under floodlights. Earn credits for faster cars in a garage shop, and manage tyres, weather, active aero, ERS, damage and pit stops, with replays and a time trial. Races open and close with TV-style camera sequences and a podium. Twenty invented drivers race for the ten F1 teams of 2026, and the better teams have the faster cars. Big crashes throw sparks and debris, and the hardest hits can flip a car. Players create their own driver with a name, country and race number, and the game keeps their career stats. The garage is a showroom where you can spin round your car and driver. Driving assists and a coloured racing line help new players. A cockpit camera shows the halo and a live steering-wheel display. Race friends online in a room by entering a shared room code. Driver levels and XP unlock helmet designs, paint finishes and a special car; there are badges, three daily challenges, a login streak, a weekly event with medals, special events (reverse grid, elimination, wet race, one-lap sprint), full race weekends with practice and Q1/Q2/Q3, a multi-season career with contracts, teammate battles and team offers, car upgrades, a livery and helmet editor, rivals, online leaderboards with ghosts to race, an online rating and a photo mode with depth of field.">
+<meta name="claude:search" content="A 3D racing game in the style of 2026-rules Formula 1, played in the browser, with a PLAY GAME title screen. Race twenty AI drivers on ten real F1 circuits, Monaco, Silverstone, Spa-Francorchamps, Monza, Suzuka, Interlagos, Marina Bay, the Red Bull Ring, Barcelona-Catalunya and Montreal, with their real climbs and drops, each with a city skyline and landmark, in the morning, by day, at sunset or at night under floodlights. Earn credits for faster cars in a garage shop, and manage tyres, weather, active aero, ERS, damage and pit stops, with replays and a time trial. Races open and close with TV-style camera sequences and a podium. Twenty drivers of the 2026 season race for ten F1 teams, and the better teams have the faster cars. Big crashes throw sparks and debris, and the hardest hits can flip a car. Players create their own driver with a name, country and race number, and the game keeps their career stats. The garage is a showroom where you can spin round your car and driver. Driving assists and a coloured racing line help new players. A cockpit camera shows the halo and a live steering-wheel display. Race friends online in a room by entering a shared room code. Driver levels and XP unlock helmet designs, paint finishes and a special car; there are badges, three daily challenges, a login streak, a weekly event with medals, special events (reverse grid, elimination, wet race, one-lap sprint), full race weekends with practice and Q1/Q2/Q3, a multi-season career with contracts, teammate battles and team offers, car upgrades, a livery and helmet editor, rivals, online leaderboards with ghosts to race, an online rating and a photo mode with depth of field.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet">
 <style>
@@ -1048,11 +1048,16 @@ const TEAMS=[
  {name:'Mercedes',full:'Mercedes F1 Team',spon:'VERDANT',sp2:'ORBIQ',st:0,matte:0,c:0xc3cbd2,a:0x00c8b4,k:0x101416,car:{id:'t_me',name:'Mercedes W17',s:{pw:1.075,grip:1.053,cd:0.98,brk:1.05,ers:1.07,wear:0.93},blurb:'The fastest car on the grid. Everyone is chasing it.'}}];
 const PT=TEAMS.length;TEAMS.push({name:'Your team',full:'Your team',spon:'OVERTAKE',st:0,matte:0,k:0x151517,c:0xf2f2f2,a:0xe10600,car:CARS[0],me:true});
 // two seats for each team, in the same order as TEAMS
-const DRIVERS=['Valen','Moreau','Kruger','Desai','Castell','Virtanen','Okafor','Lindqvist','Whitaker','Romero','Braga','Hale','Novak','Sato','Bauer','Fraser','Ferro','Ishikawa','Dlamini','Larsen'];
-// invented drivers: first name, nationality, race number
-const DRV={Valen:['Luca','ITA',16],Moreau:['Théo','FRA',25],Kruger:['Jonas','GER',15],Desai:['Arjun','IND',23],Okafor:['Daniel','NGR',9],Lindqvist:['Erik','SWE',47],Braga:['Rafael','BRA',31],
- Hale:['Oliver','GBR',12],Novak:['Tomas','CZE',8],Sato:['Kenji','JPN',19],Ferro:['Mateo','ARG',3],Ishikawa:['Ren','JPN',28],Dlamini:['Sipho','RSA',27],Larsen:['Anders','DEN',36],
- Castell:['Nico','ESP',41],Virtanen:['Aleksi','FIN',52],Whitaker:['James','USA',45],Romero:['Diego','MEX',21],Bauer:['Felix','AUT',37],Fraser:['Callum','AUS',62]};
+const DRIVERS=['Alonso','Stroll','Sainz','Albon','Bortoleto','Hülkenberg','Bearman','Ocon','Gasly','Colapinto','Lawson','Lindblad','Norris','Piastri','Verstappen','Hadjar','Hamilton','Leclerc','Antonelli','Russell'];
+// the 2026 drivers: first name, nationality, race number. Haas changed drivers late in the season; Ocon drove 19 of the 23 races
+const DRV={Alonso:['Fernando','ESP',14],Stroll:['Lance','CAN',18],Sainz:['Carlos','ESP',55],Albon:['Alexander','THA',23],Bortoleto:['Gabriel','BRA',5],Hülkenberg:['Nico','GER',27],Bearman:['Oliver','GBR',87],Ocon:['Esteban','FRA',31],
+ Gasly:['Pierre','FRA',10],Colapinto:['Franco','ARG',43],Lawson:['Liam','NZL',30],Lindblad:['Arvid','GBR',41],Norris:['Lando','GBR',1],Piastri:['Oscar','AUS',81],Verstappen:['Max','NED',3],Hadjar:['Isack','FRA',6],
+ Hamilton:['Lewis','GBR',44],Leclerc:['Charles','MON',16],Antonelli:['Kimi','ITA',12],Russell:['George','GBR',63]};
+// the made-up drivers the game had before, each with the driver who took over the same seat: old saves still use these names
+const DRVOLD={Valen:['Luca','Alonso'],Moreau:['Théo','Stroll'],Kruger:['Jonas','Sainz'],Desai:['Arjun','Albon'],Castell:['Nico','Bortoleto'],Virtanen:['Aleksi','Hülkenberg'],Okafor:['Daniel','Bearman'],Lindqvist:['Erik','Ocon'],Whitaker:['James','Gasly'],Romero:['Diego','Colapinto'],
+ Braga:['Rafael','Lawson'],Hale:['Oliver','Lindblad'],Novak:['Tomas','Norris'],Sato:['Kenji','Piastri'],Bauer:['Felix','Verstappen'],Fraser:['Callum','Hadjar'],Ferro:['Mateo','Hamilton'],Ishikawa:['Ren','Leclerc'],Dlamini:['Sipho','Antonelli'],Larsen:['Anders','Russell']};
+const drvNow=n=>Object.prototype.hasOwnProperty.call(DRVOLD,n)?DRVOLD[n][1]:n,drvKeys=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[drvNow(k),v]));
+const drvCode=n=>n.normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase();
 // your driver profile: name, country, race number and career stats
 const COUNTRIES=[['ARG','AR','Argentina'],['AUS','AU','Australia'],['AUT','AT','Austria'],['BAN','BD','Bangladesh'],['BEL','BE','Belgium'],['BRA','BR','Brazil'],['BUL','BG','Bulgaria'],['CAN','CA','Canada'],['CHI','CL','Chile'],['CHN','CN','China'],['COL','CO','Colombia'],['CRO','HR','Croatia'],['CYP','CY','Cyprus'],['CZE','CZ','Czechia'],['DEN','DK','Denmark'],['EGY','EG','Egypt'],['ENG','','England'],['EST','EE','Estonia'],['FIN','FI','Finland'],['FRA','FR','France'],['GER','DE','Germany'],['GHA','GH','Ghana'],['GBR','GB','Great Britain'],['GRE','GR','Greece'],['HKG','HK','Hong Kong'],['HUN','HU','Hungary'],['ISL','IS','Iceland'],['IND','IN','India'],['INA','ID','Indonesia'],['IRL','IE','Ireland'],['ISR','IL','Israel'],['ITA','IT','Italy'],['JAM','JM','Jamaica'],['JPN','JP','Japan'],['KEN','KE','Kenya'],['KOR','KR','South Korea'],['KSA','SA','Saudi Arabia'],['LAT','LV','Latvia'],['LTU','LT','Lithuania'],['LUX','LU','Luxembourg'],['MAS','MY','Malaysia'],['MLT','MT','Malta'],['MEX','MX','Mexico'],['MON','MC','Monaco'],['MAR','MA','Morocco'],['NED','NL','Netherlands'],['NZL','NZ','New Zealand'],['NGR','NG','Nigeria'],['NIR','','Northern Ireland'],['NOR','NO','Norway'],['PAK','PK','Pakistan'],['PER','PE','Peru'],['PHI','PH','Philippines'],['POL','PL','Poland'],['POR','PT','Portugal'],['QAT','QA','Qatar'],['ROU','RO','Romania'],['SCO','','Scotland'],['SRB','RS','Serbia'],['SGP','SG','Singapore'],['SVK','SK','Slovakia'],['SLO','SI','Slovenia'],['RSA','ZA','South Africa'],['ESP','ES','Spain'],['SRI','LK','Sri Lanka'],['SWE','SE','Sweden'],['SUI','CH','Switzerland'],['THA','TH','Thailand'],['TUR','TR','Türkiye'],['UAE','AE','United Arab Emirates'],['UKR','UA','Ukraine'],['USA','US','United States'],['URU','UY','Uruguay'],['VEN','VE','Venezuela'],['VIE','VN','Vietnam'],['WAL','','Wales']];
 function profile(){const p=store.get('profile');return p&&p.name?p:null}
@@ -1060,7 +1065,7 @@ const profName=()=>{const p=profile();return p?p.name:'You'};
 const profCode=()=>{const p=profile();if(!p)return 'YOU';const w=p.name.normalize('NFD').replace(/[^A-Za-z ]/g,'').trim().split(/\s+/),s=(w[w.length-1]||'')+(w[0]||'')+'XXX';return s.slice(0,3).toUpperCase()};
 function applyProfile(){const p=profile();NUMS.You=p?p.num:7;const used=new Set([NUMS.You]);for(const k in DRV){let n=DRV[k][2];while(used.has(n))n=n%99+1;used.add(n);NUMS[k]=n}}
 const fullName=c=>DRV[c.name]?DRV[c.name][0]+' '+c.name:(c.isP&&!c.remote?profName():c.name);
-const drvTag=c=>DRV[c.name]?'#'+DRV[c.name][2]+' · '+DRV[c.name][1]:c.isP&&!c.remote?'#'+NUMS.You+(profile()?' · '+profile().country:''):'#'+(c.num||'?')+(c.nat?' · '+c.nat:'');
+const drvTag=c=>DRV[c.name]?'#'+(NUMS[c.name]||DRV[c.name][2])+' · '+DRV[c.name][1]:c.isP&&!c.remote?'#'+NUMS.You+(profile()?' · '+profile().country:''):'#'+(c.num||'?')+(c.nat?' · '+c.nat:'');
 let HW=9,KERB=1.5,WALL=HW+16,WB=3.4,NSEC=30;
 const garage=()=>{const g=store.get('garage')||{};return Object.assign({credits:15000,owned:['k1'],sel:'k1',name:'',liv:0},g)};
 function refreshPlayerTeam(){const g=garage(),car=CARS.find(c=>c.id===g.sel)||CARS[0],lv=LIVERIES[g.liv%LIVERIES.length],t=TEAMS[PT];t.name=(g.name||'').trim()||'Your team';t.full=t.name;t.st=g.liv%4;t.c=lv[0];t.a=lv[1];t.car=car;
@@ -1070,7 +1075,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='31 Dec, version 1';
+const VERSION='31 Dec, version 2';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -2294,7 +2299,7 @@ function setupSession(mode,grid,mp){
   G.cars=cars;G.laps=mp.laps;G.state='lights';G.lightsT=0;G.outAt=mp.out;
  }else{
   const pool=[];TEAMS.forEach((t,ti)=>{if(ti!==PT){pool.push([t,DRIVERS[ti*2]]);if(!(XS&&XS.skip===ti*2+1))pool.push([t,DRIVERS[ti*2+1]])}});
-  let cars=pool.map(([t,nm])=>newCar(t,nm,nm.slice(0,3).toUpperCase(),false));
+  let cars=pool.map(([t,nm])=>newCar(t,nm,drvCode(nm),false));
   const base=[0.9,0.945,0.985][S.diff],gmD=[1.0,1.05,1.1][S.diff];
   cars.forEach((c,i)=>{c.skill=base;c.gm=gmD;aiTalent(c)});
   if(mode==='race'){applyProfile();P=newCar(TEAMS[PT],'You',profCode(),true);P.ai=false;cars.push(P);
@@ -2834,7 +2839,8 @@ function tcamTop(c){const m=c.m,g=m&&m.g;if(!g)return 1;if(g.userData.tcamTop!=n
  return g.userData.tcamTop=Math.min(top,1.6)}
 // how good each AI driver is: above 0 = faster than average, below 0 = slower (the game allows -1 to +1)
 // The better teams have the better drivers, close enough together that a midfield car can still have a great day
-const TALENT={Dlamini:0.39,Larsen:0.29,Ferro:0.33,Ishikawa:0.23,Bauer:0.29,Fraser:0.16,Novak:0.26,Sato:0.16,Braga:0.07,Hale:0,Whitaker:0.03,Romero:-0.07,Okafor:-0.1,Lindqvist:-0.16,Castell:-0.13,Virtanen:-0.2,Kruger:-0.2,Desai:-0.26,Valen:-0.23,Moreau:-0.33};
+// Set from the 2026 drivers' championship, next to how good the car was
+const TALENT={Antonelli:0.42,Russell:0.28,Verstappen:0.45,Hadjar:0.1,Norris:0.3,Piastri:0.2,Hamilton:0.3,Leclerc:0.27,Lawson:0.1,Lindblad:-0.02,Gasly:0.05,Colapinto:-0.04,Bearman:-0.04,Ocon:-0.18,Bortoleto:-0.13,Hülkenberg:-0.14,Sainz:-0.15,Albon:-0.22,Alonso:-0.2,Stroll:-0.36};
 function aiTalent(c){const t=clamp((TALENT[c.name]||0)+(Math.random()-0.5)*0.3,-1.15,1.15);c.tal=t;c.ersSmart=t>0.3;c.skill=Math.min(1,c.skill+0.035*t);c.gm=(c.gm||1)*(1+0.1*t)}
 // racing: a driver within about a second of the car ahead attacks, and one with a car right behind defends; both push harder
 function aiSkill(c,o,d){let k=c.skill;if(G.mode==='race'&&G.state==='race'&&!c.pitMode&&!c.fin&&c.tal!=null){const v=Math.max(c.v,20);
@@ -3247,7 +3253,7 @@ $('pfCancel').onclick=()=>$('prof').classList.add('hide');
 $('pfSave').onclick=()=>{const name=$('pfName').value.replace(/\s+/g,' ').trim(),num=parseInt($('pfNum').value,10),country=$('pfCountry').value;
  if(name.length<2){$('pfErr').textContent='Type a name of at least 2 letters.';return}
  if(!(num>=1&&num<=99)){$('pfErr').textContent='Pick a race number from 1 to 99.';return}
- const taken=Object.keys(DRV).find(k=>DRV[k][2]===num);if(taken){$('pfErr').textContent='#'+num+' belongs to '+DRV[taken][0]+' '+taken+'. Pick another number.';return}
+ const taken=Object.keys(DRV).find(k=>DRV[k][2]===num);if(taken&&!(profile()&&profile().num===num)){$('pfErr').textContent='#'+num+' belongs to '+DRV[taken][0]+' '+taken+'. Pick another number.';return}
  const old=profile()||{};store.set('profile',{name,country,num,stats:old.stats||{races:0,wins:0,podiums:0,poles:0,best:0}});store.set('mpname',name);
  applyProfile();renderDriver();if($('mpName'))$('mpName').value=name;$('prof').classList.add('hide');toast('WELCOME, '+name.toUpperCase(),'#'+num+' · '+country,1.6)};
 $('pfName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pfSave').click()}});
@@ -3573,7 +3579,8 @@ function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt
 function hashFrom(h,s){for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 const SEED={day:-959640127,week:-1551026255,friend:1070817593,rush:1230785192}; // starting values that keep every seed the same as before
 function seeded(seed){let s=seed%2147483646+1;return()=>{s=s*16807%2147483647;return(s-1)/2147483646}}
-function progGet(){const p=store.get('prog')||{};const o=Object.assign({xp:0,lvl:1,ach:{},st:{},dest:{},daily:null,streak:{last:null,n:0,best:0},weekly:{},rating:1000,rival:null,riv:{},career:null,ev:{}},p);o.st=Object.assign({races:0,wins:0,podiums:0,poles:0,ovt:0,clean:0,fl:0,flips:0,onl:0,onlW:0,evW:0,titles:0,cTitles:0,earned:0},o.st);return o}
+function progGet(){const p=store.get('prog')||{};const o=Object.assign({xp:0,lvl:1,ach:{},st:{},dest:{},daily:null,streak:{last:null,n:0,best:0},weekly:{},rating:1000,rival:null,riv:{},career:null,ev:{}},p);o.st=Object.assign({races:0,wins:0,podiums:0,poles:0,ovt:0,clean:0,fl:0,flips:0,onl:0,onlW:0,evW:0,titles:0,cTitles:0,earned:0},o.st);
+ if(DRVOLD[o.rival])o.rival=drvNow(o.rival);if(Object.keys(o.riv).some(k=>DRVOLD[k]))o.riv=Object.assign(drvKeys(o.riv),Object.fromEntries(Object.entries(o.riv).filter(([k])=>!DRVOLD[k])));return o}
 function progSet(p){store.set('prog',p)}
 const xpNeed=l=>500+l*250;
 // what each level unlocks; levels not listed give credits
@@ -3935,13 +3942,17 @@ function careerTo10(c){const to=t=>TEAM7[t]?TEAM7[t][2]:t,ros=DRV0.slice(),form=
  c.ros=ros;c.form=form;c.ch.tpts=tp;c.team=to(c.team);if(c.next!=null)c.next=to(c.next);for(const o of c.offers||[])o.team=to(o.team);
  for(const m of c.mail||[])if((m.k==='offer'||m.k==='rumour')&&m.a&&m.a.t!=null)m.a.t=to(m.a.t);
  for(const n of c.news||[])n.t=teamTxt(n.t);c.log=(c.log||[]).map(teamTxt);for(const b of c.book||[])b.team=teamTxt(b.team);
- c.goals=careerGoals(c.team);c.v=3;return c}
-function careerUp(c){if(c.v>=3)return c;if(c.v===2)return careerTo10(c);const neu=c.neu;delete c.neu;const D={age:18+c.season,energy:80,fame:clamp(4+c.titles*15+(c.season-1)*4+c.team*3,0,100),setup:0,tune:null,dev:0,fit:0,slots:2,did:[],mail:[],news:[],best:{},wins:{},life:{},ms:{},td:{},book:[],
+ c.goals=careerGoals(c.team);return careerReal(c)}
+// the drivers' names in an older career become the 2026 drivers who have the same seats now
+function careerReal(c){c.ros=(c.ros||[]).map(drvNow);c.ch.pts=drvKeys(c.ch.pts);c.td=drvKeys(c.td);if(c.riv)c.riv.n=drvNow(c.riv.n);if(c.deal)c.deal.n=drvNow(c.deal.n);
+ for(const m of (c.mail||[]).concat(c.fu||[]))if(m.a&&m.a.n)m.a.n=drvNow(m.a.n);for(const b of c.book||[])if(b.champ)b.champ=drvNow(b.champ);
+ for(const x of c.news||[])if(typeof x.t==='string')for(const o in DRVOLD)x.t=x.t.split(DRVOLD[o][0]+' '+o).join(fullName({name:DRVOLD[o][1]}));c.v=4;return c}
+function careerUp(c){if(c.v>=4)return c;if(c.v===3)return careerReal(c);if(c.v===2)return careerTo10(c);const neu=c.neu;delete c.neu;const D={age:18+c.season,energy:80,fame:clamp(4+c.titles*15+(c.season-1)*4+c.team*3,0,100),setup:0,tune:null,dev:0,fit:0,slots:2,did:[],mail:[],news:[],best:{},wins:{},life:{},ms:{},td:{},book:[],
   sal:SALARY[c.team]||900,goals:careerGoals(c.team),deal:null,riv:{n:null,w:0,l:0,h:0},ros:neu?DRV0.slice():DRV0.filter((n,i)=>TEAM7.some(t=>t[2]===i>>1)),form:(neu?DRV0.slice(PT):TEAM7).map(()=>0),tot:{st:(c.season-1)*NR+c.round,w:0,p:0,pole:0,dnf:0,pts:0,fl:0,title:c.titles||0,team:0}};
  for(const k in D)if(c[k]===undefined)c[k]=D[k];
  for(const h of c.hist||[]){if(h.pos){if(h.pos===1){c.tot.w++;c.wins[h.tr]=(c.wins[h.tr]||0)+1}if(h.pos<=3)c.tot.p++;c.tot.pts+=PTS[h.pos-1]||0;c.best[h.tr]=Math.min(c.best[h.tr]||99,h.pos)}else c.tot.dnf++}
  for(const l of c.log||[]){const m=/^Season (\d+): P(\d+) in the championship with (.+)\.$/.exec(l);if(m&&+m[1]<c.season)c.book.push({s:+m[1],pos:+m[2],team:m[3],pts:null,w:null})}
- c.v=neu?3:2;if(!c.mail.length)cMail(c,'hub');return neu?c:careerTo10(c)}
+ c.v=neu?4:2;if(!c.mail.length)cMail(c,'hub');return neu?c:careerTo10(c)}
 function careerGet(){const c=progGet().career;return c?careerUp(c):null}
 function careerSet(c){const p=progGet();p.career=c;progSet(p)}
 function careerNew(team,diff,laps,fmt){const c=careerUp({neu:1,season:1,round:0,team,diff,laps,fmt,rep:30,contract:1,ch:{pts:{},tpts:{}},h2h:{q:[0,0],r:[0,0]},offers:[],next:null,hist:[],titles:0,cal:careerCal(1),log:['Signed for '+TEAMS[team].full+'.'],mail:[]});
@@ -4151,8 +4162,8 @@ function careerDraw(){if(!CR.on)return;const c=careerGet(),P1=$('crP'),sc=$('crB
  $('crB').innerHTML=(CR.msg?`<div class="crmsg" role="status">${esc(CR.msg)}</div>`:'')+(c?CV[CR.tab](c):careerStart());CR.msg='';
  const f=$('crF');f.innerHTML=!c?'':c.round>=NR?`<div><small>SEASON ${c.season} COMPLETE</small><b>P${cStand(c).findIndex(d=>d[0]==='You')+1} in the championship</b></div><button data-cgo="next">Start season ${c.season+1}</button>`:`<div><small>ROUND ${c.round+1} OF ${NR} · ${c.laps} LAPS</small><b>${esc(trk(c.cal[c.round%NR]))}</b></div><button data-cgo="race">${c.fmt===2?'Go to practice':c.fmt===1?'Go to qualifying':'Go racing'}</button>`;
  f.classList.toggle('hide',!c||CR.tab==='home');$('crB').scrollTop=same?sc:0}
-function careerStart(){const H=progGet().cHall||[];return`<div class="crhead"><h2>Your Formula 1 career starts here</h2><p>You are 19. Two of the slowest teams on the grid have seen you race and want to sign you. What happens next is up to you.</p></div>
- <h3>Pick your first team</h3><div class="crteams">${[0,1].map(t=>`<button data-cpick="${t}" class="${CR.pickT===t?'on':''}" style="--k:${hex(TEAMS[t].c)}"><b>${esc(TEAMS[t].name)}</b><span>${esc(TEAMS[t].car.name)}</span><span>${cr_(SALARY[t])} credits a race</span><span>Teammate: ${esc(cName(DRV0[t*2]))}</span></button>`).join('')}</div>
+function careerStart(){const H=progGet().cHall||[];return`<div class="crhead"><h2>Your Formula 1 career starts here</h2><p>You are 19. Only the slowest team on the grid will give you a chance, in the slowest car. Beat your teammate, build your name and faster teams will come for you.</p></div>
+ <h3>Your first team</h3><div class="crteams">${[0].map(t=>`<button data-cpick="${t}" class="on" style="--k:${hex(TEAMS[t].c)}"><b>${esc(TEAMS[t].name)}</b><span>${esc(TEAMS[t].car.name)}, the slowest car</span><span>${cr_(SALARY[t])} credits a race</span><span>You take the seat of ${esc(cName(DRV0[t*2+1]))}</span><span>Teammate: ${esc(cName(DRV0[t*2]))}</span></button>`).join('')}</div>
  <h3>How good are the other drivers?</h3><div class="seg" id="cDiff">${CDIFF.map((n,i)=>`<button data-v="${i}" class="${i===1?'on':''}">${n}</button>`).join('')}</div>
  <h3>Race distance</h3><div class="seg" id="cLaps">${[3,5,10].map(n=>`<button data-v="${n}" class="${n===5?'on':''}">${n} laps</button>`).join('')}</div>
  <h3>Race weekend</h3><div class="seg" id="cFmt">${[2,1,0].map(n=>`<button data-v="${n}" class="${n===1?'on':''}">${CFMT[n]}</button>`).join('')}</div>
@@ -4703,7 +4714,7 @@ const MODEINFO={
  race:['Race','Quick race against the AI','Pick a destination and race 20 AI drivers from ten F1 teams. Choose the laps and the difficulty, then it is straight to the start lights: no qualifying, no waiting.',['Best for a quick race','Earns credits and XP','Finishing places count towards daily challenges']],
  tag:['Neon Arena','Tag in a glowing stadium','One car is “it” and glows red. Touch another car to pass it on. Every time you get tagged you respawn somewhere random and become “it”. When the timer runs out, the driver tagged the fewest times wins.',['Choose 2, 3, 5 or 8 minutes','Play against bots, or your friends online (pick Game: Neon Tag in a party)','Boost pads, pillars to dodge round, and a radar showing who is it']],
  tt:['Practice track','Just you and the clock','No other cars, so you can learn each circuit at your own pace. Drive as many laps as you like and set your fastest time. A see-through ghost of your best lap drives with you so you can see where you are losing time.',['Your best lap goes on that destination’s leaderboard','Race other players’ ghosts from the leaderboards','Always dry, so times are fair']],
- career:['Driver Career','Live as an F1 driver','Sign for one of the slowest teams at 19 and build a career over as many seasons as you like. Between races you choose how to spend your free days: practise, develop the car, get fit, earn money or rest. Your results change your reputation, your rival, your messages and which teams want you.',['Your own hub with your car, stats, messages, contract and trophies','Full race weekends, a points championship and team goals','Your progress saves automatically']],
+ career:['Driver Career','Live as an F1 driver','Start at the slowest team at 19 and build a career over as many seasons as you like. Between races you choose how to spend your free days: practise, develop the car, get fit, earn money or rest. Your results change your reputation, your rival, your messages and which teams want you.',['Your own hub with your car, stats, messages, contract and trophies','Full race weekends, a points championship and team goals','Your progress saves automatically']],
  rush:['Daily Rush','One new track a day, the same for everyone','Every day at midnight a brand-new random track appears, and everyone gets the same one. Finish one lap inside the time limit to pass, go faster for silver and gold, and set the best lap on today\'s leaderboard. Pass on days in a row to build a streak.',['Same track for everyone today: compare at school','Credits for passing, more for silver and gold, plus a streak bonus','Unlimited tries: every lap is another go']],
  event:['Events','Races with a twist','Special races with their own rules: Reverse grid (fastest cars start at the back), Elimination (the last four are knocked out every lap), Wet race (rain from the start) and One-lap sprint.',['Each event tracks your best result','Bonus XP for winning','Win them all for a badge']],
  weekly:['Weekly event','Same challenge for everyone','Every week there is one destination, one time of day and one car, the same for all players. Set your best lap to win bronze, silver or gold and climb the weekly leaderboard.',['Everyone drives the same car, so it is all about skill','Medals pay up to 7,000 credits','A new challenge every Monday']]};
@@ -5956,7 +5967,7 @@ function mpAIPlan(grid){const n=+S.mpAI|0;if(!n)return null;const humans=Math.mi
 // everyone: add the AI cars to the grid (real AI on the host, copies that follow the host's updates on everyone else's screen)
 function mpAddAI(cars,mp){const A=mp&&mp.ai;MP.pub&&(MP.pub.ai=null);MP.aiSeen=null;if(!A||!Array.isArray(A.w)||mp.game&&mp.game!=='race')return;
  const me=MP.room.myId(),host=me===A.hid,ai=A.w.slice(0,15).map(([ti,di],k)=>{const t=TEAMS[ti|0]||TEAMS[0],nm=DRIVERS[di|0]||('AI '+(k+1));
-  const c=newCar(t,nm,nm.slice(0,3).toUpperCase(),false);c.aiK=k;
+  const c=newCar(t,nm,drvCode(nm),false);c.aiK=k;
   if(host){c.ai=true;c.skill=+A.sk||0.945;c.gm=+A.gm||1.05;aiTalent(c)}else{c.remote=true;c.peer=A.hid;c.ai=false;c.buf=[]}return c});
  const hum=cars.slice(),N=Math.min(15,hum.length+ai.length),out=[];let a=0,h=0;
  for(let s=0;s<N;s++){if(A.sl.includes(s)&&a<ai.length)out.push(ai[a++]);else if(h<hum.length)out.push(hum[h++]);else if(a<ai.length)out.push(ai[a++])}
