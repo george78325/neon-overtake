@@ -812,6 +812,8 @@ body.cine #brakeW{display:none}body.phone #brakeW{width:38px;height:38px;margin-
 #hudBtns button{width:48px;height:48px;border-radius:10px;border:0;background:var(--panel);font-weight:900}
 @media(max-width:760px){body:not(.phone) #tower{width:150px;left:8px;top:8px}body:not(.phone) #tower .r{grid-template-columns:16px 18px minmax(0,1fr) auto;gap:5px;padding:0 6px 0 3px}#tower .r svg{width:18px;height:18px}body:not(.phone) #tower .r q,body:not(.phone) #tower .hd span:first-child,body:not(.phone) #tower .r .n .fn,body:not(.phone) #tower .r .n small{display:none}body:not(.phone) #tower .r .n .cd{display:block}#tower .r em{font-size:12px}body:not(.phone) #tower .r:nth-child(n+9):not(.me){display:none}#timing{right:8px;top:8px;min-width:140px;padding:6px 8px}#timing .big{font-size:20px}#timing .pos{font-size:26px}#map{width:120px;height:120px;left:8px;bottom:auto;top:auto}#lights i{width:24px;height:24px}#msg{font-size:28px}}
 </style>
+<style>#fpsC{position:fixed;right:212px;top:14px;z-index:26;padding:3px 9px;border-radius:7px;background:rgba(8,8,12,.75);font:700 13px/1.3 "Titillium Web",sans-serif;font-variant-numeric:tabular-nums;color:#2be36b;pointer-events:none;white-space:nowrap}#fpsC.mid{color:#ffd21a}#fpsC.low{color:#ff5a4a}#fpsC.hide{display:none}@media(max-height:500px){#fpsC{top:114px;right:14px;font-size:12px}}</style>
+<div id="fpsC" class="hide"></div>
 <div id="hud" class="hide">
  <div id="tower"></div>
  <div id="sessT" class="hide"></div>
@@ -979,7 +981,8 @@ body.intro #lights,body.intro #msg{display:none}
  </section>
  <section><h3>Sound and graphics</h3>
   <div class="sr"><div><b>Sound</b></div><div class="seg" id="sndSeg" role="group" aria-label="Sound"><button type="button" data-s="1">On</button><button type="button" data-s="0">Off</button></div></div>
-  <div class="sr"><div><b>Graphics</b></div><div class="seg" id="gfxSel" role="group" aria-label="Graphics"><button type="button" data-v="1">High</button><button type="button" data-v="0">Fast</button></div></div>
+  <div class="sr"><div><b>Graphics</b><small>Drops a bit by itself if the game lags</small></div><div class="seg" id="gfxSel" role="group" aria-label="Graphics"><button type="button" data-v="1">High</button><button type="button" data-v="0">Fast</button></div></div>
+  <div class="sr"><div><b>FPS counter</b><small>Shows how smooth the game is. 60 is great.</small></div><div class="seg" id="fpsSel" role="group" aria-label="FPS counter"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
   <p id="safeNote" class="hide" style="margin:8px 0;color:#ffd21a;font-size:14px;line-height:1.4"><span></span> <button type="button" onclick="store.set('safeGfx2',0);location.reload()">Try full graphics again</button></p>
  </section>
  <details><summary>Controls</summary><div class="keys">
@@ -1110,7 +1113,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='31 Dec, version 3';
+const VERSION='31 Dec, version 4';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3135,7 +3138,7 @@ function drawCars(dt){lodPx();const lp=LOD.p||(LOD.p=new THREE.Vector3(1e9,0,0))
  if(ghostCar){const gd=G.ghost;let vis=false;if(gd&&P&&P.done>=0&&G.mode==='tt'){const t=(G.time-P.lapStart)/0.05,i=Math.floor(t),f=t-i;if(i*3+5<gd.length){const a=i*3,b=a+3;ghostCar.g.position.set(gd[a]+(gd[b]-gd[a])*f,0,gd[a+1]+(gd[b+1]-gd[a+1])*f);ghostCar.g.rotation.y=gd[a+2]+wrapA(gd[b+2]-gd[a+2])*f;vis=true}}ghostCar.g.visible=vis}
 }
 let last=performance.now(),acc=0;const STEP=1/120;
-function loop(t){requestAnimationFrame(loop);fpsGuard((t-last)/1000);let dt=Math.min(0.1,(t-last)/1000);last=t;
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(raw);let dt=Math.min(0.1,(t-last)/1000);last=t;fpsShow(raw);
  if(G.slowT>0&&!G.paused&&!G.replay){G.slowT-=dt;dt*=0.3}
  if(MP.room)mpTick(dt);
  tvTick(dt);brakeWarn(dt);rlUpd();
@@ -3144,9 +3147,9 @@ function loop(t){requestAnimationFrame(loop);fpsGuard((t-last)/1000);let dt=Math
 // If most of the picture is blown out (white, or yellow: red and green both at full) the graphics card is drawing something
 // wrong, so switch to simpler graphics, one step at a time. Good looks only slowly forgive bad ones, because the fault can flicker.
 const GW={n:0,bad:0,c:null};
-function gfxWatch(){if(G.studio||G.replay||++GW.n%(GW.n<600?10:90)||SAFE>=3)return;try{if(!GW.c){GW.c=document.createElement('canvas');GW.c.width=48;GW.c.height=27;GW.x=GW.c.getContext('2d',{willReadFrequently:true})}
+function gfxWatch(){if(G.studio||G.replay||++GW.n%(GW.n<600?10:300)||SAFE>=3)return;try{if(!GW.c){GW.c=document.createElement('canvas');GW.c.width=48;GW.c.height=27;GW.x=GW.c.getContext('2d',{willReadFrequently:true})}
   GW.x.drawImage(R.domElement,0,0,48,27);const d=GW.x.getImageData(0,0,48,27).data;let w=0;for(let i=0;i<d.length;i+=4)if(d[i]>240&&d[i+1]>240)w++;
-  GW.bad=Math.max(0,GW.bad+(w>48*27*.4?1:-.34));if(GW.bad>=2){GW.bad=0;GW.n=0;gfxSafe(SAFE+1)}}catch(e){}}
+  if(w>48*27*.4&&GW.n>=600)GW.n=0;GW.bad=Math.max(0,GW.bad+(w>48*27*.4?1:-.34));if(GW.bad>=2){GW.bad=0;GW.n=0;gfxSafe(SAFE+1)}}catch(e){}}
 function gpuName(){try{const c=R.getContext(),x=c.getExtension('WEBGL_debug_renderer_info');return x?String(c.getParameter(x.UNMASKED_RENDERER_WEBGL)):''}catch(e){return''}}
 function gfxSafe(l){SAFE=l;store.set('safeGfx2',l);console.warn('Simple graphics '+l+' switched on for this graphics card: '+gpuName());
  scene.traverse(o=>{if(o.isGlow)o.layers.mask=0});if(l>1){buildEnv();if(l>2)skyMesh.visible=false;applyGfx();scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}safeNote()}
@@ -3473,15 +3476,23 @@ function showQuali(){G.state='results';$('hud').classList.add('hide');$('touch')
  $('resT').textContent=pos===1?'Pole position!':'Qualified P'+pos;$('resS').textContent='Qualifying · '+TRACKS[S.track].name+' · '+WXN[S.weather];
  $('resTbl').innerHTML='<table><thead><tr><th>Pos</th><th>Driver</th><th>Time</th><th>Gap</th></tr></thead><tbody>'+rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td><i style="background:#${r.team.c.toString(16).padStart(6,'0')}"></i>${r.name}<br><small class="mu">${r.team.name}</small></td><td>${r.t==null?'No time':fmt(r.t)}</td><td>${i&&r.t!=null?'+'+(r.t-best).toFixed(3):''}</td></tr>`).join('')+'</tbody></table>';
  setBtns([['race','Start the race',1],['menu','Lobby']]);$('results').classList.remove('hide')}
-// keeps the race smooth on any computer: if frames take too long for two seconds, draw slightly fewer pixels.
-// If that doesn't help (so the screen isn't the slow part), go back and stop trying
-const FPSG={k:1,sum:0,n:0,prev:0,stop:false};
-function gfxRatio(){return(S.gfx?Math.min(devicePixelRatio,2):1)*FPSG.k}
-function fpsGuard(raw){if(FPSG.stop||document.hidden||G.paused||G.mode==='demo'||G.state!=='race'||G.replay||raw<=0||raw>0.25){FPSG.sum=FPSG.n=0;return}
- FPSG.sum+=raw;if(++FPSG.n<30||FPSG.sum<2)return;const av=FPSG.sum/FPSG.n;FPSG.sum=FPSG.n=0;
- if(FPSG.prev&&av>FPSG.prev*0.93){FPSG.k/=0.85;FPSG.stop=true;R.setPixelRatio(gfxRatio());resize();return}
- FPSG.prev=0;if(av>0.0195&&gfxRatio()>0.7){FPSG.prev=av;FPSG.k*=0.85;R.setPixelRatio(gfxRatio());resize()}}
-function applyGfx(){R.setPixelRatio(gfxRatio());sun.castShadow=!!S.gfx&&SAFE<3;NU.uHQ.value=S.gfx?1:0;resize()}
+// keeps the race smooth on any computer: when frames take too long the graphics go down a step, and come back up after a
+// good spell. Each step draws fewer pixels, skips smaller far-away parts and simplifies shadows, without anything having to
+// be rebuilt mid-race. If even the last step doesn't help (a screen or battery saver that caps the speed), full graphics return.
+const AQ={l:Math.min(4,store.get('aq')|0),lod:1,sc:false,f:[],t:0,av0:0,l0:0,good:0,wait:20,trial:0,stop:false};
+const AQL=[{k:1,lod:1,sc:0,sm:2048,hq:1},{k:.85,lod:1.25,sc:0,sm:2048,hq:1},{k:.72,lod:1.6,sc:1,sm:2048,hq:1},{k:.62,lod:2,sc:1,sm:1024,hq:0},{k:.52,lod:2.6,sc:1,sm:1024,hq:0}];
+function gfxRatio(){const b=S.gfx?Math.min(devicePixelRatio,2):1;return Math.max(b*AQL[AQ.l].k,Math.min(b,.62))}
+function aqSet(l,keep){AQ.l=clamp(l,0,4);AQ.f.length=0;AQ.t=0;AQ.good=0;if(!keep)store.set('aq',AQ.l);aqApply()}
+function aqApply(){const q=AQL[AQ.l];AQ.lod=q.lod;AQ.sc=!!q.sc;NU.uHQ.value=S.gfx&&q.hq?1:0;if(sun.shadow.mapSize.x!==q.sm){sun.shadow.mapSize.set(q.sm,q.sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}R.setPixelRatio(gfxRatio());resize()}
+function fpsGuard(raw){if(AQ.stop||document.hidden||G.paused||G.mode==='demo'||G.state!=='race'||G.time<2||G.replay||G.photo||raw<=0||raw>0.7){AQ.f.length=0;AQ.t=0;return}
+ AQ.f.push(raw);AQ.t+=raw;if(AQ.f.length<12||AQ.t<1.5)return;
+ // the two slowest frames don't count, so one hiccup never lowers the graphics
+ const a=AQ.f.sort((x,y)=>x-y),n=a.length-2,span=AQ.t;let s=0;for(let i=0;i<n;i++)s+=a[i];const av=s/n;AQ.f=[];AQ.t=0;if(AQ.trial>0)AQ.trial-=span;
+ if(av>0.0195){if(AQ.trial>0){AQ.wait=Math.min(300,AQ.wait*3);AQ.trial=0}
+  if(!AQ.av0){AQ.av0=av;AQ.l0=AQ.l}
+  if(AQ.l<4)aqSet(AQ.l+(av>0.033?2:1));else{AQ.good=0;if(AQ.l0<4&&av>AQ.av0*0.93){AQ.stop=true;aqSet(AQ.l0)}}}
+ else{AQ.good+=span;AQ.av0=0;if(AQ.l>0&&av<0.0178&&AQ.good>AQ.wait){aqSet(AQ.l-1);AQ.trial=10}}}
+function applyGfx(){sun.castShadow=!!S.gfx&&SAFE<3;aqApply()}
 function prep(){applyTOD(S.tod);au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();
  if(S.mode==='champ'){let ch=store.get('champ');if(ch&&ch.round>=NR){store.set('champ',null);ch=null}if(!ch){ch=champGet();ch.diff=S.diff;ch.laps=S.laps;store.set('champ',ch)}S.diff=ch.diff;S.laps=ch.laps;S.track=ch.round%NR}
  store.set('set',S);if(!T||T.def!==TRACKS[S.track])buildTrack(S.track)}
@@ -3638,7 +3649,7 @@ function renderMenu(){
   $('mSum').innerHTML=[m==='champ'?'Championship':m==='tt'?'Practice track':'Race',t.name,'Surprise conditions',lp].concat(m==='tt'?[]:[['Rookie','Pro','Legend'][m==='champ'&&ch.diff!=null?ch.diff:S.diff],PT*2+' AI rivals']).map(x=>'<span>'+esc(x)+'</span>').join('')}
  $('go').textContent=m==='tt'?'START PRACTICE':S.quali?'GO TO QUALIFYING':'LIGHTS OUT'}
 const pick=(id,key,num)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;store.set('set',S);renderMenu();
- if(key==='gfx')applyGfx();if(key==='tod')applyTOD(S.tod);
+ if(key==='gfx'){AQ.stop=false;AQ.av0=0;AQ.wait=20;aqSet(0);applyGfx()}if(key==='tod')applyTOD(S.tod);
  if(key==='track'&&T.def!==TRACKS[S.track]){buildTrack(S.track);setupSession('demo')}});
 pick('trkSel','track',1);pick('modeSel','mode',0);pick('dmgSel','dmg',1);pick('lapSel','laps',1);pick('diffSel','diff',1);pick('qSel','quali',1);pick('tySel','tyre',0);pick('gfxSel','gfx',1);pick('asSel','assist',1);pick('rlSel','rline',1);pick('tipSel','tips',1);
 
@@ -6150,6 +6161,111 @@ function pitRescue(c,dt){if(!(c.box||c.pitMode||c.autoPit)||c.pit||c.air||c.dnf|
 const lt_=off=>Math.abs(off)>HW+2;
 {const _ai=ai;ai=function(c,dt){_ai(c,dt);try{pitRescue(c,dt)}catch(e){console.warn('pit rescue',e)}}}
 
+
+// ===== s42: less lag. Same picture, drawn with far less work =====
+// ---- 1. big scenery is cut into squares, so the parts behind you or far from the shadows are skipped ----
+// The tyre walls and the ground used to be sent to the graphics card for the whole circuit every frame, twice with shadows.
+// The original object stays as the parent (so anything that shows, hides or removes it still works); only its pieces are drawn.
+function chunkMesh(o){const g=o.geometry,inst=o.isInstancedMesh,tri=(g.index?g.index.count:g.attributes.position.count)/3;
+ if(Array.isArray(o.material)||o.children.length||g.attributes.aNoH||o.isGlow||o.isSkinnedMesh||g.morphAttributes.position||(g.drawRange.start||g.drawRange.count!==Infinity))return false;
+ const pos=g.attributes.position,v=new THREE.Vector3();
+ // halve the longer side until every piece is small; X, Z = middle of each item, per = triangles in one item
+ const cut=(n,X,Z,per,max)=>{const out=[],go=L=>{if(L.length*per<=max||L.length<4)return out.push(L);let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const i of L){a=Math.min(a,X[i]);b=Math.max(b,X[i]);c=Math.min(c,Z[i]);d=Math.max(d,Z[i])}if(Math.max(b-a,d-c)<60)return out.push(L);
+   const K=b-a>d-c?X:Z;L.sort((p,q)=>K[p]-K[q]);const h=L.length>>1;go(L.slice(0,h));go(L.slice(h))};go(Uint32Array.from({length:n},(_,i)=>i));return out};
+ const part=()=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);return q};
+ const own=(m)=>{m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.customDepthMaterial=o.customDepthMaterial;m.userData.chunk=true;m.frustumCulled=true;m.matrixAutoUpdate=false;return m};
+ const out=[];
+ if(inst){if(tri*o.count<3000||o.instanceMatrix.usage===THREE.DynamicDrawUsage)return false;
+  const A=o.instanceMatrix.array,C=o.instanceColor&&o.instanceColor.array;if(!g.boundingSphere)g.computeBoundingSphere();const m4=new THREE.Matrix4(),b=new THREE.Sphere();
+  const X=new Float32Array(o.count),Z=new Float32Array(o.count);for(let i=0;i<o.count;i++){X[i]=A[i*16+12];Z[i]=A[i*16+14]}const cells=cut(o.count,X,Z,tri,Math.max(2500,tri*o.count/64));if(cells.length<2)return false;
+  for(const L of cells){const q=part(),m=own(new THREE.InstancedMesh(q,o.material,L.length));if(g.index)q.setIndex(g.index);if(C)m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(L.length*3),3);const box=new THREE.Box3();
+   L.forEach((i,n)=>{m.instanceMatrix.array.set(A.subarray(i*16,i*16+16),n*16);if(C)m.instanceColor.array.set(C.subarray(i*3,i*3+3),n*3);b.copy(g.boundingSphere).applyMatrix4(m4.fromArray(A,i*16));box.union(b.getBoundingBox(new THREE.Box3()))});
+   q.boundingSphere=box.getBoundingSphere(new THREE.Sphere());out.push(m);
+   if(g.type==='CylinderGeometry'&&g.parameters.height===0.24){const f=new THREE.CylinderGeometry(0.33,0.33,0.24,6,1),r=new THREE.BufferGeometry();for(const k in f.attributes)r.setAttribute(k,f.attributes[k]);r.setIndex(Array.from(f.index.array).slice(0,54));r.boundingSphere=q.boundingSphere;(T.tyreP||(T.tyreP=[])).push({m,hi:q,lo:r})}}}
+ else{if(tri<15000)return false;o.updateMatrix();const X=new Float32Array(tri),Z=new Float32Array(tri),I=g.index&&g.index.array;
+  for(let t=0;t<tri;t++){let x=0,z=0;for(let k=0;k<3;k++){v.fromBufferAttribute(pos,I?I[t*3+k]:t*3+k).applyMatrix4(o.matrix);x+=v.x;z+=v.z}X[t]=x/3;Z[t]=z/3}const cells=cut(tri,X,Z,1,9000);if(cells.length<2)return false;
+  for(const L of cells){const q=part(),ix=new (pos.count>65535?Uint32Array:Uint16Array)(L.length*3),box=new THREE.Box3();L.forEach((t,n)=>{for(let k=0;k<3;k++){const i=I?I[t*3+k]:t*3+k;ix[n*3+k]=i;box.expandByPoint(v.fromBufferAttribute(pos,i))}});
+   q.setIndex(new THREE.BufferAttribute(ix,1));q.boundingSphere=box.getBoundingSphere(new THREE.Sphere());out.push(own(new THREE.Mesh(q,o.material)))}}
+ for(const m of out)o.add(m);o.layers.mask=2;o.frustumCulled=false;return true}
+// boxes with a sign on one side were drawn as six separate faces; faces with the same material are now drawn together
+function joinFaces(o){const M=o.material,g=o.geometry;if(!Array.isArray(M)||!g.index||g.groups.length<2||new Set(M).size>=g.groups.length)return;
+ const by=new Map();for(const r of g.groups){const m=M[r.materialIndex];if(!by.has(m))by.set(m,[]);by.get(m).push(r)}
+ const src=g.index.array,ix=[],q=g.clone();q.clearGroups();const mats=[];for(const[m,L]of by){const s=ix.length;for(const r of L)for(let i=r.start;i<r.start+r.count;i++)ix.push(src[i]);q.addGroup(s,ix.length-s,mats.length);mats.push(m)}
+ if(ix.length!==src.length)return;q.setIndex(ix);o.geometry=q;o.material=mats}
+{const _bt=buildTrack;buildTrack=function(ti){_bt(ti);try{const L=[];T.group.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.attributes.position)L.push(o)});for(const o of L){joinFaces(o);chunkMesh(o)}
+  // scenery never moves (the pit crew does), so its place is worked out once instead of every frame
+  const mv=new Set(),walk=(x,d)=>{if(!x||typeof x!=='object'||d>5)return;if(x.isObject3D){x.traverse(o=>mv.add(o));return}if(x.isBufferGeometry||x.isMaterial||ArrayBuffer.isView(x)||x.team&&x.D)return;for(const v of Array.isArray(x)?x:Object.values(x))walk(v,d+1)};walk(T.crew,0);
+  T.group.traverse(o=>{if(o!==T.group&&!mv.has(o)&&!o.isGlow&&!(o.parent&&mv.has(o.parent))){o.updateMatrix();o.matrixAutoUpdate=false}});
+  T.group.updateMatrix();T.group.matrixAutoUpdate=false;scene.matrixAutoUpdate=false;T.group.updateMatrixWorld(true)}catch(e){console.warn('chunks',e)}}}
+
+// ---- 2. the same part on all the AI cars is drawn in one go ----
+// Twenty cars are 1400 separate parts. All the wheels, wings, halos and so on are the same shape, so each shape is now one
+// draw with twenty positions. Your own car, damaged cars, cars in the pits and see-through cars are drawn the old way.
+// from far off a car body needs fewer triangles; same points, just every 2nd (or 4th) one
+function bodyLo(g,rs,ks){const M=56,n=g.attributes.position.count-2,R=n/M;if(!g.index)return g;const I=g.index.array;if(R%1||(R-1)%10||I.length!==((R-1)*M*2+2*M)*3)return g;const flip=I[1]!==M,ix=[],tr=(a,b,c)=>flip?ix.push(a,c,b):ix.push(a,b,c);
+ for(let r=0;r<R-1;r+=rs)for(let k=0;k<M;k+=ks){const k2=(k+ks)%M,a=r*M+k,b=r*M+k2,c=(r+rs)*M+k,d=(r+rs)*M+k2;tr(a,c,b);tr(b,c,d)}
+ for(let k=0;k<M;k+=ks){tr(n,(k+ks)%M,k);tr(n+1,(R-1)*M+k,(R-1)*M+(k+ks)%M)}
+ const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);q.setIndex(ix);q.boundingSphere=g.boundingSphere;return q}
+const bodyV=new Map(),bodyLod=g=>{let v=bodyV.get(g);if(!v)bodyV.set(g,v=[g,bodyLo(g,2,2),bodyLo(g,5,4)]);return v};
+const CB={g:new Map(),fr:new THREE.Frustum(),m4:new THREE.Matrix4(),sp:new THREE.Sphere(),sh:new Map(),list:[],ids:new WeakMap(),n:0,c:new THREE.Color(1,1,1)};
+const MAPK=['normalMap','roughnessMap','metalnessMap','emissiveMap','alphaMap','aoMap','bumpMap','envMap','lightMap','displacementMap','clearcoatMap','clearcoatNormalMap','clearcoatRoughnessMap','transmissionMap','specularMap'];
+const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+// materials that look the same apart from their colour share one key; null = leave this part alone
+function cbSig(m){let s=CB.ids.get(m);if(s!==undefined)return s;
+ if(!m||Array.isArray(m)||m.blending!==THREE.NormalBlending||m.isShaderMaterial||!m.visible||(m.transparent&&m.depthWrite))s=null;
+ else if(hasOwn(m,'onBeforeCompile')||MAPK.some(k=>m[k])||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial))s={k:m.uuid,own:true};
+ else s={k:[m.type,m.map?m.map.uuid:'',m.roughness,m.metalness,m.clearcoat,m.clearcoatRoughness,m.envMapIntensity,m.emissive?m.emissive.getHex()+'*'+m.emissiveIntensity:'',m.opacity,m.transparent,m.side,m.polygonOffset?m.polygonOffsetFactor:'',m.toneMapped,m.vertexColors,m.flatShading,m.alphaTest,m.fog].join('|')};
+ CB.ids.set(m,s);return s}
+function cbGroup(o,s,geo){geo=geo||o.geometry;const k=geo.uuid+'|'+s.k+'|'+o.renderOrder;let b=CB.g.get(k);if(b)return b;const mt=o.material.clone();for(const f of['onBeforeCompile','customProgramCacheKey'])if(hasOwn(o.material,f))mt[f]=o.material[f];
+ mt.userData=o.material.userData;if(!s.own)mt.color.setRGB(1,1,1);b={mt,geo,own:s.own,ro:o.transparent||mt.transparent?(o.renderOrder||-1):o.renderOrder,cap:0,n:0,m:null,rs:o.receiveShadow,idle:0};CB.g.set(k,b);cbGrow(b,24);return b}
+function cbGrow(b,cap){const old=b.m,m=new THREE.InstancedMesh(b.geo,b.mt,cap);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);if(!b.own){m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(cap*3),3);m.instanceColor.setUsage(THREE.DynamicDrawUsage)}
+ if(old){m.instanceMatrix.array.set(old.instanceMatrix.array);if(!b.own)m.instanceColor.array.set(old.instanceColor.array);scene.remove(old);old.dispose()}
+ m.frustumCulled=false;m.renderOrder=b.ro;m.receiveShadow=b.rs;m.matrixAutoUpdate=false;m.visible=false;m.userData.batch=true;scene.add(m);b.m=m;b.cap=cap}
+// one plain shape per kind of car, used only for its shadow
+function cbShadow(c){const id=(c.m.look?c.m.look.id:'std')+(c.m.rw.scale.y).toFixed(2);let b=CB.sh.get(id);if(b)return b;const g=c.m.g,inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),p=[],ix=[],v=new THREE.Vector3();
+ g.traverse(o=>{if(!o.isMesh||!o.castShadow||o.isGlow)return;const ge=o.geometry.attributes.position.count>5000?bodyLod(o.geometry)[1]:o.geometry,a=ge.attributes.position,I=ge.index,s=p.length/3;M.multiplyMatrices(inv,o.matrixWorld);for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(M);p.push(v.x,v.y,v.z)}for(let i=0,n=I?I.count:a.count;i<n;i++)ix.push(s+(I?I.getX(i):i))});
+ const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.setIndex(ix);const m=new THREE.InstancedMesh(q,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),40);m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.castShadow=true;m.frustumCulled=false;m.matrixAutoUpdate=false;m.visible=false;scene.add(m);b={m,n:0};CB.sh.set(id,b);return b}
+function cbOK(c){const m=c.m;return c!==P&&!m.ghostOn&&!c.pit&&!c.air&&!c.slide&&!c.wOff&&!m.rwOff&&!m.fwOff[0]&&!m.fwOff[1]&&m.g.visible}
+function cbBuild(c){const m=c.m,B=m.cb={on:false,it:[],rest:[]};if(!m.lod)_lodCar(c);
+ for(const [o,r] of m.lod.l){const s=o.isInstancedMesh||o.isSkinnedMesh||o.userData.keep||o===m.rlRef?null:cbSig(o.material);if(!s){B.rest.push([o,r]);continue}const up=[];for(let x=o;x&&x!==m.g;x=x.parent)up.push(x);B.it.push({o,r,up,mt:o.material,map:o.material.map,b:cbGroup(o,s),big:o.geometry.attributes.position.count>5000?bodyLod(o.geometry):null,v:0})}
+ for(const e of B.it)if(e.o.children.length===0){e.o.updateMatrix();e.o.matrixAutoUpdate=false}
+ return B}
+const _lodCar=lodCar;
+lodCar=function(c){const m=c.m,B=m.cb||cbBuild(c),ok=cbOK(c),L=m.lod;if(m.discs===undefined){m.discs=[];m.g.traverse(o=>{if(o.material===m.glowM)m.discs.push(o)})}
+ const hot=m.glowM.opacity>0.01;if(m.hot!==hot){m.hot=hot;for(const d of m.discs)d.visible=hot} // cold brakes glow at 0%: no need to draw them
+ if(!ok){m.g.off=false;if(B.on){B.on=false;L.cut=-1}return _lodCar(c)}
+ const p=cam.position,d=Math.hypot(c.x-p.x,c.z-p.z);B.d=d;{const z=d*(cam.fov/62)*AQ.lod;B.lv=z<40?0:z<140?1:2}B.cut=d<45/AQ.lod?0:1.6*AQ.lod*d/LOD.px;
+ if(!B.on){B.on=true;B.rc=-1;for(const e of B.it)e.o.layers.mask=2}
+ if(B.rc!==B.cut&&(B.rc<0||Math.abs(B.cut-B.rc)>B.rc*0.08||!B.cut)){B.rc=B.cut;for(const e of B.rest)e[0].layers.mask=e[1]<B.cut?2:1}};
+// a car that is neither on screen nor near enough for a shadow only needs its own position, not that of its 70 parts
+function cbMatrix(f){if(this.off){this.updateMatrix();this.matrixWorld.copy(this.matrix);this.matrixWorldNeedsUpdate=true;return}THREE.Object3D.prototype.updateMatrixWorld.call(this,true)}
+// runs just before each picture is drawn, once every car is in its final place
+function cbFill(cm){if(T&&T.tyreP)for(const e of T.tyreP){const b=e.hi.boundingSphere,d=Math.hypot(b.center.x-cm.position.x,b.center.z-cm.position.z)-b.radius,g=d>140?e.lo:e.hi;if(e.m.geometry!==g)e.m.geometry=g}
+ for(const b of CB.g.values())b.n=0;for(const b of CB.sh.values())b.n=0;
+ const L=CB.list;L.length=0;for(const c of G.cars)if(c.m&&c.m.cb&&c.m.cb.on)L.push(c);
+ cm.updateMatrixWorld();for(const c of L){const g=c.m.g;if(!g.lazy){g.lazy=true;g.updateMatrixWorld=cbMatrix}g.off=false}
+ if(L.length){L.sort((a,b)=>a.m.cb.d-b.m.cb.d);cm.matrixWorldInverse.copy(cm.matrixWorld).invert();CB.fr.setFromProjectionMatrix(CB.m4.multiplyMatrices(cm.projectionMatrix,cm.matrixWorldInverse));const st=sun.target.position;
+  for(const c of L){const B=c.m.cb,gp=c.m.g.position;CB.sp.center.copy(gp);CB.sp.radius=3.6;B.see=CB.fr.intersectsSphere(CB.sp);B.shd=sun.castShadow&&Math.hypot(gp.x-st.x,gp.z-st.z)<130;c.m.g.off=!B.see&&!B.shd}
+  scene.updateMatrixWorld();
+  for(const c of L){const m=c.m,B=m.cb,see=B.see;if(m.g.off)continue;if(B.shd){const b=cbShadow(c);if(b.n<40)m.g.matrixWorld.toArray(b.m.instanceMatrix.array,b.n++*16)}if(!see)continue;
+   next:for(const e of B.it){if(e.r<B.cut)continue;for(const x of e.up)if(!x.visible)continue next;const mt=e.o.material;
+    if(mt!==e.mt||mt.map!==e.map){e.mt=mt;e.map=mt.map;CB.ids.delete(mt);const s=cbSig(mt);if(!s)continue;e.b=cbGroup(e.o,s,e.big&&e.big[e.v])}
+    if(e.big&&e.v!==B.lv){e.v=B.lv;e.b=cbGroup(e.o,cbSig(mt),e.big[e.v])}if(e.b.dead)e.b=cbGroup(e.o,cbSig(mt),e.big&&e.big[e.v]);const b=e.b;if(b.n>=b.cap)cbGrow(b,b.cap*2);e.o.matrixWorld.toArray(b.m.instanceMatrix.array,b.n*16);if(!b.own)mt.color.toArray(b.m.instanceColor.array,b.n*3);b.n++}}}
+ else scene.updateMatrixWorld();
+ for(const [k,b] of CB.g){const m=b.m;m.visible=b.n>0;if(b.n){b.idle=0;m.count=b.n;const a=m.instanceMatrix;a.updateRange.count=b.n*16;a.needsUpdate=true;if(!b.own){const q=m.instanceColor;q.updateRange.count=b.n*3;q.needsUpdate=true}}
+  else if(++b.idle>3600){scene.remove(m);m.dispose();b.mt.dispose();b.dead=true;CB.g.delete(k)}} // cars from an old race
+ for(const b of CB.sh.values()){b.m.visible=false;if(b.n){b.m.count=b.n;b.m.instanceMatrix.updateRange.count=b.n*16;b.m.instanceMatrix.needsUpdate=true}}}
+// the shadow shapes only exist while the shadows are being drawn
+{const sm=R.shadowMap,_sr=sm.render;sm.render=function(l,s,c){if(s!==scene||!sun.castShadow)return _sr.call(this,l,s,c);const far=AQ.sc&&T&&T.group&&T.group.visible;for(const b of CB.sh.values())b.m.visible=b.n>0;if(far)T.group.visible=false;
+  try{return _sr.call(this,l,s,c)}finally{for(const b of CB.sh.values())b.m.visible=false;if(far)T.group.visible=true}}}
+{const _rr=R.render.bind(R);R.render=function(sc,c){if(sc!==scene)return _rr(sc,c);try{cbFill(c);sc.autoUpdate=false}catch(e){if(!CB.err){CB.err=e;console.warn('batch',e)}}try{return _rr(sc,c)}finally{sc.autoUpdate=true}}}
+
+// ---- 3. FPS counter (Settings) ----
+const FPSC={n:0,t:0,worst:0};
+function fpsShow(raw){const e=$('fpsC');if(!e)return;const on=!!S.fps&&G.mode!=='demo';e.classList.toggle('hide',!on);if(!on||document.hidden||raw<=0||raw>1){FPSC.n=FPSC.t=0;return}
+ FPSC.n++;FPSC.t+=raw;if(FPSC.t<0.5)return;const f=Math.round(FPSC.n/FPSC.t);FPSC.n=FPSC.t=0;e.className=f>=50?'ok':f>=30?'mid':'low';e.textContent=f+' FPS'+(AQ.l?' · graphics lowered':'')}
+pick('fpsSel','fps',1);
+{const mk=()=>$('fpsSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(S.fps?1:0))),_rm=renderMenu;renderMenu=function(){const r=_rm();mk();return r};mk()}
 
 if(store.get('set')==null&&isTouch)S.gfx=0;
 addEventListener('resize',resize);resize();
