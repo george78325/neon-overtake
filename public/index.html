@@ -5551,20 +5551,21 @@ function kitApply(m,L,ghost){if(ghost)return;const g=m.g,mats=[];
  const basic=(c,o)=>{const x=new THREE.MeshBasicMaterial(Object.assign({color:c,toneMapped:false},o||{}));mats.push(x);return x};
  const N=L.neon||L.a,N2=L.neon2||N,has=k=>L.kit.includes(k),GL={transparent:true,opacity:0.26,blending:THREE.AdditiveBlending,depthWrite:false};
  const M={main:mat(linC(L.c),L.fin==='chrome'?{roughness:.07,metalness:.92}:L.matte?{roughness:.5,clearcoat:.25}:{}),acc:mat(linC(L.a)),dark:mat(0x111216,{roughness:.4}),hole:basic(0x050506),
-  n:basic(N),n2:basic(N2),glow:basic(N,GL),glow2:basic(N2,GL)};
+  n:basic(N),n2:basic(N2),glow:basic(L.smoke||N,GL),glow2:basic(L.smoke||N2,GL)};
+ if(L.smoke)for(const k of['glow','glow2']){M[k].side=THREE.BackSide;M[k].opacity=.6} // only seen past the edges of the black strip in front of it
  // wing sizes
  const rw=m.rw;if(L.rw==='low')rw.scale.set(1,0.72,0.88);else if(L.rw==='high')rw.scale.set(1.06,1.22,1.08);else if(L.rw==='huge')rw.scale.set(1.14,1.34,1.22);
  if(L.fw&&L.fw!==1)m.fw.forEach(h=>h.scale.x=L.fw);
  // the front wing's glowing edges take the car's neon colour
- try{const e=g.userData.dmats[g.userData.dmats.length-2];if(e&&e.emissive){e.color.setHex(N);e.emissive.setHex(N);e.emissiveIntensity=1;e.toneMapped=false;e.needsUpdate=true}}catch(_){}
+ try{const e=g.userData.dmats[g.userData.dmats.length-2];if(e&&e.emissive){e.color.setHex(L.smoke||N);e.emissive.setHex(L.smoke||N);e.emissiveIntensity=1;e.toneMapped=false;e.needsUpdate=true}}catch(_){}
  const built=kitBuilt(L);
  for(const key in built){const [w,k]=key.split('|'),mt=M[k];if(!mt)continue;const o=new THREE.Mesh(built[key],mt);
   (w==='rw'?rw:g).add(o);if(k==='main'||k==='acc'||k==='dark')o.castShadow=true;if(k.startsWith('glow'))o.renderOrder=3}
- if(has('under')){const um=basic(N,{map:KIT_GLOW,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false});
+ if(has('under')){const um=basic(L.smoke||N,{map:KIT_GLOW,transparent:true,opacity:0.55,blending:THREE.AdditiveBlending,depthWrite:false});
   const u=new THREE.Mesh(KG_UNDER||(KG_UNDER=new THREE.PlaneGeometry(2.0,5.2).rotateX(-Math.PI/2).translate(0,0.03,0.1)),um);u.renderOrder=2;g.add(u)}
  if(has('flames')){const sm=new THREE.SpriteMaterial({map:KIT_GLOW,color:0xff6a10,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0.8});mats.push(sm);
   for(const x of[-0.07,0.07]){const sp=new THREE.Sprite(sm);sp.scale.set(0.26,0.26,1);sp.position.set(x,0.44,-2.33);g.add(sp)}}
- if(has('covers')||has('wheelNeon')){const cm=has('covers')?M.acc:null,rm=has('covers')?M.n:M.n2;
+ if(has('covers')||has('wheelNeon')){const cm=has('covers')?M.acc:null,rm=L.smoke?basic(L.smoke):has('covers')?M.n:M.n2;
   const cover=KG_COVER||(KG_COVER=new THREE.CylinderGeometry(0.3,0.3,0.018,28).rotateZ(Math.PI/2)),ring=KG_RING||(KG_RING=new THREE.TorusGeometry(0.29,0.013,6,32).rotateY(Math.PI/2));
   m.wheels.forEach((sp,i)=>{const s=i%2===0?1:-1,w=i<2?0.28:0.375,x=s*(w/2+0.012);if(cm){const c=new THREE.Mesh(cover,cm);c.position.x=x;sp.add(c)}const r=new THREE.Mesh(ring,rm);r.position.x=x+s*0.006;sp.add(r)})}
  m.mats.push(...mats);m.look=L}
@@ -5576,13 +5577,21 @@ const PAINT={
  mn(g){const q=g.createLinearGradient(.2,0,4.7,0);[[0,'#ffc21f'],[.3,'#ff8a1c'],[.55,'#f5386f'],[.78,'#b01f9e'],[1,'#43189a']].forEach(e=>q.addColorStop(...e));g.fillStyle=q;g.fillRect(0,0,PNTW,PNTH);g.fillStyle='#fff';g.fillRect(0,.075,PNTW,.014)},
  dm(g,c,a){const s=.095;g.fillStyle=a;for(let i=0;i<16;i++)for(let j=0;j<22;j++)if((i+j)%2&&i*s>.0)g.fillRect(3.3+i*s,j*s,s,s);g.fillStyle='#e3101e';g.fillRect(0,0,PNTW,.05);g.fillStyle='#fff';g.fillRect(0,.05,PNTW,.02);g.fillStyle='#e3101e';g.fillRect(3.24,0,.06,PNTH)},
  rt(g,c,a,k){const wave=(col,o)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,PNTH);for(let x=0;x<=PNTW;x+=.02){const t=clamp((x-1.5)/1.1,0,1);g.lineTo(x,.17+.33*t*t*(3-2*t)+(.02+.055*t)*Math.sin(x*5.4)+o)}g.lineTo(PNTW,PNTH);g.fill()};wave(a,0);wave(c,.035);wave(a,.07);wave(k,.11)}};
-PAINT.sn=(g,c,a)=>{const low=(col,o)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,PNTH);for(let x=0;x<=PNTW;x+=.02){const t=clamp((x-1.6)/.9,0,1),u=clamp((x-2.9)/1.7,0,1);g.lineTo(x,.2+.4*t*t*(3-2*t)-.42*u*u*(3-2*u)+o)}g.lineTo(PNTW,PNTH);g.fill()};low('#ffffff',0);low(a,.018)};
+// black neon: strips [x, y pairs] drawn as glossy black with light leaking out from under their edges
+const STRIPS=[];for(const x of[3.02,3.36,3.7,4.04])STRIPS.push([[x,.02],[x+.15,.02],[x-.6,1.3],[x-.75,1.3]]);STRIPS.push([[.12,.05],[1.95,.09],[1.95,.16],[.12,.085]]);
+function smokeMaps(){if(PTEX.smoke)return PTEX.smoke;const path=(g,q)=>{g.beginPath();q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath()};
+ const glow=ctex(2048,1024,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.scale(w/PNTW,h/PNTH);g.lineJoin='round';
+  for(const q of STRIPS){path(g,q);for(let i=14;i>0;i--){g.lineWidth=.008+i*.0085;g.strokeStyle='rgba(176,186,206,'+(.05+.5/(i*i))+')';g.stroke()}}
+  g.fillStyle='#000';for(const q of STRIPS){path(g,q);g.fill()}});
+ const rough=ctex(1024,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.scale(w/PNTW,h/PNTH);g.fillStyle='#202020';for(const q of STRIPS){path(g,q);g.fill()}});rough.encoding=THREE.LinearEncoding;
+ return PTEX.smoke={glow,rough}}
 const slant=(g,col,x,w)=>{g.fillStyle=col;g.beginPath();g.moveTo(x,0);g.lineTo(x+w,0);g.lineTo(x+w-1.1,PNTH);g.lineTo(x-1.1,PNTH);g.fill()};
 function paintTex(L){return PTEX[L.id]||(PTEX[L.id]=ctex(2048,1024,(g,w,h)=>{g.scale(w/PNTW,h/PNTH);g.fillStyle=hex(L.c);g.fillRect(0,0,PNTW,PNTH);PAINT[L.id](g,hex(L.c),hex(L.a),hex(L.k))}))}
 function paintUV(g){if(g.attributes.uv)return;const M=56,p=g.attributes.position,R=(p.count-2)/M,uv=new Float32Array(p.count*2).fill(1);
  for(let r=0;r<R;r++)for(const d of[1,-1])for(let j=0,s=0,l=null;j<=M/2;j++){const i=r*M+(M/4+d*j+M)%M;if(l!==null)s+=Math.hypot(p.getX(i)-p.getX(l),p.getY(i)-p.getY(l));l=i;uv[i*2]=(2.6-p.getZ(i))/PNTW;uv[i*2+1]=1-s/PNTH}
  uv[(p.count-2)*2]=.01;uv[(p.count-1)*2]=.98;g.setAttribute('uv',new THREE.BufferAttribute(uv,2))}
-function paintBody(m,L){const bm=m.mats[2];if(PAINT[L.id]){m.g.traverse(o=>{if(o.isMesh&&o.material===bm)paintUV(o.geometry)});bm.map=paintTex(L)}
+function paintBody(m,L){const bm=m.mats[2];if(L.smoke){const q=smokeMaps();m.g.traverse(o=>{if(o.isMesh&&o.material===bm)paintUV(o.geometry)});bm.emissiveMap=q.glow;bm.emissive.setHex(0xffffff);bm.roughnessMap=q.rough;bm.color.setHex(linC(L.c))}
+ else if(PAINT[L.id]){m.g.traverse(o=>{if(o.isMesh&&o.material===bm)paintUV(o.geometry)});bm.map=paintTex(L)}
  if(L.stealth)m.g.traverse(o=>{if(!o.isMesh)return;const t=o.material;if(t===matHalo)o.material=matBlack;else if(t.map&&!t.shared&&t.transparent&&(o.geometry===CG.num||t.isMeshStandardMaterial))t.color.setHex(0x0c0c0e)})}
 const _makeCar=makeCar;
 makeCar=function(team,ghost,num,compound,tcamY){const L=lookOf(team);if(!L)return _makeCar(team,ghost,num,compound,tcamY);
@@ -5903,7 +5912,7 @@ CARS.push(
  {id:'rt',name:'Riptide RT',maker:'Riptide',price:130000,c:0x1f7dff,a:0xffffff,s:{pw:1.095,grip:1.08,cd:0.95,brk:1.075,ers:1.10,wear:0.90},blurb:'Slips through the air and pulls away on the straights.'},
  {id:'vt',name:'Voltage V12',maker:'Voltage',price:220000,c:0x05070c,a:0xffe600,s:{pw:1.125,grip:1.09,cd:0.955,brk:1.09,ers:1.17,wear:0.89},blurb:'The strongest hybrid system in the game.'},
  {id:'ox',name:'Onyx',maker:'Onyx',price:280000,c:0x060607,a:0x0fa0ff,s:{pw:1.135,grip:1.11,cd:0.95,brk:1.11,ers:1.13,wear:0.87},blurb:'Pitch black until the lights come on.'},
- {id:'sn',name:'Supernova SN',maker:'Supernova',price:320000,c:0xffbe2e,a:0x0a0a0c,s:{pw:1.14,grip:1.115,cd:0.95,brk:1.11,ers:1.15,wear:0.86},blurb:'The fastest car in the game. Save up for this one.'});
+ {id:'sn',name:'Supernova SN',maker:'Supernova',price:320000,c:0x040405,a:0x5b606b,s:{pw:1.14,grip:1.115,cd:0.95,brk:1.11,ers:1.15,wear:0.86},blurb:'The fastest car in the game. Save up for this one.'});
 Object.assign(LOOKS,{
  nv:{c:0xf4f4f8,a:0x7c4dff,k:0x16121f,neon:0xb388ff,neon2:0x00e5ff,kit:['swan','strips','stripTop','under','wheelNeon','canards'],rw:'std',fw:1.04,tag:'Pearl white with violet and cyan neon'},
  sr:{c:0x0a3d2e,a:0xffc400,k:0x0b1510,neon:0xffc400,neon2:0xffe57f,kit:['podwings','podNeon','beam','covers','plates','stripTop','under'],rw:'huge',fw:1.12,tag:'Giant wing, gold wheel covers'},
@@ -5921,8 +5930,8 @@ Object.assign(LOOKS,{
  dm:{c:0xf4f4f6,a:0x0b0b0d,k:0x0b0b0d,pat:-2,neon:0xff1f2d,neon2:0xff1f2d,kit:['twin','canards','strips','under','wheelNeon'],rw:'std',fw:1.0,tag:'White, red stripe, black checks'},
  rt:{c:0x1f7dff,a:0xffffff,k:0x06123f,pat:-2,neon:0x19e0ff,neon2:0xffffff,kit:['swan','fin','finNeon','strips','under','wheelNeon'],rw:'low',fw:0.96,tag:'Blue with clean white waves'},
  vt:{c:0x07070a,a:0x15140a,k:0x07070a,deep:1,neon:0xffe600,neon2:0xfff6a8,kit:['circuit','under','wheelNeon','wingBar','wingNeon','strips','canards'],rw:'std',fw:1.04,tag:'Black with electric yellow circuit lines'},
- // the top car: polished gold over gloss black, one clean line between them
- sn:{c:0xffbe2e,a:0x0a0a0c,k:0x0a0a0c,pat:-2,fin:'gold',neon:0xffc23a,neon2:0xffffff,kit:['swan','fin','finNeon','covers','under','strips','canards'],rw:'std',fw:1.04,tag:'Polished gold over gloss black'},
+ // the top car: nothing but black. Glossy black strips on a satin black body, with a faint smoky glow round their edges
+ sn:{c:0x040405,a:0x08080a,k:0x040405,ta:0x5b606b,pat:-2,matte:1,stealth:1,neon:0x020203,neon2:0x020203,smoke:0x343945,kit:['swan','fin','finNeon','covers','under','strips','wingBar','wingNeon','twin'],rw:'low',fw:1.0,tag:'Black on black, smoky glowing strips'},
  // black all over, with one electric blue neon line sweeping down each side. The name and number are dark too
  ox:{c:0x060607,a:0x0b0b0c,k:0x050506,stealth:1,deep:1,neon:0x0fa0ff,neon2:0x0fa0ff,kit:['edge','covers','under','strips','wingBar','fin','finNeon','swan'],rw:'low',fw:1.0,tag:'Pitch black, one clean electric blue neon line'}});
 for(const id of['nv','sr','sx','mr','gl','tx','uv','mg','bo','bg','mn','dm','rt','vt','sn','ox']){LOOKS[id].id=id;const c=CARS.find(x=>x.id===id),L=LOOKS[id];c.look=L.tag;c.c=L.c;c.a=L.a;
