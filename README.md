@@ -126,3 +126,6 @@ ready to upload as a ZIP. It never changes the website.
 
 Run it again after the game changes. It stops with a message if a real name is still in there. Online races
 use this website's server; `node build.js --no-online` makes one that never contacts it.
+
+`node build.js --crazygames` makes `dist/overtake-crazygames.zip`: no online races or chat, straight to the track on the first
+visit, readable in small windows, and connected to the CrazyGames SDK (`crazygames.js`).

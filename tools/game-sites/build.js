@@ -1,14 +1,16 @@
 // Builds the version of Overtake for itch.io and other game sites: the same game with made-up teams, drivers and tracks.
 //   npm install && npm run build            -> dist/overtake-game-site.zip
 //   node build.js --server https://...      -> play online against another server (for testing)
+//   node build.js --crazygames              -> dist/overtake-crazygames.zip: no online, CrazyGames SDK, straight to the track
 //   node build.js --no-online               -> no online races or shared leaderboards, so it never talks to the server
 // It reads public/ and never changes it. Every replacement must match exactly the expected number of times: if the game
 // has changed so that one doesn't, the build stops and says which, instead of quietly uploading real names.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), { minify_sync } = require('terser');
 const { TEAMS, DRIVERS, TRACKS, REAL } = require('./names.js');
 const arg = n => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1]; };
-const ONLINE = !process.argv.includes('--no-online'), SERVER = (arg('--server') || 'https://neon-overtake.onrender.com').replace(/\/+$/, '');
-const PUB = path.join(__dirname, '../../public'), MOD = path.join(__dirname, 'node_modules'), DIST = path.join(__dirname, 'dist'), OUT = path.join(DIST, 'game');
+const CRAZY = process.argv.includes('--crazygames'), SDK = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
+const ONLINE = !CRAZY && !process.argv.includes('--no-online'), SERVER = (arg('--server') || 'https://neon-overtake.onrender.com').replace(/\/+$/, '');
+const PUB = path.join(__dirname, '../../public'), MOD = path.join(__dirname, 'node_modules'), DIST = path.join(__dirname, 'dist'), OUT = path.join(DIST, CRAZY ? 'crazygames' : 'game');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(path.join(OUT, 'fonts'), { recursive: true });
 
 let h = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
@@ -98,13 +100,51 @@ if (ONLINE) {
   swap('server check off', /try\{const r=await fetch\('\/api\/lb\/ping',\{cache:'no-store'\}\);if\(r\.ok\)\{LB\.mode='srv';return\}\}catch\(e\)\{\}/g, '');
 }
 
+// ---- CrazyGames: what their rules ask for (docs.crazygames.com/requirements) ----
+if (CRAZY) {
+  swap('SDK', '<script src="three.min.js"></script>', `<script src="${SDK}"></script>
+<script>const CGS={ok:false,mute:false};CGS.ready=(async()=>{try{const s=window.CrazyGames.SDK;await s.init();CGS.ok=s.environment!=='disabled';if(CGS.ok)s.game.loadingStart()}catch(e){console.warn('CrazyGames',e)}})();</script>
+<script src="three.min.js"></script>`);
+  swap('SDK events', /\$\('load'\)\.classList\.add\('hide'\);\nrequestAnimationFrame\(loop\);/g, m => fs.readFileSync(path.join(__dirname, 'crazygames.js'), 'utf8') + m);
+  swap('SDK sound', '.connect(sc).connect(x.destination);', '.connect(sc).connect(this.cg=G0(CGS.mute?0:1)).connect(x.destination);');
+  swap('first play', 'if(!profile())openProfile(true)}', 'if(!store.get(\'cgPlayed\'))CGS.first()}');
+  swap('welcome page', "if(!store.get('welcomed')){const iv=", "if(false){const iv="); // it is still in Settings, About the game
+  // no online races, chat or shared leaderboards here, so nothing may promise them
+  swap('online button', /<button id="mpOpen"/g, '<button id="mpOpen" style="display:none"');
+  swap('bottom buttons', '</body>', '<style>#menu .mrow3{grid-template-columns:repeat(2,minmax(0,1fr))!important}#spdU,#batS,#tyL{font-size:max(12px,var(--mf,0px))!important}#batT small{font-size:max(15px,var(--mf,0px))!important}#tyre,#aero,#ovt{font-size:max(14px,var(--mf,0px))!important}#tyre{gap:5px!important}@media(max-height:620px) and (min-width:761px){#map{width:140px!important;height:140px!important}}</style></body>');
+  swap('about: online', /\n  <div><b>🌐 Multiplayer<\/b>[^\n]*/g, '');
+  swap('about: friends', 'so grab some friends and have fun racing!', 'so have fun racing!');
+  swap('about: leaderboards', 'collect badges and climb the leaderboards.', 'and collect badges.');
+  swap('about: daily board', 'Beat the clock and climb today’s leaderboard.', 'Beat the clock and keep your streak going.');
+  swap('splash: leaderboards', 'chase daily challenges and climb the leaderboards.', 'chase daily challenges and beat your own ghost.');
+  swap('rating tab', /<button data-t="lb">[^<]*<\/button>/g, ''); swap('leaderboards button', /<button class="hb" data-hub="lb"[\s\S]*?<\/button>/g, '');
+  swap('practice text 1', 'Your best lap goes on that destination’s leaderboard', 'Your best lap on every destination is saved');
+  swap('practice text 2', 'Race other players’ ghosts from the leaderboards', 'Race the ghost of your own best lap');
+  swap('daily rush text', "and set the best lap on today\\'s leaderboard.", 'then try to beat your own best lap.');
+  swap('weekly text', 'silver or gold and climb the weekly leaderboard.', 'silver or gold.'); swap('weekly text 2', ' Your best lap goes on the weekly leaderboard.', '');
+  swap('daily rush result', /Your best lap today counts on the leaderboard\. Keep driving to climb it/g, 'Keep driving to beat your best lap today');
+  swap('daily rush board', '<div id="drTop" class="drtop">', '<div id="drTop" class="drtop" style="display:none">');
+  swap('rating words', 'fewer than 3 online races', 'fewer than 3 ranked races'); swap('rating words 2', 'more online race', 'more ranked race'); swap('ranked text', 'exactly like an online race:', 'with every race:', 0);
+  swap('empty daily board', "No laps on today\\'s leaderboard yet. Be the first!", 'No lap yet today.');
+  swap('no-script text 2', 'race AI rivals or friends online on ten circuits, with a career mode, daily challenges and leaderboards.', 'race AI rivals on ten circuits, with a career mode and daily challenges.');
+  swap('own record', 'Online leaderboards are not available here, so this shows your own record.', 'This is your own record.');
+  swap('rating text', 'goes up when you beat other players in online races. ', 'goes up when you finish well in Ranked races. ');
+  swap('rating name', 'Online rating', 'Rating', 0);
+  swap('online stats', /\[s\.onlW\+'\/'\+s\.onl,'Online wins'\],/g, '');
+  swap('online badge', /\n ?\['online','🌐'[^\n]*/g, '');
+  swap('livery text', ', including online.', '.');
+  // Esc leaves CrazyGames' full screen, so the game shows P for pause (Esc still works)
+  swap('pause key', '<kbd>Esc</kbd>', '<kbd>P</kbd>'); swap('pause text', 'Esc pauses,', 'P pauses,'); swap('practice text', 'Esc to skip ahead', 'P to skip ahead');
+  h = h.replace(/font-size:10(?:\.5)?px/g, 'font-size:11px'); // their smallest allowed text
+}
+
 // ---- take the comments out (they talk about the real teams) and check nothing real is left ----
 h = h.replace(/<!--[\s\S]*?-->/g, '').replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, b, c) => a + b.replace(/\/\*[\s\S]*?\*\//g, '') + c)
   .replace(/(<script>)([\s\S]*?)(<\/script>)/g, (m, a, b, c) => a + minify_sync(b, { compress: false, mangle: false, format: { comments: false, inline_script: true } }).code + c);
 const left = []; for (const r of REAL) for (const m of h.matchAll(new RegExp(`(?<![\\p{L}\\d_])${r}(?![\\p{L}\\d_])`, 'gu'))) left.push(`${m[0]}: …${h.slice(Math.max(0, m.index - 50), m.index + 60).replace(/\n/g, ' ')}…`);
 if (left.length) throw new Error('Real names are still in the game:\n' + left.join('\n'));
 const out = [...new Set((h.match(/(?:https?|wss?):\/\/[^"'`\s)<]+/g) || []))].filter(u => !u.includes('www.w3.org'));
-if (out.some(u => !u.startsWith(SERVER) && !u.startsWith(SERVER.replace(/^http/, 'ws')))) throw new Error('Unexpected web addresses in the game: ' + out.join(', '));
+if (out.some(u => u !== SDK && !u.startsWith(SERVER) && !u.startsWith(SERVER.replace(/^http/, 'ws')))) throw new Error('Unexpected web addresses in the game: ' + out.join(', '));
 if (/(?:src|href)="\//.test(h)) throw new Error('A file is loaded with an absolute path, which game sites do not allow');
 
 // ---- write the upload ----
@@ -122,5 +162,5 @@ const src = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), mit = /Copyri
 fs.writeFileSync(path.join(OUT, 'LICENSES.txt'), 'Overtake uses these free works.\n\n== Track layouts: based on the open circuit data by Tomislav Bacinger, MIT licence ==\n\n' + mit[0] +
   '\n== three.js, MIT licence ==\n\n' + fs.readFileSync(path.join(MOD, 'three/LICENSE'), 'utf8') + '\n== Titillium Web font, SIL Open Font License ==\n\n' + fs.readFileSync(path.join(F, 'LICENSE'), 'utf8') +
   '\n== People ==\n\nBodies, faces, skin and hair are from MakeHuman (makehumancommunity.org), CC0 public domain.\n\n== Race engineer ==\n\nA computer voice made with Kokoro-82M by hexgrad, Apache License 2.0 (apache.org/licenses/LICENSE-2.0).\n');
-const zip = path.join(DIST, 'overtake-game-site.zip'); fs.rmSync(zip, { force: true }); execFileSync('zip', ['-q', '-r', '-9', '-X', zip, '.'], { cwd: OUT });
+const zip = path.join(DIST, CRAZY ? 'overtake-crazygames.zip' : 'overtake-game-site.zip'); fs.rmSync(zip, { force: true }); execFileSync('zip', ['-q', '-r', '-9', '-X', zip, '.'], { cwd: OUT });
 console.log(`Built ${zip} (${(fs.statSync(zip).size / 1e6).toFixed(1)} MB), online play ${ONLINE ? 'through ' + SERVER : 'off'}`);
