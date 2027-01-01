@@ -1174,7 +1174,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 6';
+const VERSION='1 Jan, version 7';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3688,7 +3688,7 @@ function tailLight(c,dt){const m=c.m,want=G.replay||c.v<1?(c.in.brk>0.2&&c.v>1?2
  const q=c.tl2,rain=G.rain>0.1,d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z),s=c===P?0.5:(q===2?0.95:q===1?0.7:0.42)*(q?clamp(d/20,1,7):1);
  m.rl.material.color.setHex(q===2?0xe81207:q===1?0xe88c00:rain?0xb00808:0x260000);
  m.rlGlow.visible=q>0||rain;m.rlGlow.scale.set(s,s,1);m.rlGlow.material.color.setHex(q===1?0xffa010:0xff2020);const mp=q===1?texGlowW:texGlow;if(m.rlGlow.material.map!==mp)m.rlGlow.material.map=mp;m.rlGlow.material.opacity=q===2?0.85:q===1?0.72:0.45;
- if(m.rlRef){m.rlRef.visible=G.wet>0.15&&m.rlGlow.visible;m.rlRef.material.opacity=G.wet*(q===2?1:0.5)}}
+ if(m.rlRef){m.rlRef.visible=G.wet>0.15&&m.rlGlow.visible;m.rlRef.material.opacity=G.wet*(q===2?0.55:0.3)}}
 // The body rides on springs: the nose dips under braking, the tail squats on the power, it leans out of corners and shakes over
 // kerbs and bumps, while the wheels stay on the road. Only for show: nothing here touches how the car drives.
 function ride(c,m,dt){const q=m.sp||(m.sp={p:0,r:0,y:0,vp:0,vr:0,vy:0,v:c.v,h:c.h,a:0,l:0,t:0,o:[0,0,0,0]}),still=c.pit||c.slide||c.wOff;
