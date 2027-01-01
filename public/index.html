@@ -2808,7 +2808,7 @@ function padMenu(){if(padBlocked||!navigator.getGamepads)return;let L;try{L=navi
 addEventListener('keydown',()=>{RC.dev='key'});$('touch').addEventListener('pointerdown',()=>{RC.dev='touch'});
 let padBlocked=false; // some embedded previews forbid controllers: then play with keyboard/touch only
 // the target speed table for your car (also drives the racing line colours)
-function playerVT(c){return vtFor(tyreGrip(c)*c.spec.grip*[1.1,1.05,1][S.assist|0])}
+function playerVT(c){return vtFor(tyreGrip(c)*c.spec.grip*[1.1,1.05,1.008][S.assist|0])}
 // braking assist (Easy and Medium) and steering assist along the racing line (Easy)
 function assistInput(c,dt){const A=S.assist|0;c.aBrk=false;if(A===2||G.state!=='race'||c.inLane||c.surf>=2||G.mode==='demo')return;const I=c.in,v=c.v,n=T.n,vt=playerVT(c);
  let tv=1e9;for(let k=0;k<6;k++)tv=Math.min(tv,vt[(c.idx+k)%n]);const over=v-tv-(A===0?1.2:7);
@@ -2883,9 +2883,9 @@ function physics(c,dt){
  // too much throttle in a corner spins the rear wheels and too much brake with the wheel turned locks the fronts
  const use=Math.min(1,c.latA/Math.max(lat,1)),trac=13*gm*tg+1,help=me?AS:0,hk=help===2&&RC.dev!=='pad'?0.75:1;let over=0; // keys and touch can't do half a pedal, so they get a little more forgiveness
  let a=0;
- if(thr>0){const want=Math.min(trac*(0.35+0.65*thr),pw/Math.max(v,1)),has=trac*shareT(use);over=v>5?Math.max(0,want-has)/trac:0;a+=Math.min(want,has)*(1-0.3*over*[0,0.3,1][help]*hk)}
+ if(thr>0){const want=Math.min(trac*(0.35+0.65*thr),pw/Math.max(v,1)),has=trac*shareT(use);over=v>5?Math.max(0,want-has)/trac:0;a+=Math.min(want,has)*(1-0.2*over*[0,0.3,1][help]*hk)}
  c.wspin=over*[0,0.3,1][help]*hk;if(!me&&c.err&&c.err.k==='snap'&&v>8)c.wspin=0.3; // a rival catching a slide
- {const lk=help===2&&I.brk>0.9&&(Math.abs(I.steer)>0.5&&use>0.45||!isWetTyre(c.ty.c)&&wetAt(c)>0.25)&&vf>10&&vf<75&&c.surf<2;c.lockT=lk?(c.lockT||0)+dt:0;c.lock=c.lockT>0.15/hk;if(help)lat*=1-[0,0.08,0.24][help]*hk*I.brk*I.brk-(c.lock?0.12*hk:0);if(c.lock)c.ty.wear=Math.min(1,c.ty.wear+dt*0.006)}
+ {const lk=help===2&&I.brk>0.9&&(Math.abs(I.steer)>0.5&&use>0.45||!isWetTyre(c.ty.c)&&wetAt(c)>0.25)&&vf>10&&vf<75&&c.surf<2;c.lockT=lk?(c.lockT||0)+dt:0;c.lock=c.lockT>0.15/hk;if(help)lat*=1-[0,0.08,0.2][help]*hk*I.brk*I.brk-(c.lock?0.12*hk:0);if(c.lock)c.ty.wear=Math.min(1,c.ty.wear+dt*0.006)}
  if(thr<=0.15&&I.brk<=0.05&&harv>0)a-=harv/Math.max(v,8);
  if(G.vsc>0&&!c.sim&&v>vscLim(c.idx)+2)a-=4;
  if(c.inLane&&v>PIT.LIM+0.5)a-=Math.min(24,(v-PIT.LIM)*3);
@@ -2918,7 +2918,7 @@ function physics(c,dt){
 const lerpN=(a,b,t)=>a+(b-a)*t;
 // full steering lock at speed v: about what the tyres can turn into cornering force (lat, m/s²), with a little extra
 // extra grip: your assist level for you, the difficulty for the bots
-function gripMul(c){return c.gm!=null?c.gm:(c.isP&&!c.ai&&!c.remote?[1.1,1.05,1][S.assist|0]:1)}
+function gripMul(c){return c.gm!=null?c.gm:(c.isP&&!c.ai&&!c.remote?[1.1,1.05,1.008][S.assist|0]:1)}
 function steerMax(v,lat){return Math.min(0.42/(1+v/24),Math.atan(lat*WB/Math.max(v*v,1))*1.3+0.006)}
 function crossed(prev,cur,mark){const n=T.n;let d=cur-prev;if(d<-n/2)d+=n;if(d<=0||d>n/2)return false;const m=((mark-prev)%n+n)%n;return m>0&&m<=d}
 function lapSector(c){const n=T.n;const Lc=Math.floor(c.prog/n);if(Lc>c.done){c.done=Lc;lapEvent(c)}
