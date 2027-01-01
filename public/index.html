@@ -43,7 +43,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 body.cockpit #dash{display:none}
 #lens{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;display:none}
 .cb{position:fixed;left:0;right:0;height:0;background:#000;z-index:8;transition:height .5s;pointer-events:none}#cineT{top:0}#cineB{bottom:0}body.cine .cb{height:10vh}
-body.cine #pitO{top:auto;bottom:calc(10vh + 16px);right:50%;transform:translateX(50%);text-align:center}body.cine #pitT{top:calc(10vh + 10px);right:50%;transform:translateX(50%);width:auto}
+body.cine #pitO{top:auto;bottom:176px;right:50%;transform:translateX(50%);text-align:center}body.cine #pitT{top:calc(10vh + 10px);right:50%;transform:translateX(50%);width:auto}
 @media(max-width:760px){#pitO{top:300px;right:8px;max-width:200px;font-size:14px!important}#pitT{top:380px;right:8px;width:200px}}
 body.cine #tower,body.cine #dash,body.cine #map,body.cine #dmg,body.cine #hudBtns,body.cine #timing{opacity:0;transition:opacity .4s}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -656,6 +656,7 @@ body.phone .toast,body.phone #toast{transform:scale(.5);transform-origin:top cen
 #rotHint b{font-size:56px}
 body.phone #pitT{right:auto!important;left:12px!important;bottom:auto!important;top:136px!important;transform:scale(.8)!important;transform-origin:top left}
 body.phone #pitO{transform:scale(.7);transform-origin:top right;top:104px!important}
+body.phone.cine #pitO{top:auto!important;bottom:calc(23vh + 16px);transform:translateX(50%) scale(.7);transform-origin:bottom center}
 body.phone #radio{transform:scale(.75);transform-origin:top right}
 body.phone #tvTitle{left:16px!important;bottom:14px!important;transform:scale(.45);transform-origin:bottom left}
 body.phone .tvbug{top:8px!important;transform:scale(.7);transform-origin:top left}
@@ -765,6 +766,7 @@ body.phone #msg{font-size:20px!important;top:17%!important}body.phone #msg small
 #dmg{position:absolute;right:14px;bottom:72px;width:58px;height:96px;background:var(--panel);border-radius:8px;padding:4px}
 #pitO{position:absolute;top:196px;right:14px;max-width:250px;background:var(--panel);border-radius:3px;padding:8px 12px;text-align:left;font-size:16px!important;font:700 22px/1.2 "Titillium Web",sans-serif;font-variant-numeric:tabular-nums}
 #pitO b{display:block;font:700 15px/1.2 "Titillium Web",sans-serif;color:#ffb020}
+#pitO small{display:block;margin-top:2px;font:600 13px/1.3 "Titillium Web",sans-serif;color:var(--muted)}
 #timing .box span{color:#ffb020;font-weight:700}
 #tower .r u{text-decoration:none;background:#ffb020;color:#2a1a00;border-radius:3px;padding:0 3px;font-size:10px;line-height:12px}
 #tower .r.out{opacity:.5}
@@ -1150,7 +1152,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 7';
+const VERSION='1 Jan, version 8';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -2655,7 +2657,7 @@ function fullIdx(c){let b=1e18,bi=0;for(let i=0;i<T.n;i++){const dx=c.x-T.px[i],
 function placeAt(c,i,lat,back,v){c.idx=i;c.x=T.px[i]+T.nx[i]*lat;c.z=T.pz[i]+T.nz[i]*lat;c.h=Math.atan2(T.tx[i],T.tz[i]);c.vx=Math.sin(c.h)*v;c.vz=Math.cos(c.h)*v;c.prog=-Math.round(back/T.ds);c.pf=c.prog;c.done=-1;c.sk=Math.floor(c.prog/(T.n/NSEC))}
 
 function setupSession(mode,grid,mp){
- clearCars();skidClear();clearDebris();G.mode=mode;G.vsc=0;G.vscEnd=false;G.quali=false;G.qTime=null;G.resFn=null;hlReset();radioT=0;radioReset();G.wxCall=0;G.replay=null;G.lastRadio={};G.newPB=false;refreshPlayerTeam();document.body.classList.remove('cine','intro','cockpit');G.intro=null;G.outro=null;G.earned=null;G.statsDone=false;$('tv').classList.add('hide');$('fin').classList.add('hide');$('confetti').innerHTML='';G.pitCam=null;G.boxBusy=TEAMS.map(()=>null);G.time=0;G.flag=false;G.order=[];G.fastest=null;G.rec=[];G.recT=0;G.lapList=[];G.resT=null;G.wrongT=0;
+ clearCars();skidClear();clearDebris();G.mode=mode;G.vsc=0;G.vscEnd=false;G.quali=false;G.qTime=null;G.resFn=null;hlReset();radioT=0;radioReset();G.wxCall=0;G.replay=null;G.lastRadio={};G.newPB=false;refreshPlayerTeam();document.body.classList.remove('cine','intro','cockpit');G.intro=null;G.outro=null;G.earned=null;G.statsDone=false;$('tv').classList.add('hide');$('fin').classList.add('hide');$('confetti').innerHTML='';G.pitCam=null;G.pitBrk=null;G.boxBusy=TEAMS.map(()=>null);G.time=0;G.flag=false;G.order=[];G.fastest=null;G.rec=[];G.recT=0;G.lapList=[];G.resT=null;G.wrongT=0;
  rngS=(Date.now()%100000)+1;G.mp=mp||null;G.raceId=mp?mp.id:null;if(mp)rngS=(Math.abs(mp.seed|0)%2147483646)+1;
  if(mode==='tt'){
   applyProfile();P=newCar(TEAMS[PT],'You',profCode(),true);G.cars.push(P);placeAt(P,(T.n-Math.round(180/T.ds))%T.n,0,180,62);P.lapStart=0;P.soc=4;
@@ -2758,6 +2760,8 @@ function readInput(dt){
 function tryAero(){if(!playing())return;if(G.vsc>0){toast('VSC','Straight Mode disabled',0.8);return}if(P.sm){P.sm=false;return}if(T.drs[P.idx]&&P.in.brk<0.3){P.sm=true;au.click()}else toast('NOT A STRAIGHT','Straight Mode only on the green zones',0.9)}
 function tryOvt(){if(!playing())return;if(P.ovtOn){P.ovtOn=false;return}if(P.ovtOK&&P.ovtE>0){P.ovtOn=true;au.click();toast('OVERTAKE','',0.7)}else toast('OVERTAKE UNAVAILABLE','Be within 1s at the detection point',1)}
 function pickTyre(k){if(!P||G.mode==='demo'||G.state!=='race'||G.paused||P.fin||!(P.box||P.inCx||P.autoPit))return;G.nextTyre=k;toast('NEXT TYRES: '+TYRES[k].n.toUpperCase(),'',0.9)}
+// where to brake for the pit road, in metres from the start line: a little before it splits off, and earlier in the wet
+const pitBrakeAt=()=>PIT.E0-15-45*(G.wet||0);
 function toggleBox(){if(!playing()||P.pit||P.dnf)return;if(!T.pitSide){toast('NO PIT LANE','',1);return}P.box=!P.box;if(P.box)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));toast(P.box?'BOX THIS LAP':'BOX CANCELLED',P.box?'Pit road on the '+(T.pitSide>0?'left':'right')+', before the final straight. '+(RC.dev==='touch'?'Tap your tyres':'Tyres: 1–5'):'',1.8);voSay(P.box?'box':'stayout')}
 
 /* ---------- physics ---------- */
@@ -3113,8 +3117,8 @@ function mateInPit(c){return c!==P&&G.laps-(c.done+1)>1&&!Math.max(...c.D.pun)&&
 function boxTaken(c){const t=teamIdx(c);if(G.boxBusy[t]&&G.boxBusy[t]!==c)return true;const d=relD(c.idx),bd=PIT.BOXES[t],i=G.cars.indexOf(c);
  return G.cars.some((m,j)=>{if(m===c||m.team!==c.team||!m.pitMode||m.dnf||m.remote||m.air)return false;const e=relD(m.idx);return m.served?e>bd-1&&e<bd+9:e>PIT.E0&&e<bd+4&&(e>d||(e===d&&j<i))})}
 function startService(c){const t=teamIdx(c),bp=boxPoint(t),rem=Math.max(1,G.laps-(c.done+1));c.pitTyre=(c===P&&(!c.ai||c.autoPit)&&G.nextTyre)||chooseTyre(c,rem);
- const stop=2.2+Math.random()*0.8+((c.D.fw[0]+c.D.fw[1])>0.3?6:0)+(c.D.rw>0.3?9:0);
- c.pit={t:stop,stop,bp,team:t,ox:c.x-bp.x,oz:c.z-bp.z,oh:Math.atan2(Math.sin(c.h-bp.h),Math.cos(c.h-bp.h))};G.boxBusy[t]=c;c.vx=c.vz=0;c.v=c.vf=0;c.steer=0;c.sm=false;c.ovtOn=false;c.boost=false;c.stops++;
+ const fixF=(c.D.fw[0]+c.D.fw[1])>0.3?6:0,fixR=c.D.rw>0.3?9:0,stop=2.2+Math.random()*0.8+fixF+fixR;
+ c.pit={t:stop,stop,fix:fixF&&fixR?'New front and rear wings':fixF?'New front wing':fixR?'New rear wing':'',fixT:fixF+fixR,bp,team:t,ox:c.x-bp.x,oz:c.z-bp.z,oh:Math.atan2(Math.sin(c.h-bp.h),Math.cos(c.h-bp.h))};G.boxBusy[t]=c;c.vx=c.vz=0;c.v=c.vf=0;c.steer=0;c.sm=false;c.ovtOn=false;c.boost=false;c.stops++;
  if(c===P&&(!c.ai||c.autoPit))toast('PIT STOP','',0.8)}
 function pitServe(c,dt){const p=c.pit;p.t-=dt;const w=Math.pow(Math.max(0,1-(p.stop-p.t)/0.3),2);c.x=p.bp.x+p.ox*w;c.z=p.bp.z+p.oz*w;c.h=p.bp.h+p.oh*w;c.vx=c.vz=0;c.v=c.vf=0;c.in.thr=0.25;c.in.brk=0;c.spin+=0;
  if(p.t<=0){c.D.fw=[0,0];c.D.rw=0;c.D.pun=[0,0,0,0];c.soc=Math.max(c.soc,1);c.dmgDirty=true;setCompound(c,c.pitTyre||'M',0.55);G.boxBusy[p.team]=null;c.pit=null;c.served=true;c.box=false;
@@ -3444,10 +3448,14 @@ function hud(dt){
  if(radioT>0){radioT-=dt;if(radioT<=0)$('radio').classList.remove('show')}
  const pt=$('pitT');if((P.box||(P.inCx&&!P.served))&&!P.pit&&(!P.ai||P.autoPit)&&!P.served){if(!G.nextTyre)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));pt.classList.toggle('hide',G.tyrePick===P);pt.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===G.nextTyre))}else pt.classList.add('hide');
  const po=$('pitO'),dcP=T.pitSide?relD(P.idx):0;let pm='';
- if(P.pit)pm=`<b>PIT STOP</b>${Math.max(0,P.pit.t).toFixed(1)}s`;
+ if(P.pit)pm=`<b>PIT STOP</b>${Math.max(0,P.pit.t).toFixed(1)}s`+(P.pit.fix?`<small>${P.pit.fix}: +${P.pit.fixT}s</small>`:'');
  else if(P.autoPit)pm=`<b>PIT LANE · AUTOPILOT</b>`+(P.served?'Heading for the pit exit':`${Math.round(Math.max(0,PIT.BOXES[teamIdx(P)]-dcP))} m to the ${P.team.name} box · ${Math.round(P.v*3.6)} km/h`);
  else if(P.inLane)pm=`<b>PIT LANE · 80 KM/H</b>`+(P.served?'Exit at the end of the lane':`Your box is ${Math.round(PIT.BOXES[teamIdx(P)]-dcP)} m ahead — stop in the ${P.team.name} colours`);
- else if(P.box&&!P.ai&&T.pitSide&&dcP>PIT.E0-350&&dcP<PIT.E0+20)pm=`<b>BOX BOX</b>Pit entry in ${Math.max(0,Math.round(PIT.E0-dcP))} m — keep ${T.pitSide>0?'left':'right'}`;
+ else if(P.box&&!P.ai&&T.pitSide&&dcP>PIT.E0-350&&dcP<pitGate()){const sd=T.pitSide>0?'left':'right',br=pitBrakeAt(),fast=P.v>(po.slow?48:40)-10*(G.wet||0); // slow enough already: the autopilot does the rest of the braking
+  // the AI cars stay flat out until here too: slowing down for the whole run-up is what used to cost the most time
+  if(dcP<br)po.slow=false,pm=`<b>BOX BOX</b>Pit entry in ${Math.round(br-dcP)} m<small>Race speed until then, keep ${sd}</small>`;
+  else{po.slow=!fast;pm=`<b>BOX BOX</b>${fast?'Brake now':'Turn in'}<small>Pit road on the ${sd}</small>`;
+   if(fast&&G.pitBrk!==P.done){G.pitBrk=P.done;if(!G.lesson)toast('BRAKE NOW','Pit road on the '+sd,1)}}}
  if(pm){po.classList.remove('hide');po.innerHTML=pm}else po.classList.add('hide');
  lightsEl.classList.toggle('hide',G.state!=='lights'||!!G.intro);
  if(G.state==='lights'){lampEls.forEach((e,i)=>e.querySelectorAll('i').forEach(x=>x.classList.toggle('on',i<G.litN)));if(G.litN!==G.lastLit){if(G.litN>0)au.beep(false);G.lastLit=G.litN}}
