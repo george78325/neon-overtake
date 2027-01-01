@@ -505,7 +505,7 @@ body.photo #hud,body.photo #touch,body.photo #tv{display:none!important}
 #chatFeed .cm{display:inline-block;max-width:100%;margin-top:4px;padding:5px 9px;border-radius:8px;background:rgba(10,8,18,.72);border-left:3px solid var(--cyan);text-shadow:0 1px 2px #000}
 #chatBar{pointer-events:auto;margin-top:6px}#chatBar input{width:100%;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--cyan);background:rgba(10,8,18,.92);color:#fff;font-size:15px;box-shadow:var(--glowC)}
 #chatBtn{pointer-events:auto;margin-top:6px;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid rgba(0,229,255,.5);background:rgba(10,8,18,.7);color:#dffcff;font-weight:800;font-size:13px}
-body.cine #chatHud,body.photo #chatHud{display:none}body.touch #chatHud{bottom:150px}body.touch #chatBtn span{display:none}#mp.inp .pn{display:flex;flex-direction:column}#mp.inp .pn>*{flex:none}#mp.inp .pn>h2{order:-2}#mp.inp #mpLobby{order:-1;margin-bottom:22px}
+body.cine #chatHud,body.photo #chatHud{display:none}body.touch #chatHud{bottom:150px}body.touch #chatBtn span{display:none}#mp.inp .pn{display:flex;flex-direction:column}#mp.inp .pn>*{flex:none}#mpWait:has(+#mpLate:not(.hide)){display:none}#mp.inp .pn>h2{order:-2}#mp.inp #mpLobby{order:-1;margin-bottom:22px}
 @media(max-width:640px){#chatHud{bottom:210px}}
 /* spectating */
 #specBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:26;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(10,8,18,.86);border:1px solid var(--cyan);box-shadow:var(--glowC);max-width:96vw;flex-wrap:wrap;justify-content:center}
@@ -989,7 +989,7 @@ body.intro #lights,body.intro #msg,body.intro #touch,body.watching #timing,body.
 #lsnW{display:block;min-height:0;font-size:13px;font-weight:700;color:#ffd21a;margin-top:3px}#lsnW:empty{display:none}
 .lsnbt{display:flex;justify-content:center;gap:8px;margin-top:8px}.lsnbt button{pointer-events:auto;min-height:36px;padding:0 14px;border-radius:9px;border:1px solid #3a3e52;background:#1b1e2b;font-weight:700;font-size:14px}
 body.lesson #tower,body.lesson #timing,body.lesson #sessT,body.lesson #pitT,body.lesson #dmg,body.lesson #bCam{display:none!important}
-body.lesson #msg{top:46%!important}body.lesson.touch #hudBtns{left:auto!important;right:10px!important;top:10px!important;transform:none!important}
+body.lesson #msg{top:46%!important}body.rush.touch #hudBtns{right:auto!important;left:10px!important;top:10px!important;transform:none!important}body.lesson.touch #hudBtns{left:auto!important;right:10px!important;top:10px!important;transform:none!important}
 #touch button.lsnk{background:#ffd21a;color:#10121a;animation:lsnk .6s infinite alternate}@keyframes lsnk{to{box-shadow:0 0 0 7px rgba(255,210,26,.45)}}
 body.phone #lsn{width:min(430px,calc(100vw - 190px));padding:6px 12px 8px;border-radius:11px}body.phone #lsnC{display:none}body.phone #lsnT{font-size:18px;margin:0 0 1px}body.phone #lsnX{font-size:14px;line-height:1.4}body.phone #lsn kbd{font-size:13px;padding:0 6px}body.phone #lsnW{font-size:12px;margin-top:1px}body.phone .lsnbt{margin-top:5px}body.phone .lsnbt button{min-height:32px;font-size:13px}body.phone.lesson #msg{top:54%!important}
 #lsnAsk,#lsnEnd{z-index:79}#lsnAsk .card,#lsnEnd .card{width:min(520px,100%)}#lsnAsk .card p,#lsnEnd .card p{font-size:17px;line-height:1.45;color:#d3d7e2;margin:8px 0 0}
@@ -2627,9 +2627,9 @@ const simCache={};
 function simRefLap(){const key=S.track+'-'+(G.wet>0.62?'W':G.wet>0.28?'I':'D');if(simCache[key])return simCache[key];
  const sv={cars:G.cars,time:G.time,P,mode:G.mode,vsc:G.vsc};
  const c=newCar(TEAMS[0],'Sim','SIM',false,true);c.sim=true;c.spec=DEFSPEC;c.skill=1;setCompound(c,G.wet>0.28?chooseTyre(c,1):'S',1);
- G.sim=true;G.cars=[c];P=null;G.mode='sim';G.vsc=0;placeAt(c,(T.n-Math.round(180/T.ds))%T.n,0,180,62);G.time=0;let t0=null,res=90;
+ const rs0=rngS,mr0=Math.random;rngS=20261;Math.random=rnd;/* the same lap on every device: Daily Rush targets must match for everyone */G.sim=true;G.cars=[c];P=null;G.mode='sim';G.vsc=0;placeAt(c,(T.n-Math.round(180/T.ds))%T.n,0,180,62);G.time=0;let t0=null,res=90;
  for(let i=0;i<120*180;i++){G.time+=1/120;ai(c,1/120);physics(c,1/120);trackUpd(c);if(c.done===0&&t0==null)t0=G.time;if(c.done>=1){res=G.time-t0;break}}
- G.cars=sv.cars;G.time=sv.time;P=sv.P;G.mode=sv.mode;G.vsc=sv.vsc;G.sim=false;return simCache[key]=res}
+ G.cars=sv.cars;G.time=sv.time;P=sv.P;G.mode=sv.mode;G.vsc=sv.vsc;G.sim=false;rngS=rs0;Math.random=mr0;return simCache[key]=res}
 function qualiField(){const ref=simRefLap(),base=[0.86,0.935,0.985][S.diff],rows=[];
  const perf=s=>0.6*s.grip+0.4*Math.cbrt(s.pw*Math.pow(s.ers,0.4)/s.cd);
  TEAMS.forEach((t,ti)=>{if(ti!==PT)[0,1].forEach(q=>{const i=ti*2+q;if(XS&&XS.skip===i)return;const nm=DRIVERS[i],tal=TALENT[nm]||0,sk=Math.min(1,base+0.035*tal);rows.push({name:nm,team:t,t:ref/(Math.pow(sk,0.85)*Math.sqrt(1+0.1*tal)*perf(t.car.s))*(1+(rnd()-.5)*0.012)})})});
