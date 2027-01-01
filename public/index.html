@@ -651,7 +651,7 @@ body.phone #tL{left:8px;bottom:8px;width:calc(96px*var(--ph,1));height:calc(112p
 body.phone #tR{left:calc(16px + 96px*var(--ph,1));bottom:8px;width:calc(96px*var(--ph,1));height:calc(112px*var(--ph,1));font-size:26px}
 body.phone #tG{right:8px;bottom:8px;width:calc(108px*var(--ph,1));height:calc(128px*var(--ph,1));font-size:20px}
 body.phone #tB{right:calc(16px + 108px*var(--ph,1));bottom:8px;width:calc(96px*var(--ph,1));height:calc(112px*var(--ph,1));font-size:17px}
-body.phone #tA,body.phone #tE,body.phone #tO,body.phone #tX{width:56px!important;height:34px!important;font-size:11px!important;border-radius:3px!important;bottom:calc(16px + 128px*var(--ph,1))!important;top:auto!important;left:auto!important}
+body.phone #tA,body.phone #tE,body.phone #tO,body.phone #tX{width:56px!important;height:34px!important;font-size:11px!important;border-radius:9px!important;bottom:calc(16px + 128px*var(--ph,1))!important;top:auto!important;left:auto!important}
 body.phone #tA{right:8px!important}body.phone #tO{right:70px!important}body.phone #tE{right:132px!important}body.phone #tX{right:194px!important}
 
 body.phone .toast,body.phone #toast{transform:scale(.5);transform-origin:top center}
@@ -3648,8 +3648,10 @@ function slideEnd(c){c.pose={r:c.slide.r,p:c.slide.p,y:c.slide.y};c.slide=null;c
 const camLag=k=>1/60/(Math.exp(k/60)-1); // how far behind, in seconds, the camera trails at 60 pictures a second
 // Lobby: aim at the middle of the part of the screen the panel leaves free, so the cars aren't hidden behind it
 let lobOff=0;
-function lobbyView(){if(G.studio||G.showcase){lobOff=0;return}const W=innerWidth,H=innerHeight,on=G.mode==='demo'&&!G.replay&&!$('menu').classList.contains('hide'),el=on&&$('menu').querySelector('.pn'),pw=el?el.offsetWidth:0,want=pw&&pw<W*0.85?pw:0;
- if(want)cam.setViewOffset(W,H,-want/2,0,W,H);else if(lobOff)cam.clearViewOffset();lobOff=want}
+const LOB_P=['#menu .pn','#mp .pn','#crP'];
+function lobbyView(){if(G.studio||G.showcase){lobOff=0;return}const W=innerWidth,H=innerHeight;let want=0;
+ if(G.mode==='demo'&&!G.replay)for(const s of LOB_P){const e=document.querySelector(s);if(e&&e.offsetWidth>want)want=e.offsetWidth}
+ if(want>W*0.85)want=0;if(want)cam.setViewOffset(W,H,-want/2,0,W,H);else if(lobOff)cam.clearViewOffset();lobOff=want}
 // point the camera at something and remember where that is: on a hilly track both ends get lifted by different amounts afterwards
 // Trackside TV camera: of a few places ahead of the car, on both sides, the one that sees most of its run without a barrier, a building or a hill in between
 function tvSpot(c){const n=T.n,hill=typeof hOnNow==='function'&&hOnNow(),H=(x,z)=>hill?hAt(x,z):0;let best=null,bs=-1;
