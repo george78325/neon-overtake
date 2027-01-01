@@ -500,11 +500,11 @@ body.photo #hud,body.photo #touch,body.photo #tv{display:none!important}
 .invpop button{flex:1;min-height:40px;border-radius:9px;border:0;font-weight:800;background:#262833}.invpop .pri{background:linear-gradient(90deg,#ff2bd6,#8a3bff)}
 .chatlog{max-height:180px;min-height:60px;overflow-y:auto;padding:8px 10px;border-radius:10px;background:#100e1a;border:1px solid #2a2440;margin-bottom:6px;font-size:14px}
 .cm{padding:2px 0;line-height:1.35;word-wrap:break-word}.cm b{font-weight:800;margin-right:4px}.cm.me{opacity:.85}
-#chatHud{position:fixed;left:14px;bottom:150px;z-index:25;width:min(360px,70vw);pointer-events:none}
+#chatHud{position:fixed;left:14px;bottom:212px;z-index:25;width:min(360px,70vw);pointer-events:none}
 #chatFeed .cm{display:inline-block;max-width:100%;margin-top:4px;padding:5px 9px;border-radius:8px;background:rgba(10,8,18,.72);border-left:3px solid var(--cyan);text-shadow:0 1px 2px #000}
 #chatBar{pointer-events:auto;margin-top:6px}#chatBar input{width:100%;min-height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--cyan);background:rgba(10,8,18,.92);color:#fff;font-size:15px;box-shadow:var(--glowC)}
 #chatBtn{pointer-events:auto;margin-top:6px;min-height:34px;padding:0 12px;border-radius:9px;border:1px solid rgba(0,229,255,.5);background:rgba(10,8,18,.7);color:#dffcff;font-weight:800;font-size:13px}
-body.cine #chatHud,body.photo #chatHud{display:none}
+body.cine #chatHud,body.photo #chatHud{display:none}body.touch #chatHud{bottom:150px}body.touch #chatBtn span{display:none}#mp.inp .pn{display:flex;flex-direction:column}#mp.inp .pn>*{flex:none}#mp.inp .pn>h2{order:-2}#mp.inp #mpLobby{order:-1;margin-bottom:22px}
 @media(max-width:640px){#chatHud{bottom:210px}}
 /* spectating */
 #specBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:26;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:rgba(10,8,18,.86);border:1px solid var(--cyan);box-shadow:var(--glowC);max-width:96vw;flex-wrap:wrap;justify-content:center}
@@ -916,7 +916,7 @@ body.touch #hudBtns{top:auto;bottom:auto;right:auto;left:50%;transform:translate
 @keyframes flash{0%{opacity:.85}100%{opacity:0}}
 @keyframes slideR{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-body.intro #lights,body.intro #msg{display:none}
+body.intro #lights,body.intro #msg,body.intro #touch,body.watching #timing,body.watching #dash{display:none!important}
 #fin{position:fixed;left:0;right:0;top:calc(10vh + 6px);z-index:16;pointer-events:none;display:flex;flex-direction:column;align-items:center;font-family:"Titillium Web",sans-serif}
 #fin.hide{display:none}
 #fin .chq{width:100%;height:34px;background:conic-gradient(#fff 0 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/34px 34px;animation:chq 1.2s linear infinite,wipe .6s ease-out both;box-shadow:0 6px 24px rgba(0,0,0,.4)}
@@ -1037,7 +1037,7 @@ body.phone #lsn{width:min(430px,calc(100vw - 190px));padding:6px 12px 8px;border
 <div id="tagHud" class="hide"><div class="tgtop"><b id="tgTime">3:00</b><div id="tgState"></div></div><div id="tgList"></div><canvas id="tgMap" width="170" height="170"></canvas><div id="tgArrow" class="hide"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4 L86 74 L50 56 L14 74 Z"/></svg><span id="tgArrowT"></span></div></div>
 <div id="crashBar" class="hide"><b>RETIRED</b><span>Too much damage to continue</span><button id="crashSkip">Skip ▸</button></div>
 <div id="offHint"><kbd>R</kbd> to respawn on track<small>Or tap here</small></div>
-<div id="chatHud" class="hide"><div id="chatFeed"></div><div id="chatBar" class="hide"><input id="chatIn" maxlength="120" placeholder="Message everyone · Enter to send · Esc to close" autocomplete="off"></div><button id="chatBtn">💬 Chat (T)</button></div>
+<div id="chatHud" class="hide"><div id="chatFeed"></div><div id="chatBar" class="hide"><input id="chatIn" maxlength="120" placeholder="Message everyone · Enter to send · Esc to close" autocomplete="off"></div><button id="chatBtn">💬 Chat<span> (T)</span></button></div>
 <div id="hub" class="ov hide"><div class="card hubc"><button class="x" id="hubX" aria-label="Close">✕</button><h2 id="hubTitle">Driver hub</h2>
  <div class="chips" id="hubTabs"><button data-t="chal">Challenges</button><button data-t="ach">Badges</button><button data-t="stats">Stats &amp; rival</button><button data-t="lb">Online rating</button></div><div id="hubBody"></div></div></div>
 <div id="results" class="ov hide"><div class="card"><h2 id="resT">Results</h2><p id="resS"></p><div id="resTbl"></div><div class="btns" id="resBtns"></div></div></div>
@@ -3904,7 +3904,7 @@ function showResults(refresh){
    if(ch.round>=NR){const me=ds.findIndex(d=>d[0]==='You')+1;$('resT').textContent=me===1?'World Champion!':'Season complete — P'+me+' overall'}}
   if(!refresh&&!G.statsDone&&P&&G.mode==='race'){G.statsDone=true;const pf=profile();if(pf){const S2=pf.stats||(pf.stats={races:0,wins:0,podiums:0,poles:0,best:0});const pos=P.dnf?0:st.indexOf(P)+1;S2.races++;if(pos===1)S2.wins++;if(pos&&pos<=3)S2.podiums++;if(pos&&(!S2.best||pos<S2.best))S2.best=pos;store.set('profile',pf);renderDriver()}}
   $('resTbl').innerHTML=html;$('resTbl').classList.toggle('anim',!refresh);if(refresh)$('resTbl').querySelectorAll('.pod').forEach(e=>e.style.animation='none');
-  if(G.mp)setBtns(MP.host?[['mprestart','Restart race',1],['lobby','Back to lobby'],['highlights','Watch highlights']]:[['lobby','Back to lobby',1],['highlights','Watch highlights']]);else setBtns(champ?(champ[0].round>=NR?[['newseason','New season',1],['highlights','Watch highlights'],['menu','Lobby']]:[['next','Next round: '+TRACKS[champ[0].round%NR].name,1],['highlights','Watch highlights'],['menu','Lobby']]):[['again','Race again',1],['highlights','Watch highlights'],['menu','Lobby']]);
+  if(G.mp)setBtns(MP.host?[['mprestart','Race again',1],['lobby','Back to lobby'],['highlights','Watch highlights']]:[['lobby','Back to lobby',1],['highlights','Watch highlights']]);else setBtns(champ?(champ[0].round>=NR?[['newseason','New season',1],['highlights','Watch highlights'],['menu','Lobby']]:[['next','Next round: '+TRACKS[champ[0].round%NR].name,1],['highlights','Watch highlights'],['menu','Lobby']]):[['again','Race again',1],['highlights','Watch highlights'],['menu','Lobby']]);
  }else{$('resT').textContent='Session complete';$('resS').textContent=TRACKS[S.track].name+' · personal best '+fmt(store.get('pb-'+S.track))+' · +'+earned.toLocaleString()+' credits';
   $('resTbl').innerHTML=G.lapList.length?'<table><thead><tr><th>Lap</th><th>Time</th><th></th></tr></thead><tbody>'+G.lapList.map((l,i)=>`<tr><td>${i+1}</td><td>${fmt(l.t)}</td><td>${l.valid?'':'Deleted'}</td></tr>`).join('')+'</tbody></table>':'<p>No completed laps.</p>';
   setBtns([['again','Go again',1],['highlights','Watch highlights'],['menu','Lobby']])}
@@ -3914,7 +3914,7 @@ function showResults(refresh){
 function introStart(){if(G.mode!=='race'||!P)return;G.intro={t:0,dur:10.5,shot:-1,camOff:false,l3:-1};document.body.classList.add('cine','intro');
  const t=TRACKS[S.track],tod=(TODS[S.tod]||TODS.day).n,ch=G.champ&&store.get('champ');
  $('tvK').textContent=G.mp?'ONLINE RACE':ch?'ROUND '+(ch.round%NR+1)+' OF '+NR:(XS&&XS.career?'DRIVER CAREER · ROUND '+(XS.career.round+1)+' OF '+NR:'RACE');$('tvN').textContent=t.name;$('tvS').textContent=[t.sub,tod,WXN[S.weather],G.laps+' laps',G.cars.length+' drivers'].join(' · ');
- $('tvSkip').textContent=G.mp?'Space: skip to your car':'Press Space or tap to skip';$('tv').style.pointerEvents='';$('tvSkip').classList.remove('hide');$('tvWait').classList.add('hide');$('tv').querySelector('.tvbug').classList.remove('hide');$('tv').classList.remove('hide');$('tvTitle').classList.add('hide');$('tvL3').classList.add('hide')}
+ $('tvSkip').textContent=G.mp?'Press Space or tap to skip to your car':'Press Space or tap to skip';$('tv').style.pointerEvents='';$('tvSkip').classList.remove('hide');$('tvWait').classList.add('hide');$('tv').querySelector('.tvbug').classList.remove('hide');$('tv').classList.remove('hide');$('tvTitle').classList.add('hide');$('tvL3').classList.add('hide')}
 function introEnd(){if(!G.intro)return;G.intro=null;document.body.classList.remove('cine','intro');$('tv').classList.add('hide');G.camPos=null;if(P)G.camYaw=P.h;cam.fov=60}
 function introSkip(){const I=G.intro;if(!I)return;if(G.mp){I.camOff=true;document.body.classList.remove('cine');$('tvTitle').classList.add('hide');$('tvL3').classList.add('hide');$('tv').querySelector('.tvbug').classList.add('hide');G.camPos=null;if(P)G.camYaw=P.h;$('tv').style.pointerEvents='none';$('tvSkip').classList.add('hide');$('tvWait').classList.remove('hide')}else introEnd()}
 $('tv').addEventListener('pointerdown',()=>introSkip());
@@ -4293,12 +4293,12 @@ function rivalUpdate(p,st){if(!P||P.dnf)return null;const me=st.indexOf(P);st.fo
 
 // what happened during the race, counted live
 const rivalNow=()=>XS&&XS.career?XS.career.riv.n:progGet().rival;
-function tkReset(){G.tk={ovt:0,lost:0,clean:0,flipped:false,lapContact:false,lapOff:false,prev:null,acc:0,wetMax:0,ovtUses:0};G.startPos=0}
+function tkReset(){G.tk={ovt:0,lost:0,clean:0,flipped:false,lapContact:false,lapOff:false,prev:null,ab:new Map(),ho:new Map(),acc:0,wetMax:0,ovtUses:0};G.startPos=0}
 function tkUpd(dt){const k=G.tk;if(!k||!P||G.mode!=='race'||G.state!=='race'||P.fin||P.dnf||P.ai)return;k.wetMax=Math.max(k.wetMax,G.wet||0);if(P.surf>=2)k.lapOff=true;
  k.acc+=dt;if(k.acc<0.25)return;k.acc=0;const st=standings(),me=st.indexOf(P),cur=new Map();st.forEach((c,i)=>cur.set(c,i));
- if(k.prev){const pm=k.prev.get(P);for(const [c,pi] of k.prev){if(c===P||!cur.has(c))continue;const ni=cur.get(c);const ok=!c.pit&&!c.inLane&&!c.dnf&&!c.air&&!(c.err&&c.err.k==='spin');
-   if(pi<pm&&ni>me&&ok){k.ovt++;hlPass(c,me+1);voMove(c,true);if(rivalNow()===c.name)radio('You are ahead of your rival, '+fullName(c)+'!',false,'rivalup')}
-   else if(pi>pm&&ni<me&&!P.pit&&!P.inLane){k.lost++;hlLost(c,me+1);voMove(c,false);if(rivalNow()===c.name)radio('Your rival '+fullName(c)+' has got past.',false,'rivaldown')}}}
+ if(k.prev){const pm=k.prev.get(P);for(const [c,pi] of k.prev){if(c===P||!cur.has(c))continue;const ni=cur.get(c);/* side by side, the order can swap many times a second: a place only changes hands once the cars are a few metres apart */if(!k.ab.has(c))k.ab.set(c,pi<pm?-1:1);const now=ni<me?-1:1;if(now===k.ab.get(c)||Math.abs(c.pf-P.pf)*T.ds<4){k.ho.delete(c);continue}/* other players' cars arrive over the internet and can jump, so those have to hold for a moment */if(c.remote){const h=(k.ho.get(c)||0)+1;k.ho.set(c,h);if(h<4)continue;k.ho.delete(c)}k.ab.set(c,now);const ok=!c.pit&&!c.inLane&&!c.dnf&&!c.air&&!(c.err&&c.err.k==='spin');
+   if(now>0&&ok){k.ovt++;hlPass(c,me+1);voMove(c,true);if(rivalNow()===c.name)radio('You are ahead of your rival, '+fullName(c)+'!',false,'rivalup')}
+   else if(now<0&&!P.pit&&!P.inLane){k.lost++;hlLost(c,me+1);voMove(c,false);if(rivalNow()===c.name)radio('Your rival '+fullName(c)+' has got past.',false,'rivaldown')}}}
  voPlaces(me+1);k.prev=cur}
 function tkLap(valid){const k=G.tk;if(!k)return;if(valid&&!k.lapContact&&!k.lapOff)k.clean++;k.lapContact=false;k.lapOff=false}
 const dmgTot=c=>{const D=c.D;return D.fw[0]+D.fw[1]+D.rw+D.floor+D.sus.reduce((a,b)=>a+b,0)+D.pun.reduce((a,b)=>a+b,0)};
@@ -5118,8 +5118,8 @@ function onlineRender(){const el=$('mpOnline');if(!el)return;const fr=friendsGet
  const rows=fr.slice().sort((a,b)=>(!byPid.has(a.pid))-(!byPid.has(b.pid))||String(a.nm).localeCompare(String(b.nm))).map(f=>{const x=byPid.get(f.pid);
   if(!x)return`<div class="onl off"><span class="lv"></span><div><b>${esc(String(f.nm).slice(0,16))}</b> <small class="mu">${esc(String(f.ct||'').slice(0,3))}</small><small class="st off">● Offline</small></div><span class="oa"><button data-frdel="${esc(f.pid)}" class="sm" title="Remove friend">✕</button></span></div>`;
   const p=x.p,inv=LOB.inv.some(i=>i.to===x.peer),canJoin=(p.s==='room'||p.s==='racing')&&p.code&&/^[a-z0-9]{3,6}$/.test(p.code)&&p.code!==MP.code;
-  return`<div class="onl"><span class="lv" style="background:${hex(+p.c||0x888888)}"><i style="background:${hex(+p.a||0xffffff)}"></i></span><div><b>${esc(String(p.nm||f.nm||'Driver').slice(0,16))}</b> <small class="mu">${esc(String(p.ct||'').slice(0,3))} · Lv ${(+p.lv|0)||1}</small> ${rtPill(clamp(+p.rt||1000,100,4000),!!p.rp)}<small class="st ${esc(p.s||'')}">● ${ST_TXT[p.s]||'Online'}</small></div>
-  <span class="oa">${canJoin?`<button data-ojoin="${esc(p.code)}">${p.s==='racing'?'Watch or join':'Join party'}</button>`:''}${p.s==='racing'?'':`<button data-oinv="${esc(x.peer)}" class="${inv?'done':''}">${inv?'Invited ✓':'Invite'}</button>`}</span></div>`}).join('');
+  return`<div class="onl"><span class="lv" style="background:${hex(+p.c||0x888888)}"><i style="background:${hex(+p.a||0xffffff)}"></i></span><div><b>${esc(String(p.nm||f.nm||'Driver').slice(0,16))}</b> <small class="mu">${esc(String(p.ct||'').slice(0,3))} · Lv ${(+p.lv|0)||1}</small> ${rtPill(clamp(+p.rt||1000,100,4000),!!p.rp)}<small class="st ${esc(p.s||'')}">● ${MP.code&&p.code===MP.code&&p.s==='room'?'In your party':ST_TXT[p.s]||'Online'}</small></div>
+  <span class="oa">${canJoin?`<button data-ojoin="${esc(p.code)}">${p.s==='racing'?'Watch or join':'Join party'}</button>`:''}${p.s==='racing'||(MP.code&&p.code===MP.code)?'':`<button data-oinv="${esc(x.peer)}" class="${inv?'done':''}">${inv?'Invited ✓':'Invite'}</button>`}</span></div>`}).join('');
  if(el.dataset.h!==rows){el.dataset.h=rows;el.innerHTML=rows}}
 async function invitePeer(peer){if(!LOB.r)return;if(!MP.room){const code=Math.random().toString(36).replace(/[^a-z0-9]/g,'').slice(2,7)||'race1';await mpEnter(code,true);if(!MP.room)return}
  LOB.inv=LOB.inv.filter(i=>i.to!==peer);LOB.inv.push({to:peer,code:MP.code,id:Math.random().toString(36).slice(2,8),at:Date.now()});if(LOB.inv.length>8)LOB.inv.shift();lobbyPub();onlineRender();au.init&&au.click&&au.click()}
@@ -5165,7 +5165,7 @@ const _openProfile=openProfile;
 openProfile=function(first){_openProfile(first);const b=$('pcBadges');if(b)b.innerHTML=badgesHTML(8)};
 const _setPause=setPause;
 setPause=function(on,by){_setPause(on,by);$('bPhoto').classList.toggle('hide',!!G.mp||!!G.replay);$('bSkip').classList.toggle('hide',!G.practice)};
-function streakPop(st){if(!st)return;const el=document.createElement('div');el.className='spop';el.innerHTML=`<b>🔥 Day ${st.n} streak</b><span>+${st.cr.toLocaleString()} credits · +${st.xp} XP${st.n%7===0?' · weekly bonus!':''}</span>${st.ach.length?`<small>Badge: ${esc(ACH.find(a=>a[0]===st.ach[0])[2])}</small>`:''}`;document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),5200);setTimeout(()=>el.remove(),6000);renderMyCar();renderHubBar()}
+function streakPop(st){if(!st)return;const el=document.createElement('div');el.className='spop';el.innerHTML=`<b>🔥 Day ${st.n} streak</b><span>+${st.cr.toLocaleString()} credits · +${st.xp} XP${st.n%7===0?' · weekly bonus!':''}</span>${st.ach.length?`<small>Badge: ${esc(ACH.find(a=>a[0]===st.ach[0])[2])}</small>`:''}`;const pn=document.querySelector('#menu .pn'),pr=pn?pn.getBoundingClientRect().right:0;if(pr>0&&innerWidth-pr>270){el.style.left=pr+'px';el.style.right='0'} /* over the picture, not over your own driver card */document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),5200);setTimeout(()=>el.remove(),6000);renderMyCar();renderHubBar()}
 function xsInit(){if(S.ev==null)S.ev=0;if(S.mode==='champ'||!['race','rush','tt','career','weekly'].includes(S.mode))S.mode='race';S.quali=0; // Grand prix always goes straight to the race (qualifying is part of Career)XS={};
  garageWire();careerWire();menuWire();photoWire();hubWire();lobbyWire();chatWire();mpKindWire();specWire();roomWire();welcomeWire();rtWire();recWire();crashWire();modeInfoWire();mpSpecWire();recentWire();saveWire();tagWire();nameWire();hudLayoutWire();soundWire();voWire();rushWire();lessonWire();ownerLinksWire();$('bResume').onclick=()=>togglePause();$('bPause').onclick=()=>togglePause();
  $('go').onclick=()=>startGame();
@@ -5269,8 +5269,8 @@ function roomWatch(){if(!MP.room){ROOMW.known.clear();ROOMW.code=null;$('mpLate'
   if(rc&&rc.id===G.raceId&&Array.isArray(rc.grid)){const me=MP.room.myId();for(const id of rc.grid){if(id===me||G.cars.some(c=>c.peer===id)||G.cars.length>=16)continue;
     const c=mpRemoteCar(id),gp=gridPos(G.cars.length);placeAt(c,gp.i,(G.cars.length%2?-1:1)*3.4,gp.back,0);c.x=gp.x;c.z=gp.z;G.cars.push(c)}}}
  // lobby: offer to join a race that is already running
- const el=$('mpLate');if(el){const rc=!G.mp&&!MP.host?raceRunning():null,me=MP.room.myId();el.classList.toggle('hide',!rc||(rc&&rc.grid.includes(me)));
-  if(rc){const n=rc.grid.length;$('mpLateTxt').textContent='A race is on at '+(TRACKS[rc.tr]||TRACKS[0]).name+' with '+n+' driver'+(n===1?'':'s')+'. Watch it, or join and start from the back of the grid.'}}}
+ const el=$('mpLate');if(el){const rc=!G.mp&&!MP.host?raceRunning():null,me=MP.room.myId();const left=!!rc&&rc.grid.includes(me);el.classList.toggle('hide',!rc||(left&&rc.id!==MP.raceId));$('mpLateBtn').classList.toggle('hide',left);
+  if(left)$('mpLateTxt').textContent='You left this race, but it is still on. You can watch the rest of it.';else if(rc){const n=rc.grid.length;$('mpLateTxt').textContent='A race is on at '+(TRACKS[rc.tr]||TRACKS[0]).name+' with '+n+' driver'+(n===1?'':'s')+'. Watch it, or join and start from the back of the grid.'}}}
 function lateJoin(){const rc=raceRunning();if(!rc)return;mpPub({late:rc.id});ROOMW.reqAt=Date.now();$('mpLateBtn').textContent='Joining…';setTimeout(()=>{$('mpLateBtn').textContent='Join the race now'},6000)}
 function roomWire(){$('mpLateBtn').onclick=lateJoin;setInterval(roomWatch,600)}
 
@@ -5398,15 +5398,15 @@ function modeInfoWire(){document.querySelectorAll('#modeSel button').forEach(b=>
 // Someone in the room who is not in the race can watch it: their own car is hidden and stays out of the race.
 G.spectator=false;
 const _mpPub=mpPub;mpPub=function(o){if(G.spectator&&o&&'s' in o)o=Object.assign({},o,{s:null});return _mpPub(o)};
-function mpWatch(){const rc=raceRunning();if(!rc)return;G.spectator=true;mpRace(rc);mpSpecSetup()}
+function mpWatch(){const rc=raceRunning();if(!rc)return;G.specLeft=rc.grid.includes(MP.room.myId())?rc.id:null;G.spectator=true;mpRace(rc);mpSpecSetup();G.state='race'} // the race is under way, so no start lights for us.  specLeft: we started this race and quit it, so we are in its grid already but only watching
 function mpSpecSetup(){if(!P)return;G.spectator=true;P.dnf=true;P.ai=true;P.box=false;P.ghostT=1e9;try{setGhostLook(P,true)}catch(e){}if(P.m&&P.m.g)P.m.g.visible=false;
  G.specMode=true;G.specC=null;$('results').classList.add('hide');$('hud').classList.remove('hide');$('tvWait')&&$('tvWait').classList.add('hide');
- try{introEnd()}catch(e){}toast('WATCHING','Pick a driver at the top · press Join race to get in',2.6)}
+ try{introEnd()}catch(e){}toast('WATCHING',G.specLeft===G.raceId?'Pick a driver at the top':'Pick a driver at the top · press Join race to get in',2.6)}
 function mpSpecLeave(){G.spectator=false;G.specMode=false;G.specC=null;$('results').classList.add('hide');setupSession('demo');mpOpen()}
-function mpSpecTick(){const bar=$('specBar');if(!bar)return;$('specJoin').classList.toggle('hide',!G.spectator);$('specRoom').classList.toggle('hide',!G.spectator);$('specRes').classList.toggle('hide',!!G.spectator);
+function mpSpecTick(){const bar=$('specBar');if(!bar)return;document.body.classList.toggle('watching',!!G.spectator);$('specJoin').classList.toggle('hide',!G.spectator||G.specLeft===G.raceId);$('specRoom').classList.toggle('hide',!G.spectator);$('specRes').classList.toggle('hide',!!G.spectator);
  if(!G.spectator||!MP.room)return;if(!G.mp){G.spectator=false;return}
  const hp=MP.host?null:mpHostPeer(),rc=hp&&hp.p.race,me=MP.room.myId();
- if(rc&&rc.id===G.raceId&&Array.isArray(rc.grid)&&rc.grid.includes(me)){G.spectator=false;G.specMode=false;mpRace(rc);return} // the host let us in
+ if(rc&&rc.id===G.raceId&&Array.isArray(rc.grid)&&rc.grid.includes(me)&&rc.id!==G.specLeft){G.spectator=false;G.specMode=false;mpRace(rc);return} // the host let us in
  if(rc&&rc.id&&rc.id!==G.raceId&&Date.now()-(+rc.at||0)<120000){if(rc.grid.includes(me)){G.spectator=false;G.specMode=false;mpRace(rc)}else{mpRace(rc);mpSpecSetup()}}}
 const _togglePauseS=togglePause;togglePause=function(){if(G.spectator){toast('WATCHING','Use “Back to party” at the top to leave',1.6);return}_togglePauseS()};
 function mpSpecWire(){$('mpLateWatch').onclick=mpWatch;$('specRoom').onclick=mpSpecLeave;$('specJoin').onclick=()=>{lateJoin();$('specJoin').textContent='Joining…';setTimeout(()=>{$('specJoin').textContent='Join race'},6000)};setInterval(mpSpecTick,600)}
