@@ -72,13 +72,27 @@ function namesSeed() { // give each name to whoever was first seen with it
 const NAMES = path.join(__dirname, 'data', 'names.json');
 // --- friends the owner makes from /admin: waiting here until each player's game picks them up ---
 const LINKS = path.join(__dirname, 'data', 'links.json');
-let links = { owner: null, pending: {}, rename: {}, merged: {} }; // merged: old pid -> the account it was merged into // pending: pid -> [{ pid, nm, ct, at }]; rename: pid -> { nm, at }
-try { const j = JSON.parse(fs.readFileSync(LINKS, 'utf8')); if (j && j.pending) links = Object.assign({ rename: {}, merged: {} }, j); } catch {}
+let links = { owner: null, pending: {}, rename: {}, merged: {}, dares: {} }; // merged: old pid -> the account it was merged into // pending: pid -> [{ pid, nm, ct, at }]; rename: pid -> { nm, at }
+try { const j = JSON.parse(fs.readFileSync(LINKS, 'utf8')); if (j && j.pending) links = Object.assign({ rename: {}, merged: {}, dares: {} }, j); } catch {}
 function purgeMerged() { const mg = links.merged || {}; for (const id in mg) { players.delete(id); for (const [k, b] of boards) if (b.delete(id)) { dirtyKeys.add(k); dirty = true; } for (const [k, e] of names) if (e.pid === id) names.delete(k); } }
 purgeMerged();
 // friends either way round, or already waiting to be made friends by the owner
 function areFriends(a, b) { const A = players.get(a) || {}, B = players.get(b) || {};
   return (A.fr || []).includes(b) || (B.fr || []).includes(a) || (links.pending[a] || []).some(x => x.pid === b) || (links.pending[b] || []).some(x => x.pid === a); }
+// --- Daily Rush dares: a player sends today's best lap to their friends. links.dares: pid -> [{ id, from, day, t, seen }] ---
+// Both players must have each other as friends. The time comes from today's leaderboard, never from the game that sends it.
+const ukDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+function daresPrune() { const day = ukDay(); for (const id in links.dares) { const l = links.dares[id].filter(d => d.day === day); if (l.length === links.dares[id].length) continue; if (l.length) links.dares[id] = l; else delete links.dares[id]; playersDirty = true; } }
+const daresOf = id => Array.isArray(links.dares[id]) ? links.dares[id] : []; // safe for ids such as "constructor"
+function dareSend(pid) { daresPrune(); const day = ukDay(), b = boards.get('dr-' + day.replace(/-/g, '')), lap = b && b.get(pid); if (!lap) return null;
+  let sent = 0, already = 0;
+  for (const to of new Set((players.get(pid) || {}).fr || [])) { if (to === pid || !((players.get(to) || {}).fr || []).includes(pid)) continue;
+    const l = daresOf(to), old = l.find(d => d.from === pid);
+    if (old && old.t <= lap.t) { already++; continue; } // one dare per friend, until you go faster
+    links.dares[to] = l.filter(d => d !== old).concat({ id: require('crypto').randomBytes(6).toString('hex'), from: pid, day, t: lap.t }).slice(-60); sent++; }
+  if (sent) playersDirty = true; return { ok: true, t: lap.t, sent, already }; }
+const daresFor = pid => { const day = ukDay(); return daresOf(pid).filter(d => !d.seen && d.day === day).map(d => ({ id: d.id, pid: d.from, nm: (players.get(d.from) || {}).nm || 'Driver', day: d.day, t: d.t })); };
+const dareHits = new Map(); setInterval(() => dareHits.clear(), 60000);
 function linkAdd(to, fr) { const e = players.get(fr) || {}; const l = links.pending[to] || (links.pending[to] = []);
   if (!l.some(x => x.pid === fr)) l.push({ pid: fr, nm: e.nm || 'Driver', ct: e.ct || '', at: Date.now(), owner: fr === links.owner }); playersDirty = true; }
 try { const j = JSON.parse(fs.readFileSync(NAMES, 'utf8')); for (const k in j) names.set(k, j[k]); } catch {}
@@ -131,7 +145,7 @@ async function gistLoad() {
     for (const id in main[k]) mergeIn(k, id, Object.assign({}, main[k][id], gs[id] ? { g: gs[id] } : {})); trim(k); }
   if (files[GIST_PLAYERS]) try { const pj = JSON.parse(await text(files[GIST_PLAYERS])); for (const id in pj) mergePlayer(pj[id]); } catch {}
   if (files[GIST_NAMES]) try { const nj = JSON.parse(await text(files[GIST_NAMES])); for (const k in nj) { names.set(k, nj[k]); /* the saved owner wins over anyone seen while loading */ } } catch {}
-  if (files[GIST_LINKS]) try { const lj = JSON.parse(await text(files[GIST_LINKS])); if (lj && lj.pending) { links.owner = links.owner || lj.owner; links.rename = Object.assign({}, lj.rename || {}, links.rename || {}); links.merged = Object.assign({}, lj.merged || {}, links.merged || {}); for (const id in lj.pending) for (const x of lj.pending[id]) { const l = links.pending[id] || (links.pending[id] = []); if (!l.some(y => y.pid === x.pid)) l.push(x); } } } catch {}
+  if (files[GIST_LINKS]) try { const lj = JSON.parse(await text(files[GIST_LINKS])); if (lj && lj.pending) { links.owner = links.owner || lj.owner; links.rename = Object.assign({}, lj.rename || {}, links.rename || {}); links.merged = Object.assign({}, lj.merged || {}, links.merged || {}); for (const id in lj.dares || {}) { const l = links.dares[id] || (links.dares[id] = []); for (const d of lj.dares[id]) if (!l.some(y => y.from === d.from)) l.push(d); } for (const id in lj.pending) for (const x of lj.pending[id]) { const l = links.pending[id] || (links.pending[id] = []); if (!l.some(y => y.pid === x.pid)) l.push(x); } } } catch {}
   purgeMerged();
   namesSeed();
   playersDirty = true;
@@ -160,7 +174,7 @@ gistStart();
 function pruneDaily() { const cut = new Date(Date.now() - 8 * 864e5).toISOString().slice(0, 10).replace(/-/g, '');
   for (const k of [...boards.keys()]) if (k.startsWith('dr-') && k.slice(3) < cut) { boards.delete(k); dirty = true; } }
 setInterval(async () => {
-  if (GH.busy) return; flushLive(); pruneDaily(); if (!dirty && !playersDirty) return; const b = dirty, pl = playersDirty; dirty = false; playersDirty = false;
+  if (GH.busy) return; flushLive(); pruneDaily(); daresPrune(); if (!dirty && !playersDirty) return; const b = dirty, pl = playersDirty; dirty = false; playersDirty = false;
   fs.mkdir(path.dirname(DATA), { recursive: true }, () => {
     if (b) { const o = {}; for (const [k, m] of boards) o[k] = Object.fromEntries(m); fs.writeFile(DATA, JSON.stringify(o), () => {}); }
     if (pl) { fs.writeFile(PLAYERS, JSON.stringify(playersOut()), () => {}); fs.writeFile(NAMES, JSON.stringify(Object.fromEntries(names)), () => {}); fs.writeFile(LINKS, JSON.stringify(links), () => {}); } });
@@ -196,17 +210,27 @@ function api(req, res, pathname, q) {
     let body = ''; req.on('data', c => { body += c; if (body.length > 2000) req.destroy(); });
     req.on('end', () => { let m; try { m = JSON.parse(body); } catch { return json(res, 400, { ok: false, err: 'bad' }); } done(m.pid, m.nm, true); }); return;
   }
+  if (pathname === '/api/dare') { // send today's Daily Rush lap to your friends as a dare
+    if (req.method !== 'POST') return json(res, 405, { err: 'POST only' });
+    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+    if ((dareHits.get(ip) || 0) >= 30) return json(res, 429, { err: 'slow down' }); dareHits.set(ip, (dareHits.get(ip) || 0) + 1);
+    let body = ''; req.on('data', c => { body += c; if (body.length > 1000) req.destroy(); });
+    req.on('end', () => { let m; try { m = JSON.parse(body); } catch { return json(res, 400, { err: 'bad' }); }
+      if (!m || typeof m.pid !== 'string' || !/^[a-z0-9]{6,24}$/.test(m.pid) || m.day !== ukDay()) return json(res, 400, { err: 'bad' });
+      const r = dareSend(m.pid); return r ? json(res, 200, r) : json(res, 409, { err: 'no lap today' }); }); return;
+  }
   if (pathname === '/api/friendlinks') { // a game collects the friends the owner made for it, then says which it added
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if ((nameHits.get(ip) || 0) > 60) return json(res, 429, { links: [] }); nameHits.set(ip, (nameHits.get(ip) || 0) + 1);
     const okPid = v => typeof v === 'string' && /^[a-z0-9]{6,24}$/.test(v);
     if (req.method !== 'POST') { const pid = q.get('pid'); if (!okPid(pid)) return json(res, 400, { links: [] }); const mg = links.merged || {}, me = mg[pid] ? { to: mg[pid], nm: (players.get(mg[pid]) || {}).nm || 'Driver' } : null;
       const merged = {}; for (const a in mg) merged[a] = { to: mg[a], nm: (players.get(mg[a]) || {}).nm || 'Driver', ct: (players.get(mg[a]) || {}).ct || '' };
-      return json(res, 200, { links: me ? [] : (links.pending[pid] || []), rename: me ? null : ((links.rename && links.rename[pid]) || null), owner: !!links.owner && (links.owner === pid || (me && me.to === links.owner)), me, merged }); } // owner: this game is the owner's (gets the Neon Phantom)
+      return json(res, 200, { links: me ? [] : (links.pending[pid] || []), rename: me ? null : ((links.rename && links.rename[pid]) || null), owner: !!links.owner && (links.owner === pid || (me && me.to === links.owner)), me, merged, dares: me ? [] : daresFor(pid) }); } // owner: this game is the owner's (gets the Neon Phantom)
     let body = ''; req.on('data', c => { body += c; if (body.length > 4000) req.destroy(); });
     req.on('end', () => { let m; try { m = JSON.parse(body); } catch { return json(res, 400, { ok: false }); }
       if (!okPid(m.pid) || !Array.isArray(m.got)) return json(res, 400, { ok: false });
       if (m.renamed && links.rename && links.rename[m.pid] && links.rename[m.pid].nm === m.renamed) { delete links.rename[m.pid]; playersDirty = true; }
+      if (Array.isArray(m.dares)) for (const d of daresOf(m.pid)) if (m.dares.includes(d.id)) { d.seen = 1; playersDirty = true; } // pop-up shown
       const l = links.pending[m.pid]; if (l) { links.pending[m.pid] = l.filter(x => !m.got.includes(x.pid)); if (!links.pending[m.pid].length) delete links.pending[m.pid]; playersDirty = true; }
       json(res, 200, { ok: true }); }); return;
   }

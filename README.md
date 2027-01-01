@@ -72,6 +72,12 @@ Notes:
   around, so a laggy connection can't wreck your race.
 - Rooms disappear when everyone leaves. There are no accounts.
 
+## Daily Rush dares
+
+After you pass the Daily Rush, press **Dare your friends** to send them today's best lap. Only friends who have
+you on their list too get it, as a pop-up in the game. Friends who aren't playing see it the next time
+they open the game that day. Dares disappear when the new track arrives at midnight (UK time).
+
 ## Leaderboards
 
 The website keeps online leaderboards: the best full-race time at each circuit
