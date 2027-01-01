@@ -72,7 +72,7 @@ swap('harbour skyline', "neon:true,lm:'mbs'", "neon:true,lm:'wheel'"); // a plai
 // ---- words on screen ----
 swap('splash line', '2026 SEASON · 21 CARS · TEN REAL CIRCUITS', 'TEN TEAMS · 21 CARS · TEN CIRCUITS');
 swap('splash text', /From Monaco to Suzuka[^<]*?with real hills\./g, 'From Port Azure to Kazemori, Hollowpine to Steinhorn: ten circuits with big hills.');
-swap('no-script text', 'on ten real circuits', 'on ten circuits');
+swap('circuit wording', /on ten real circuits/g, 'on ten circuits', 0);
 swap('style', 'A Formula-style racing game', 'An open-wheel racing game');
 swap('yacht', 'Yacht in Monaco', 'Yacht in Port Azure');
 swap('film', 'about life in Formula 1', 'about life in top-level racing');
