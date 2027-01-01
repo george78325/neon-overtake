@@ -27,7 +27,7 @@ swap('page info', /<(?:meta (?:name="(?:description|keywords|author|robots|claud
 swap('search data', /<script type="application\/ld\+json">[\s\S]*?<\/script>\n/g, '');
 swap('title', /<title>[^<]*<\/title>/g, '<title>Overtake</title>');
 swap('fonts', /<link href="https:\/\/fonts\.googleapis\.com[^>]*>/g, '<link href="fonts/fonts.css" rel="stylesheet">');
-swap('3D engine', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'three.min.js');
+swap('3D engine', 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', 'three.min.js', 0);
 swap('install button', /<button id="instBtn"[^>]*>[^<]*<\/button>/g, '');
 swap('install script', /<script>\(function\(\)\{var b=document\.getElementById\('instBtn'\)[\s\S]*?<\/script>\n/g, '');
 
