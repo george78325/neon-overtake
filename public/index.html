@@ -1174,7 +1174,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 5';
+const VERSION='1 Jan, version 6';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -2725,6 +2725,12 @@ for(const [id,k] of [['tL','L'],['tR','R'],['tB','B'],['tG','G'],['tE','E']]){co
 for(const [id,f] of [['tA',()=>tryAero()],['tO',()=>tryOvt()],['tX',()=>toggleBox()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();f()});
 const isTouch=matchMedia('(pointer:coarse)').matches;if(isTouch)document.body.classList.add('touch');
 const padPrev={};
+// controller: Start pauses and resumes, and A or Start skips the grid intro. Read every frame, because the driving controls stop while paused
+const padMenuWas={};
+function padMenu(){if(padBlocked||!navigator.getGamepads)return;let L;try{L=navigator.getGamepads()||[]}catch(e){padBlocked=true;return}
+ for(const g of L){if(!g)continue;const on=i=>!!(g.buttons[i]&&g.buttons[i].pressed),w=padMenuWas[g.index]||[0,0],n=[on(0),on(9)];padMenuWas[g.index]=n;
+  const a=n[0]&&!w[0],s=n[1]&&!w[1];if(!a&&!s||G.mode==='demo')continue;
+  if(G.intro&&!G.paused&&!G.intro.camOff){introSkip();padPrev[g.index+':0']=true}else if(s)dispatchEvent(new KeyboardEvent('keydown',{code:'KeyP',key:'p'}))}}
 addEventListener('keydown',()=>{RC.dev='key'});$('touch').addEventListener('pointerdown',()=>{RC.dev='touch'});
 let padBlocked=false; // some embedded previews forbid controllers: then play with keyboard/touch only
 // the target speed table for your car (also drives the racing line colours)
@@ -2742,7 +2748,7 @@ function readInput(dt){
  let pads=[];if(!padBlocked&&navigator.getGamepads){try{pads=navigator.getGamepads()||[]}catch(e){padBlocked=true}}
  for(const gp of pads){if(!gp)continue;const ax=gp.axes[0]||0;if(Math.abs(ax)>0.12){st=-ax;analog=true}
   const rt=gp.buttons[7]?gp.buttons[7].value:0,lt=gp.buttons[6]?gp.buttons[6].value:0;if(rt>0.05)thr=rt;if(lt>0.05)brk=lt;
-  const edge=(i,f)=>{const p=!!(gp.buttons[i]&&gp.buttons[i].pressed);if(p&&!padPrev[i])f();padPrev[i]=p};
+  const edge=(i,f)=>{const p=!!(gp.buttons[i]&&gp.buttons[i].pressed);const q=gp.index+':'+i;if(p&&!padPrev[q])f();padPrev[q]=p};
   edge(0,tryAero);edge(2,tryOvt);edge(3,cycleCam);edge(5,toggleBox);
   if(gp.buttons[1]&&gp.buttons[1].pressed)boost=true;if(rt>0.05||lt>0.05||Math.abs(ax)>0.12)RC.dev='pad'}
  const I=P.in;
@@ -3691,7 +3697,7 @@ function drawCars(dt){lodPx();const lp=LOD.p||(LOD.p=new THREE.Vector3(1e9,0,0))
  if(ghostCar){const gd=G.ghost;let vis=false;if(gd&&P&&P.done>=0&&G.mode==='tt'){const t=(G.time-P.lapStart)/0.05,i=Math.floor(t),f=t-i;if(i*3+5<gd.length){const a=i*3,b=a+3;ghostCar.g.position.set(gd[a]+(gd[b]-gd[a])*f,0,gd[a+1]+(gd[b+1]-gd[a+1])*f);ghostCar.g.rotation.y=gd[a+2]+wrapA(gd[b+2]-gd[a+2])*f;vis=true}}ghostCar.g.visible=vis}
 }
 let last=performance.now(),acc=0;const STEP=1/120;
-function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(raw);let dt=Math.min(0.1,(t-last)/1000);last=t;fpsShow(raw);
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(raw);let dt=Math.min(0.1,(t-last)/1000);last=t;fpsShow(raw);padMenu();
  if(G.slowT>0&&!G.paused&&!G.replay){G.slowT-=dt;dt*=0.3}
  if(MP.room)mpTick(dt);
  tvTick(dt);brakeWarn(dt);rlUpd();
