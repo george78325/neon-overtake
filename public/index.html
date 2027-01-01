@@ -1152,7 +1152,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 8';
+const VERSION='1 Jan, version 9';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3552,6 +3552,7 @@ function slideUpd(c,dt){const s=c.slide;s.t+=dt;s.hitT-=dt;const ox=c.x,oz=c.z,s
   }return}
  if(s.t>8)slideEnd(c)}
 function slideEnd(c){c.pose={r:c.slide.r,p:c.slide.p,y:c.slide.y};c.slide=null;c.slip=0;if(c===P&&!G.outro&&!G.pitCam)document.body.classList.remove('cine')}
+const camLag=k=>1/60/(Math.exp(k/60)-1); // how far behind, in seconds, the camera trails at 60 pictures a second
 function camera(dt){
  if(G.studio&&G.showcase){studioCam(dt);return}
  if(G.showcase){showcaseCam(dt);return}
@@ -3573,7 +3574,9 @@ function camera(dt){
   // in a crash the chase camera keeps looking the way the car is travelling, instead of whipping round with every spin
   const sl=mode<2&&!RPc?c.slide:null;let yt=c.h;if(sl){G.camSoft=1;if(sl.cy==null)sl.cy=G.camYaw;if(c.v>4)sl.cy+=wrapA(Math.atan2(c.vx,c.vz)-sl.cy)*(1-Math.exp(-dt*1.6));yt=sl.cy}else if(G.camSoft>0)G.camSoft=mode<2?Math.max(0,G.camSoft-dt/1.1):0;
   const soft=G.camSoft||0,k=1-Math.exp(-dt*(mode>=2?30:6-3.5*soft));
-  let dy=wrapA(yt-G.camYaw);G.camYaw+=dy*k;const lh=G.camYaw+wrapA(c.h-G.camYaw)*(1-soft),lsh=Math.sin(lh),lch=Math.cos(lh);
+  // following something that moves: worked out so the gap to the car is the same whether this picture took 7, 16 or 33 thousandths of a second
+  const yv=dt>0&&G.camYt!=null&&!sl&&mode<2?clamp(wrapA(yt-G.camYt)/dt,-4,4):0,yL=yv*camLag(6-3.5*soft);G.camYt=yt;
+  if(mode<2&&!sl)G.camYaw=yt-yL+wrapA(G.camYaw-(yt-yv*dt-yL))*Math.exp(-dt*(6-3.5*soft));else G.camYaw+=wrapA(yt-G.camYaw)*k;const lh=G.camYaw+wrapA(c.h-G.camYaw)*(1-soft),lsh=Math.sin(lh),lch=Math.cos(lh);
   const cy=Math.sin(G.camYaw),cc=Math.cos(G.camYaw);
   let fov=60+c.v*0.15+(c.boost||c.ovtOn?2.5:0);
   // the camera is pushed back when you accelerate, pulled in when you brake, and leans a little into corners
@@ -3582,14 +3585,15 @@ function camera(dt){
   else if(mode===4){v3.set(c.x-sh*22,16,c.z-ch*22);look.set(c.x+sh*6,0,c.z+ch*6);fov=45}
   else if(mode===2){v3.set(c.x+sh*0.02,0.835,c.z+ch*0.02);look.set(c.x+sh*20,0.5,c.z+ch*20);fov=76+c.v*0.05;if(c===P)wheelDisplay(c)}
   else{const ty=Math.max(1.26,tcamTop(c)+0.16);v3.set(c.x-sh*0.35,ty,c.z-ch*0.35);look.set(c.x+sh*20,ty-0.56,c.z+ch*20);fov=64+c.v*0.08}
-  if(!G.camPos||(mode>=2&&mode<4))G.camPos=v3.clone();else G.camPos.lerp(v3,1-Math.exp(-dt*10));
+  const ct=G.camT||(G.camT=new THREE.Vector3(1e9,0,0));
+  if(!G.camPos||(mode>=2&&mode<4)){G.camPos=v3.clone();ct.copy(v3)}else if(dt>0){const j=ct.distanceToSquared(v3)<(130*dt+1)**2?1:0,e=Math.exp(-dt*10),l=j*camLag(10)/dt;for(const a of['x','y','z']){const m=v3[a]-ct[a],L=m*l;G.camPos[a]=v3[a]-L+(G.camPos[a]-(v3[a]-m*j-L))*e}ct.copy(v3)}
   cam.position.copy(G.camPos);
   if(G.shake>0){G.shake=Math.max(0,G.shake-dt*1.8);const a=G.shake*G.shake,t=G.shake*1.0/1.8;cam.position.x+=Math.sin(t*61)*a*0.13;cam.position.y+=Math.sin(t*47+1)*a*0.15;cam.position.z+=Math.sin(t*53+2)*a*0.13}
   // speed you can feel: a fine tremble that grows with speed
   if(G.mode!=='demo'&&!G.paused&&c.v>35&&mode!==4){const a=Math.pow(c.v/95,3)*(mode>=2?0.006:0.011),t=(G.trT=(G.trT||0)+dt);cam.position.y+=(Math.sin(t*83)+Math.sin(t*131+1))*a;cam.position.x+=Math.sin(t*97+2)*a*0.6}
-  if(c.surf>=1&&c.v>5&&G.mode!=='demo'){const a=c.surf===1?0.025:0.05;cam.position.y+=(Math.random()-.5)*a;}
-  if(c===P&&Math.max(...P.D.pun)>0&&c.v>5)cam.position.y+=(Math.random()-.5)*0.04;
-  cam.lookAt(look);cam.fov+=(fov-cam.fov)*0.1;cam.updateProjectionMatrix();
+  if(c.surf>=1&&c.v>5&&G.mode!=='demo'){const a=c.surf===1?0.025:0.05;const t=G.trT=(G.trT||0)+dt*.5;cam.position.y+=(Math.sin(t*271)+Math.sin(t*173+1))*a*.27}
+  if(c===P&&Math.max(...P.D.pun)>0&&c.v>5)cam.position.y+=Math.sin(c.spin)*0.016;
+  cam.lookAt(look);cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*6.3));cam.updateProjectionMatrix();
   if(P&&P.m){P.m.helmet.visible=!(mode===2&&c===P);P.m.helmet.userData.visor.visible=P.m.helmet.visible}document.body.classList.toggle('cockpit',mode===2&&c===P&&!G.replay);
  }
  sun.position.set(c.x+SUNDIR.x*200,SUNDIR.y*200,c.z+SUNDIR.z*200);sun.target.position.set(c.x,0,c.z);
@@ -3692,20 +3696,22 @@ function ride(c,m,dt){const q=m.sp||(m.sp={p:0,r:0,y:0,vp:0,vr:0,vy:0,v:c.v,h:c.
  m.sts.forEach((s,i)=>{const o=p*s.position.z-r*s.position.x-y;s.position.y+=o-q.o[i];q.o[i]=o});
  if(m.flat)for(const[f,h]of m.flat){f.rotation.set(-p,0,-r);f.position.y=h-y;f.updateMatrix()}
  if(!m.helmet.userData.still){const H=m.helmet.rotation,k=1-Math.exp(-dt*7);H.y+=(clamp(c.steer*2.4,-0.5,0.5)-H.y)*k;H.z+=(clamp(q.l*0.004,-0.16,0.16)-H.z)*k}} // the driver looks into the corner
+let emA=0;
 function drawCars(dt){lodPx();const lp=LOD.p||(LOD.p=new THREE.Vector3(1e9,0,0));lodScene(lp.distanceToSquared(cam.position)>900);lp.copy(cam.position);for(const c of G.cars)if(c.m)lodCar(c);
+ emA+=dt;const emT=emA>=1/61;if(emT)emA=emA>1/30?0:emA-1/60;const emD=Math.max(dt,1/60); // tyre smoke, spray and sparks: made 60 times a second, however fast the screen is
  for(const c of G.cars){const m=c.m;let lift=0;if(c.pit)lift=pitLift(pitQ(c.pit));else if(!m.wheels[0].visible&&!c.wOff)m.wheels.forEach(w=>w.visible=true);const AP=c.air||c.rAir;m.g.position.set(c.x,AP?AP.y:lift,c.z);m.g.rotation.y=c.h;
   if(AP){m.g.rotation.z=AP.r;m.g.rotation.x=AP.p}else{ride(c,m,dt);crashPose(c,dt)}
   for(const w of m.wheels)w.rotation.x=c.spin;for(const s of m.steers)s.rotation.y=c.steer*1.4;if(m.sw)m.sw.rotation.z=-c.steer*7;
   m.fwF.forEach(f=>f.rotation.x=-0.3*m.aero);m.rwF.rotation.x=0.62-0.5*m.aero;
   if(c.dmgDirty){dmgVisual(c);if(c!==P)c.dmgDirty=false}
   tailLight(c,dt);m.glowM.opacity=clamp((c.brakeT-0.25)*1.6,0,1);
-  const dx=c.x-cam.position.x,dz=c.z-cam.position.z;if(dx*dx+dz*dz>200*200||G.paused||G.replay)continue;
+  const dx=c.x-cam.position.x,dz=c.z-cam.position.z;if(!emT||dx*dx+dz*dz>200*200||G.paused||G.replay)continue;
   const sh=Math.sin(c.h),ch=Math.cos(c.h),rx=c.x-sh*1.78,rz=c.z-ch*1.78;
   {const mark=!G.paused&&!c.pit&&c.surf<2&&(c.slip>2.2||(c.in.thr>0.9&&c.v>1&&c.v<16&&G.state==='race'&&G.time<4));const L=c.sk2||(c.sk2=[null,null]);
    for(let w=0;w<2;w++){const s=w?1:-1,wx=rx+ch*0.76*s,wz=rz-sh*0.76*s;if(mark&&L[w])skid(L[w][0],L[w][1],wx,wz);L[w]=mark?[wx,wz]:null}}
   if(c.surf>=2&&c.v>5&&Math.random()<0.9){const col=c.surf===3?[0.78,0.68,0.5]:[0.45,0.38,0.25];for(const s of[-1,1])emit(rx+ch*0.76*s,0.3,rz-sh*0.76*s,(Math.random()-.5)*3-c.vx*0.1,1+Math.random()*2,(Math.random()-.5)*3-c.vz*0.1,1.2,1.2,2.5,...col,0.6)}
   if(c.slip>2.8&&c.surf<2&&Math.random()<0.6){for(const s of[-1,1])emit(rx+ch*0.76*s,0.3,rz-sh*0.76*s,(Math.random()-.5)*2,0.6+Math.random(),(Math.random()-.5)*2,1.6,1,3,0.85,0.85,0.88,0.5)}
-  if(c.spk>0&&(c.spk-=dt,c.v>60)){for(let q=0;q<5;q++)emit(c.x-sh*0.6+(Math.random()-.5)*0.8,0.08,c.z-ch*0.6,c.vx*0.85+(Math.random()-.5)*6,1+Math.random()*3,c.vz*0.85+(Math.random()-.5)*6,0.3,0.18,-1,1,0.62,0.15,1)}
+  if(c.spk>0&&(c.spk-=emD,c.v>60)){for(let q=0;q<5;q++)emit(c.x-sh*0.6+(Math.random()-.5)*0.8,0.08,c.z-ch*0.6,c.vx*0.85+(Math.random()-.5)*6,1+Math.random()*3,c.vz*0.85+(Math.random()-.5)*6,0.3,0.18,-1,1,0.62,0.15,1)}
   if(G.wet>0.12&&c.v>10&&!c.pit){// far cars throw fewer, bigger puffs, so there are always enough left for a full plume behind the near ones
    const k=Math.min(1,c.v/70)*G.wet,far=dx*dx+dz*dz>80*80,me=c===P&&!G.replay,cnt=far?1:1+Math.round(c.v/28);for(let q=0;q<cnt;q++)if(Math.random()<k*(far?0.8:1.3)){const s=Math.random()<.5?-1:1;
     emit(rx+ch*0.76*s+(Math.random()-.5)*0.6,0.25+Math.random()*0.4,rz-sh*0.76*s,c.vx*0.62+(Math.random()-.5)*2.5+ch*s*1.5,(me?1.2:1.9)+Math.random()*2.1,c.vz*0.62+(Math.random()-.5)*2.5-sh*s*1.5,0.8+Math.random()*0.9,far?1.8:me?0.9:1.2,(far?6:me?4:5)+c.v*0.05,0.74,0.78,0.82,(me?0.17:0.3)*k)}
@@ -3720,15 +3726,29 @@ function drawCars(dt){lodPx();const lp=LOD.p||(LOD.p=new THREE.Vector3(1e9,0,0))
  updDebris(dt);
  if(T.crew)crewUpd(dt);
  if(T.flags)for(const f of T.flags){const a=f.g.attributes.position,b=f.base;for(let i=0;i<a.count;i++){const x=b[i*3];a.array[i*3+2]=Math.sin(G.time*5+x*2.2+f.ph)*0.22*(x/2.4)+Math.sin(G.time*3.1+b[i*3+1]*3)*0.05*(x/2.4)}a.needsUpdate=true;f.g.computeVertexNormals()}
- if(ghostCar){const gd=G.ghost;let vis=false;if(gd&&P&&P.done>=0&&G.mode==='tt'){const t=(G.time-P.lapStart)/0.05,i=Math.floor(t),f=t-i;if(i*3+5<gd.length){const a=i*3,b=a+3;ghostCar.g.position.set(gd[a]+(gd[b]-gd[a])*f,0,gd[a+1]+(gd[b+1]-gd[a+1])*f);ghostCar.g.rotation.y=gd[a+2]+wrapA(gd[b+2]-gd[a+2])*f;vis=true}}ghostCar.g.visible=vis}
+ if(ghostCar){const gd=G.ghost;let vis=false;if(gd&&P&&P.done>=0&&G.mode==='tt'){const t=Math.max(0,G.time-(G.paused?0:STEP-acc)-P.lapStart)/0.05,i=Math.floor(t),f=t-i;if(i*3+5<gd.length){const a=i*3,b=a+3;ghostCar.g.position.set(gd[a]+(gd[b]-gd[a])*f,0,gd[a+1]+(gd[b+1]-gd[a+1])*f);ghostCar.g.rotation.y=gd[a+2]+wrapA(gd[b+2]-gd[a+2])*f;vis=true}}ghostCar.g.visible=vis}
 }
 let last=performance.now(),acc=0;const STEP=1/120;
-function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(raw);let dt=Math.min(0.1,(t-last)/1000);last=t;fpsShow(raw);padMenu();
+// The race is worked out 120 times a second, and screens draw at 50, 60, 75, 90, 144... times a second, so some pictures get one step
+// more than others. Drawn as it is, that shows as a tremble. So every car is drawn in between its last two steps, exactly where it should be by then.
+const IPK=['x','z','steer','spin','v','vf'],IPL=[6,6,9,4,9,9];let ipN=0;
+function ipSnap(){ipN++;for(const c of G.cars){const q=c.ip||(c.ip={a:[],b:[],c:[],n:0,w:null,u:[0,0,0],on:false});q.n=ipN;for(let i=0;i<6;i++)q.a[i]=c[IPK[i]];q.h=c.h;const w=q.w=c.air||c.slide||c.rAir||null;if(w){q.u[0]=w.y;q.u[1]=w.r;q.u[2]=w.p}}}
+const ipW=['y','r','p'];
+function ipOn(f){if(f>=1)return;const k=1-f;for(const c of G.cars){const q=c.ip;if(!q||q.n!==ipN||c.remote&&c.clk==null||Math.abs(c.x-q.a[0])>6||Math.abs(c.z-q.a[1])>6)continue;q.on=true;
+  for(let i=0;i<6;i++){const n=IPK[i],v=q.b[i]=c[n],d=v-q.a[i];c[n]=q.c[i]=Math.abs(d)<IPL[i]?v-d*k:v}
+  q.hb=c.h;c.h=q.hc=c.h-wrapA(c.h-q.h)*k;const w=c.air||c.slide;if(w&&w===q.w){q.uo=w;const s=q.s||(q.s=[0,0,0,0,0,0]);for(let i=0;i<3;i++){const n=ipW[i],v=s[i]=w[n],d=v-q.u[i];w[n]=s[i+3]=Math.abs(d)<1?v-d*k:v}}else q.uo=null}}
+function ipOff(){for(const c of G.cars){const q=c.ip;if(!q||!q.on)continue;q.on=false;for(let i=0;i<6;i++)if(c[IPK[i]]===q.c[i])c[IPK[i]]=q.b[i];if(c.h===q.hc)c.h=q.hb;const w=q.uo;if(w)for(let i=0;i<3;i++)if(w[ipW[i]]===q.s[i+3])w[ipW[i]]=q.s[i]}}
+// Browsers report the time of each picture a little early or late. Working out the screen's real speed and moving by whole pictures takes that wobble out.
+const EVT={e:1/60,d:0};
+function evenDt(raw){if(!(raw>0))return 0;if(raw>.1){EVT.d=0;return raw}const n=Math.max(1,Math.round(raw/EVT.e));
+ if(n<=3&&Math.abs(raw-n*EVT.e)<EVT.e*.3){EVT.e+=(raw/n-EVT.e)*.02;EVT.d+=raw-n*EVT.e;const k=clamp(EVT.d*.08,-.0006,.0006);EVT.d-=k;if(Math.abs(EVT.d)>.012)EVT.d=0;return n*EVT.e+k}
+ EVT.e+=(clamp(raw,1/250,1/20)-EVT.e)*.08;EVT.d=0;return raw}
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(raw);let dt=Math.min(0.1,evenDt(raw));last=t;fpsShow(raw);padMenu();
  if(G.slowT>0&&!G.paused&&!G.replay){G.slowT-=dt;dt*=0.3}
  if(MP.room)mpTick(dt);
  tvTick(dt);brakeWarn(dt);rlUpd();
- if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T){acc+=dt;let n=0;while(acc>=STEP&&n<14){step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
- if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay,pd=G.replay?dt*G.replay.eff:fz?0:dt;drawCars(pd);camera(dt);if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(pd);wxVisual(fz?0:dt);au.update();R.render(scene,cam);gfxWatch()}}
+ if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T){acc+=dt;let n=0;while(acc>=STEP&&n<14){if(acc<STEP*2||n===13)ipSnap();step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
+ if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay,pd=G.replay?dt*G.replay.eff:fz?0:dt;if(!G.replay)ipOn(acc/STEP);drawCars(pd);camera(dt);if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(pd);wxVisual(fz?0:dt);au.update();R.render(scene,cam);ipOff();gfxWatch()}}
 // If most of the picture is blown out (white, or yellow: red and green both at full) the graphics card is drawing something
 // wrong, so switch to simpler graphics, one step at a time. Good looks only slowly forgive bad ones, because the fault can flicker.
 const GW={n:0,bad:0,c:null};
@@ -6690,7 +6710,8 @@ function bridgeBuild(){const B=T.bridge;if(!B||NOHILLS)return;const n=T.n,ids=[]
  for(let k=1;k<ids.length;k++){const a=open(ids[k-1]),b=open(ids[k]);if(a!==b)abut(a?ids[k]:ids[k-1],a?1:-1)}}
 function hAtRaw(x,z){const was=HU.hOn.value;HU.hOn.value=1;const h=hAt(x,z);HU.hOn.value=was;return h}
 // cars on the bridge deck ride at deck height (the hills shader would put them on the ground under it)
-function bridgeLift(c){if(!HU.hOn.value||!T.bridge||!c||c.idx==null)return 0;const i=((c.idx|0)%T.n+T.n)%T.n;return BRi(i)?Math.max(0,T.py[i]-hAt(c.x,c.z)):0}
+function bridgeLift(c){if(!HU.hOn.value||!T.bridge||!c||c.idx==null)return 0;const i=((c.idx|0)%T.n+T.n)%T.n;if(!BRi(i))return 0;// the height between two points of the track, not in steps
+ const n=T.n,dx=c.x-T.px[i],dz=c.z-T.pz[i],j=(i+1)%n,ex=T.px[j]-T.px[i],ez=T.pz[j]-T.pz[i],f=clamp((dx*ex+dz*ez)/(ex*ex+ez*ez||1),-1,1),o=f<0?(i-1+n)%n:j;return Math.max(0,T.py[i]+(T.py[o]-T.py[i])*Math.abs(f)-hAt(c.x,c.z))}
 {const _dc=drawCars;drawCars=function(dt){_dc(dt);if(!T.bridge||!HU.hOn.value)return;for(const c of G.cars){if(!c.m)continue;const l=bridgeLift(c);if(l)c.m.g.position.y+=l}}}
 {const _cm2=camera;camera=function(dt){_cm2(dt);if(!T.bridge||!HU.hOn.value)return;const f=G.replay?G.cars[G.replay.focus]:(G.spec&&G.specC)||P,l=bridgeLift(f);if(!l){bridgeCamUnder(f);return}const p=cam.position;if(Math.hypot(p.x-f.x,p.z-f.z)>70)return;
   const v=new THREE.Vector3();cam.getWorldDirection(v);const t=20;p.y+=l;cam.lookAt(p.x+v.x*t,p.y+v.y*t,p.z+v.z*t)}}
