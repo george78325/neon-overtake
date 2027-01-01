@@ -356,7 +356,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .crrow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #262833}.crrow span{color:var(--muted)}
 .crres{display:grid;gap:5px;margin:12px 0}.crres:empty{display:none}.crres div{padding:9px 12px;border-radius:8px;background:#20222d;font-weight:600}
 #cr button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
-#careerBox .wk{margin-bottom:8px}.modes button[data-v=career]{grid-column:span 2}
+#careerBox .wk{margin-bottom:8px}
+.wk .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0}.wk .cgrid>div{padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.06)}.wk .cgrid small{display:block;letter-spacing:.05em}.wk .cgrid b{font:800 15px/1.3 "Titillium Web",sans-serif}
+.modes button[data-v=career]{grid-column:span 2}
 @media(max-width:1100px){.cracts{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){#crP{top:32%;width:100%;border-right:0;border-top:3px solid var(--tc);border-radius:16px 16px 0 0}#crP header{padding:10px 14px 4px}#crP header>b{font-size:23px}#crB{padding:12px 14px 20px}#crF{padding:10px 14px}#crF b{font-size:16px}#crF button{padding:0 16px;font-size:17px;min-height:48px}#crWho{top:14px;bottom:auto;left:14px;right:auto;text-align:left;max-width:70vw}
  .cr2,.crmsgs{grid-template-columns:1fr;gap:10px}.crmsgs article{order:-1;position:static;padding:15px}.crstats{grid-template-columns:1fr 1fr}.crstats b{font-size:25px}.crcal,.crwins{grid-template-columns:repeat(2,1fr)}.crwins{grid-template-columns:repeat(5,1fr)}.crwins span{font-size:14px}.crset,.crkv{grid-template-columns:1fr;gap:3px}.crset .seg{margin-bottom:8px}.crteams{grid-template-columns:1fr}.crperf{grid-template-columns:110px 1fr}}
@@ -486,6 +488,7 @@ body.photo #hud,body.photo #touch,body.photo #tv{display:none!important}
 #menu .pn{overflow-y:auto!important;overflow-x:hidden!important}
 #menu .pn>*{flex-shrink:0}
 .onlhd{display:flex;align-items:baseline;justify-content:space-between}.onlhd span{color:var(--green);font-weight:800;font-size:13px;text-shadow:0 0 10px rgba(57,255,136,.6)}
+#mp.inp #mpRating,#mp.inp #mpNote,#mp.inp #mpStatus:not(.bad),#mp.inp #fcHow,#mp.inp #fcStat{display:none}
 #mpOnline{display:grid;gap:6px;max-height:280px;overflow-y:auto;margin-bottom:6px}
 .onl{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#15131f;border:1px solid #2a2440}
 .onl .lv{width:30px;height:22px;border-radius:5px;position:relative;overflow:hidden}.onl .lv i{position:absolute;left:0;right:0;bottom:0;height:7px}
@@ -2464,7 +2467,8 @@ function hlLap(c,prevBest){if(c!==P||P.ai&&!P.fin)return;
 function hlReset(){RP.fr=[];RP.acc=0;RP.n=0;RP.cl=[];RP.lap0=0;const e=$('hl');if(e)e.classList.add('hide')}
 // the best clips, in the order they happened
 function hlList(){const fl=G.fastest&&G.fastest.c===P;for(const k of RP.cl)if(!k.done)hlCut(k);
- const L=RP.cl.filter(k=>k.fr&&k.fr.length>20&&(k.k!=='fl'||fl)).sort((a,b)=>b.score-a.score).slice(0,10).sort((a,b)=>a.ev-b.ev);
+ const same={};for(const k of RP.cl)if(k.k==='fin')k.sub=fl?'With the fastest lap':''; // online, a friend can still beat your fastest lap after you finish
+ const L=RP.cl.filter(k=>k.fr&&k.fr.length>20&&(k.k!=='fl'||fl)).sort((a,b)=>b.score-a.score).filter(k=>k.k!=='ovt'||(same[k.title]=(same[k.title]||0)+1)<=3).slice(0,10).sort((a,b)=>a.ev-b.ev);
  if(G.state==='race'&&RP.fr.length>60){const fr=RP.fr.slice(-20*RP.hz),a=RP.n-fr.length;L.push({k:'now',c:P,title:'What just happened',sub:'The last '+Math.round(fr.length/RP.hz)+' seconds',ev:RP.n-1,a,b:RP.n-1,fr,lap:clamp(P.done+1,1,G.laps),x:P.x,z:P.z})}
  return L}
 const HLK={start:['START','#2bd46f'],ovt:['OVERTAKE','#00e5ff'],crash:['CRASH','#ff5a3c'],fl:['FASTEST LAP','#c77dff'],fin:['FINISH','#ffd400'],lap:['BEST LAP','#c77dff'],last:['LAST LAP','#9aa3b5'],now:['JUST NOW','#9aa3b5']};
@@ -2511,9 +2515,11 @@ function replayUpd(dt){const R=G.replay,F=R.clip.fr,last=F.length-1;R.eff=R.play
   c.idx=jump?fullIdx(c):nearIdx(c);c.vx=Math.sin(c.h)*c.v;c.vz=Math.cos(c.h)*c.v});
  R.i0=i;R.jump=false;if(jump){G.tvPt=null;G.camPos=null}
  // Auto picks the camera the way a TV director would
- {const k=R.clip,s=(R.t-(k.ev-k.a))/RP.hz,v=R.cam?R.cam-1:k.k==='ovt'?(s<-2.6?1:s<1.6?3:0):k.k==='crash'?(s<-1?3:4):k.k==='fin'?(s<-1.6?1:4):k.k==='start'?(R.t<3.5*RP.hz?3:1):k.k==='fl'?(s<-3.5?2:0):k.k==='now'?1:[0,2,1,3][Math.floor(R.t/RP.hz/7)%4];
+ {const k=R.clip,s=(R.t-(k.ev-k.a))/RP.hz;let v=R.cam?R.cam-1:k.k==='ovt'?(s<-2.6?1:s<1.6?3:0):k.k==='crash'?(s<-1?3:4):k.k==='fin'?(s<-1.6?1:4):k.k==='start'?(R.t<3.5*RP.hz?3:1):k.k==='fl'?(s<-3.5?2:0):k.k==='now'?1:[0,2,1,3][Math.floor(R.t/RP.hz/7)%4];
+  if((v===0||v===3)&&G.cars[R.focus]&&inTunnel(G.cars[R.focus]))v=1; // from outside you would only see the roof of the tunnel
   if(v!==R.view){R.view=v;G.tvPt=null;G.camPos=null;G.camYaw=G.cars[R.focus].h;G.camVf=G.camH=null;G.camAl=G.camRl=G.camSoft=G.shake=0;cam.up.set(0,1,0);cam.fov=60}}
  $('rpBar').value=Math.round(R.t/Math.max(1,last)*1000)}
+const inTunnel=c=>{const t=T.def.tunnel,f=c.idx/T.n;return !!t&&f>t[0]-.008&&f<t[1]+.004};
 // fixed camera at the edge of the track, just past where it happens, on the side away from the car
 function rpFixCam(c){const R=G.replay,k=R.clip;if(!R.fix){const q=clamp(k.ev-k.a+(k.k==='crash'?RP.hz:0),0,k.fr.length-1),o=R.focus*RF,x=k.fr[q][o],z=k.fr[q][o+1],i0=fullIdx({x,z}),i=(i0+Math.round((k.k==='crash'?16:24)/T.ds))%T.n,
    lat=(x-T.px[i0])*T.nx[i0]+(z-T.pz[i0])*T.nz[i0],sd=Math.abs(lat)>1?-Math.sign(lat):-(T.pitSide||1),w=sd*(k.k==='fin'?HW-2:Math.min(HW+2,WLs(i,sd>0?0:1)-1));R.fix={x:T.px[i]+T.nx[i]*w,z:T.pz[i]+T.nz[i]*w}}
@@ -3425,11 +3431,11 @@ function camera(dt){
  else if(G.mode==='demo'){G.demoT+=dt;if(G.demoT>9){G.demoT=0;G.demoI=(G.demoI+1)%G.cars.length;G.tvPt=null;G.camPos=null;G.demoView=(G.demoView+1)%3}c=G.cars[G.demoI]}
  if(!c)return;
  const sh=Math.sin(c.h),ch=Math.cos(c.h);
- if((G.mode==='demo'&&!RPc&&G.demoView===1)||(RPc&&RPc.view===0)){
+ if((G.mode==='demo'&&!RPc&&G.demoView===1&&!inTunnel(c))||(RPc&&RPc.view===0)){
   if(!G.tvPt||((G.tvPt.i-c.idx+T.n)%T.n)>T.n/2||Math.hypot(G.tvPt.x-c.x,G.tvPt.z-c.z)>320){const i=(c.idx+Math.round(170/T.ds))%T.n,s=T.ks[i]>0?-1:1;G.tvPt={i,x:T.px[i]+T.nx[i]*s*(WALL+4),z:T.pz[i]+T.nz[i]*s*(WALL+4)}}
   cam.position.set(G.tvPt.x,5,G.tvPt.z);cam.lookAt(c.x,0.8,c.z);const dd=Math.hypot(c.x-G.tvPt.x,c.z-G.tvPt.z);cam.fov=clamp(2*Math.atan(9/dd)*57.3,8,60);cam.updateProjectionMatrix();
  }else{
-  const mode=RPc?[0,0,3,4][RPc.view]:G.mode==='demo'?(G.demoView===2?3:0):(c!==P&&G.camMode===2?0:G.camMode);
+  const mode=RPc?[0,0,3,4][RPc.view]:G.mode==='demo'?(G.demoView===2&&!inTunnel(c)?3:0):(c!==P&&G.camMode===2?0:G.camMode);
   // in a crash the chase camera keeps looking the way the car is travelling, instead of whipping round with every spin
   const sl=mode<2&&!RPc?c.slide:null;let yt=c.h;if(sl){G.camSoft=1;if(sl.cy==null)sl.cy=G.camYaw;if(c.v>4)sl.cy+=wrapA(Math.atan2(c.vx,c.vz)-sl.cy)*(1-Math.exp(-dt*1.6));yt=sl.cy}else if(G.camSoft>0)G.camSoft=mode<2?Math.max(0,G.camSoft-dt/1.1):0;
   const soft=G.camSoft||0,k=1-Math.exp(-dt*(mode>=2?30:6-3.5*soft));
@@ -4021,7 +4027,7 @@ async function mpEnter(code,host){code=String(code||'').toLowerCase().replace(/[
  mpStatus('Connecting…');try{const r=await NET.join(code);MP.room=r;MP.code=code;MP.host=!!host;MP.raceId=null;MP.seen.clear();MP.gone.clear();MP.pub={};mpPub(mpMe());mpStatus('Connected');mpRender()}
  catch(e){mpStatus(String(e&&e.message)==='full'?'That party is full':'Could not connect: '+(NET.kind==='ws'?'is the multiplayer server running?':'try again in a moment'),true)}}
 async function mpLeave(){if(MP.room){await MP.room.leave();MP.room=null}MP.host=false;MP.code=null;mpRender()}
-function mpRender(){const inRoom=!!MP.room;$('mpLobby').classList.toggle('hide',!inRoom);$('mpJoinBox').classList.toggle('hide',inRoom||NET.kind==='none');if(!inRoom)return;
+function mpRender(){const inRoom=!!MP.room;$('mp').classList.toggle('inp',inRoom);$('mpLobby').classList.toggle('hide',!inRoom);$('mpJoinBox').classList.toggle('hide',inRoom||NET.kind==='none');if(!inRoom)return;
  $('mpCodeShow').textContent=MP.code.toUpperCase();const ps=MP.room.peers(),hp=mpHostPeer(),set=hp&&hp.p.set;
  $('mpSettings').textContent=set?`${(TRACKS[set.tr]||TRACKS[0]).name} · ${set.game==='tag'?'🏷 NEON TAG in the arena · '+Math.round((+set.dur||180)/60)+' minutes · fewest tags wins':set.laps+' laps · '+(set.kind==='casual'?'Casual race':'Proper race')+' · surprise weather and time of day'}`:'Waiting for a host…';
  $('mpPlayers').innerHTML=ps.filter(x=>x.p&&x.p.v).map(x=>`<div class="mpp"><span class="lv" style="background:${hex(+x.p.c||0x888888)}"><i style="background:${hex(+x.p.a||0xffffff)}"></i></span><b>${esc(mpNick(x.p))}${x.me?' (you)':''} ${rtPill(clamp(+x.p.rt||1000,100,4000))}</b><small>${esc((CARS.find(c=>c.id===x.p.car)||CARS[0]).name)}${x.p.host?' · host':''}</small></div>`).join('')||'<p class="mu">Nobody here yet</p>';
@@ -4055,6 +4061,8 @@ function mpTick(dt){if(!MP.room)return;MP.uiAcc+=dt;const lobby=!G.mp;
    const smp=(x.rt||now)-st;if(c.off==null||smp<c.off)c.off=smp;c.jit=(c.jit||0)+((smp-c.off)-(c.jit||0))*0.06;const want=clamp(34+c.jit*2.2,40,230);c.dl=c.dl==null?want:c.dl+(want-c.dl)*0.03;
    c.buf.push({st,s});if(c.buf.length>60)c.buf.shift()}}
  for(const c of G.cars)if(c.remote){if(present.has(c.peer))MP.gone.delete(c.peer);else{const g=(MP.gone.get(c.peer)||0)+dt;MP.gone.set(c.peer,g);if(g>5&&!c.dnf&&!c.fin){c.dnf=true;toast(c.name+' DISCONNECTED','',1.4)}}}}
+// a best lap from another player's game counts for the fastest lap of the race too
+function mpBest(c,t){if(!(t>0)||t===c.best)return;c.best=t;if(!G.fastest||t<G.fastest.t-.006&&G.fastest.c!==c||G.fastest.c===c&&t<G.fastest.t){G.fastest={t,c};if(c.done>1&&G.state==='race')toast('FASTEST LAP',c.code+'  '+fmt(t),1)}}
 // smoothly replay a remote car ~120 ms behind real time
 function remoteUpd(c,dt){const b=c.buf;if(!b.length||c.off==null)return;const real=performance.now()-c.off-c.dl;
  if(c.clk==null||Math.abs(real-c.clk)>400)c.clk=real;else c.clk+=dt*1000+(real-c.clk)*Math.min(1,dt*3);const t=c.clk;
@@ -4070,7 +4078,7 @@ function remoteUpd(c,dt){const b=c.buf;if(!b.length||c.off==null)return;const re
  const sk=Math.floor(c.pf/(T.n/NSEC));if(sk>c.sk){for(let k=Math.max(0,c.sk+1);k<=sk;k++)c.st[k]=G.time;c.sk=sk}
  c.rAir=Array.isArray(s[17])?{y:+s[17][0]||0,r:+s[17][1]||0,p:+s[17][2]||0}:null;
  {const gh=!!s[16];if(gh!==!!c.rGhost){c.rGhost=gh;setGhostLook(c,gh)}}
- if(s[10]!=null&&!c.fin){c.fin=+s[10];G.flag=true;G.order.push(c)}if(s[11]!=null)c.best=+s[11];if(s[12]&&!c.dnf)c.dnf=true;if(TYRES[s[13]]&&c.ty.c!==s[13])setCompound(c,s[13])}
+ if(s[10]!=null&&!c.fin){c.fin=+s[10];G.flag=true;G.order.push(c)}if(s[11]!=null)mpBest(c,+s[11]);if(s[12]&&!c.dnf)c.dnf=true;if(TYRES[s[13]]&&c.ty.c!==s[13])setCompound(c,s[13])}
 $('mpOpen').onclick=mpOpen;$('mpBack').onclick=mpClose;$('mpLeave').onclick=mpLeave;$('mpStartBtn').onclick=mpStart;
 $('mpCreate').onclick=()=>{const code=Math.random().toString(36).slice(2,7);mpEnter(code,true)};
 $('mpJoin').onclick=()=>mpEnter($('mpCode').value,false);
@@ -4082,7 +4090,7 @@ function trackSVG(def){const c=trackCurve(def),p=c.getSpacedPoints(120);let a=1e
  const s=Math.min(100/(b-a),56/(e-d)),ox=(120-(b-a)*s)/2,oy=(62-(e-d)*s)/2;
  return `<svg viewBox="0 0 120 62" aria-hidden="true"><path d="${p.map((q,i)=>(i?'L':'M')+(ox+(q.x-a)*s).toFixed(1)+' '+(oy+(q.z-d)*s).toFixed(1)).join('')}Z" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>`}
 $('trkSel').innerHTML=TRACKS.slice(0,NTRK).map((t,i)=>`<button data-v="${i}">${trackSVG(t)}<b>${t.name}</b><small>${t.sub.split(' · ')[0]}</small></button>`).join('');
-function renderMenu(){
+function renderMenu(){try{renderDriver()}catch(e){}
  const mark=(id,val)=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(val)));
  mark('trkSel',S.track);mark('modeSel',S.mode);mark('lapSel',S.laps);mark('diffSel',S.diff);mark('dmgSel',S.dmg);mark('qSel',S.quali);mark('tySel',S.tyre);mark('gfxSel',S.gfx);mark('asSel',S.assist);mark('rlSel',S.rline);mark('tipSel',S.tips);$('asNote').textContent=['Brakes for corners and helps you steer','Brakes only if you are far too fast','No help, it is all down to you'][S.assist|0];
  const m=S.mode;$('trkWrap').classList.toggle('hide',m==='champ');renderMyCar();
@@ -4091,7 +4099,7 @@ function renderMenu(){
    cb.innerHTML=`<b>Season in progress</b> · round ${ch.round+1} of ${NR} at ${TRACKS[ch.round%NR].name}.${ld?' Leader: '+ld[0]+' on '+ld[1]+' pts.':''} Team, difficulty and distance are fixed for the season. <button id="champReset">Start a new season</button>`;
    $('champReset').onclick=()=>{store.set('champ',null);renderMenu()}}
   else cb.innerHTML='<b>'+NR+' rounds</b>, one at each destination, with 25-18-15-12-10-8-6-4-2-1 points for the top ten. Your team, difficulty and distance carry through the season.'}
- const pb=store.get('pb-'+S.track);$('pb').textContent=pb&&m!=='champ'?'Your best lap here: '+fmt(pb):'';
+ const pb=store.get('pb-'+S.track);$('pb').textContent=pb&&(m==='race'||m==='tt')?'Your best lap here: '+fmt(pb):'';
  {const ch=m==='champ'?(store.get('champ')||{round:0}):null,ti=ch?ch.round%NR:S.track,t=TRACKS[ti],tod=(TODS[S.tod]||TODS.day).n,lp=m==='tt'?'Hot laps':(ch&&ch.laps||S.laps)+' laps';
   const key=m==='champ'?'ROUND '+(ch.round%NR+1)+' OF '+NR:m==='tt'?'PRACTICE TRACK':'RACE';
   if($('psN').textContent!==t.name){const ps=$('poster');ps.classList.remove('flip');void ps.offsetWidth;ps.classList.add('flip')}
@@ -5263,12 +5271,12 @@ function frMatch(){const code=frCodeActive();if(!code||!LOB.r)return;const fr=fr
  for(const x of lobbyPeers()){const p=x.p,pid=String(p.pid||'');if(p.fc!==code||!/^[a-z0-9]{6,40}$/.test(pid)||pid===myPid()||FR.added.has(pid))continue;
   FR.added.add(pid);const nm=String(p.nm||'Driver').slice(0,16),ct=String(p.ct||'').slice(0,3),i=fr.findIndex(f=>f.pid===pid);
   if(i>=0)fr[i]=Object.assign(fr[i],{nm,ct});else{fr.push({pid,nm,ct,at:Date.now()});got.push(nm)}}
- if(FR.added.size){friendsSet(fr);onlineRender()}
+ if(FR.added.size){friendsSet(fr);frHowSync();onlineRender()}
  if(got.length){$('fcIn').value='';frStatus('🎉 You and '+got.join(', ')+' are now friends!','good');toast('NEW FRIEND',got.join(', '),2.2);try{au.init();au.click()}catch(e){}}}
 // keep friends' names up to date when they change them
 function frRefresh(){const fr=friendsGet();let ch=false;for(const x of lobbyPeers()){const f=fr.find(f=>f.pid===String(x.p.pid||''));if(f){const nm=String(x.p.nm||f.nm).slice(0,16);if(nm!==f.nm){f.nm=nm;ch=true}}}if(ch)friendsSet(fr)}
 function frHowSync(){const d=$('fcHow');if(d&&!d.dataset.touched)d.open=friendsGet().length===0}
-function frWire(){frHowSync();$('fcHow').addEventListener('toggle',()=>{$('fcHow').dataset.touched=1});const _mo2=mpOpen;mpOpen=async function(){frHowSync();return _mo2()};$('fcGo').onclick=frStart;$('fcIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();frStart()}});setInterval(frRefresh,5000)}
+function frWire(){frHowSync();$('fcHow').querySelector('summary').addEventListener('click',()=>{$('fcHow').dataset.touched=1});const _mo2=mpOpen;mpOpen=async function(){frHowSync();return _mo2()};$('fcGo').onclick=frStart;$('fcIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();frStart()}});setInterval(frRefresh,5000)}
 
 /* ===================== WHAT EACH MODE IS (the ⓘ buttons) ===================== */
 const MODEINFO={
@@ -5368,9 +5376,11 @@ async function saveNow(){if(!SAVE.ready||!SAVE.ref||SAVE.busy)return;SAVE.busy=t
 // every change to friends goes through store.set, so watch those keys
 const _storeSet=store.set.bind(store);store.set=function(k,v){_storeSet(k,v);if(FKEYS.includes(k))saveSoon()};
 // self-repair: someone lists you as a friend but you do not have them
-const REP={asked:new Set()};
-function frRepairTick(){if(!LOB.r)return;const me=myPid();for(const x of lobbyPeers()){const p=x.p,pid=String(p.pid||'');if(!/^[a-z0-9]{6,40}$/.test(pid)||pid===me||isFriend(pid))continue;
-  if(Array.isArray(p.fp)&&p.fp.includes(me)&&!REP.asked.has(pid)&&!G.mp){REP.asked.add(pid);const key='rp:'+pid;if(document.querySelector('.invpop[data-k="'+key+'"]'))continue;
+const REP={asked:new Set(),n:new Map()};
+function frRepairTick(){if(!LOB.r)return;const me=myPid();
+ document.querySelectorAll('.invpop[data-k^="rp:"]').forEach(e=>{if(isFriend(e.dataset.k.slice(3)))e.remove()});if(FR.code&&Date.now()<FR.until)return; // you are adding each other right now
+ for(const x of lobbyPeers()){const p=x.p,pid=String(p.pid||'');if(!/^[a-z0-9]{6,40}$/.test(pid)||pid===me||isFriend(pid))continue;
+  if(Array.isArray(p.fp)&&p.fp.includes(me)&&!REP.asked.has(pid)&&!G.mp){const k=(REP.n.get(pid)||0)+1;REP.n.set(pid,k);if(k<3)continue;REP.asked.add(pid);const key='rp:'+pid;if(document.querySelector('.invpop[data-k="'+key+'"]'))continue;
    const el=document.createElement('div');el.className='invpop';el.dataset.k=key;const nm=String(p.nm||'Driver').slice(0,16);
    el.innerHTML=`<b>👥 ${esc(nm)} has you as a friend</b><span>They're not in your friends list. Add them back?</span><div><button class="pri" data-acc>Add back</button><button data-no>No thanks</button></div>`;
    el.querySelector('[data-acc]').onclick=()=>{frAddPid(pid,p.nm,p.ct);el.remove();toast('FRIEND ADDED',nm,1.6)};el.querySelector('[data-no]').onclick=()=>el.remove();document.body.appendChild(el)}}}
@@ -6021,7 +6031,7 @@ function dareTick(){if(!DARE.q.length||G.mp||MP.room||document.querySelector('.i
  const el=document.createElement('div');el.className='invpop';el.dataset.k='dare:'+d.id;
  el.innerHTML=`<b>🎯 ${esc(nm)} dares you to beat ${fmt(d.t)}</b><span>Daily Rush · ${esc(rushName(drSeed(day)))}. ${ahead?'Your '+fmt(D.best)+' is still ahead. Can you go even faster?':D.best?'Your best today is '+fmt(D.best)+'.':'One lap, same track for both of you.'}</span><div><button class="pri" data-acc>${ahead?'Drive it again':'Beat it'}</button><button data-no>Not now</button></div>`;
  el.querySelector('[data-acc]').onclick=()=>{el.remove();dareGo()};el.querySelector('[data-no]').onclick=()=>el.remove();
- document.body.appendChild(el);setTimeout(()=>el.remove(),60000);try{au.init();au.click()}catch(e){}}
+ document.body.appendChild(el);setTimeout(()=>el.remove(),60000);if(up('menu')&&S.mode==='rush')renderMenu();try{au.init();au.click()}catch(e){}}
 function dareGo(){if(G.mp||MP.room||invSoloBusy())return;try{if(!$('shop').classList.contains('hide'))closeShop()}catch(e){}if(G.mode!=='demo')toMenu();
  document.querySelectorAll('.ov').forEach(e=>e.classList.add('hide'));$('mp').classList.add('hide');XS={};rushStart()}
 setInterval(dareTick,1000);
