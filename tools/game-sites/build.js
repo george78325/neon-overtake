@@ -70,10 +70,8 @@ swap('race names', /const GPN=\[[^\]]*\]/g, `const GPN=[${TRACKS.map(t => q(t[3]
 swap('harbour skyline', "neon:true,lm:'mbs'", "neon:true,lm:'wheel'"); // a plain big wheel instead of a famous hotel
 
 // ---- words on screen ----
-swap('splash line', '2026 SEASON · 21 CARS · TEN REAL CIRCUITS', 'TEN TEAMS · 21 CARS · TEN CIRCUITS');
-swap('splash text', /From Monaco to Suzuka[^<]*?with real hills\./g, 'From Port Azure to Kazemori, Hollowpine to Steinhorn: ten circuits with big hills.');
+swap('splash text', 'on ten real circuits, from Monaco to Suzuka.', 'on ten circuits, from Port Azure to Kazemori.');
 swap('circuit wording', /on ten real circuits/g, 'on ten circuits', 0);
-swap('style', 'A Formula-style racing game', 'An open-wheel racing game');
 swap('yacht', 'Yacht in Monaco', 'Yacht in Port Azure');
 swap('film', 'about life in Formula 1', 'about life in top-level racing');
 swap('an F1 driver', /\ban F1 driver/g, 'a racing driver', 0);
@@ -112,13 +110,10 @@ if (CRAZY) {
   // no online races, chat or shared leaderboards here, so nothing may promise them
   swap('online button', /<button id="mpOpen"/g, '<button id="mpOpen" style="display:none"');
   swap('bottom buttons', '</body>', '<style>#menu .mrow3{grid-template-columns:repeat(2,minmax(0,1fr))!important}#spdU,#batS,#tyL{font-size:max(12px,var(--mf,0px))!important}#batT small{font-size:max(15px,var(--mf,0px))!important}#tyre,#aero,#ovt{font-size:max(14px,var(--mf,0px))!important}#tyre{gap:5px!important}@media(max-height:620px) and (min-width:761px){#map{width:140px!important;height:140px!important}}</style></body>');
-  swap('about: online', /\n  <div><b>🌐 Multiplayer<\/b>[^\n]*/g, '');
-  swap('about: friends', 'so grab some friends and have fun racing!', 'so have fun racing!');
-  swap('about: leaderboards', 'collect badges and climb the leaderboards.', 'and collect badges.');
+  swap('about: online', /\n  <div><b>Multiplayer<\/b>[^\n]*/g, '');
   swap('about: daily board', 'Beat the clock and climb today’s leaderboard.', 'Beat the clock and keep your streak going.');
-  swap('splash: leaderboards', 'chase daily challenges and climb the leaderboards.', 'chase daily challenges and beat your own ghost.');
   swap('rating tab', /<button data-t="lb">[^<]*<\/button>/g, ''); swap('leaderboards button', /<button class="hb" data-hub="lb"[\s\S]*?<\/button>/g, '');
-  swap('practice text 1', 'Your best lap goes on that destination’s leaderboard', 'Your best lap on every destination is saved');
+  swap('practice text 1', 'Your best lap goes on that track’s leaderboard', 'Your best lap on every track is saved');
   swap('practice text 2', 'Race other players’ ghosts from the leaderboards', 'Race the ghost of your own best lap');
   swap('daily rush text', "and set the best lap on today\\'s leaderboard.", 'then try to beat your own best lap.');
   swap('weekly text', 'silver or gold and climb the weekly leaderboard.', 'silver or gold.'); swap('weekly text 2', ' Your best lap goes on the weekly leaderboard.', '');
@@ -131,7 +126,7 @@ if (CRAZY) {
   swap('rating text', 'goes up when you beat other players in online races. ', 'goes up when you finish well in Ranked races. ');
   swap('rating name', 'Online rating', 'Rating', 0);
   swap('online stats', /\[s\.onlW\+'\/'\+s\.onl,'Online wins'\],/g, '');
-  swap('online badge', /\n ?\['online','🌐'[^\n]*/g, '');
+  swap('online badge', /\n ?\['online','net'[^\n]*/g, '');
   swap('livery text', ', including online.', '.');
   // Esc leaves CrazyGames' full screen, so the game shows P for pause (Esc still works)
   swap('pause key', '<kbd>Esc</kbd>', '<kbd>P</kbd>'); swap('pause text', 'Esc pauses,', 'P pauses,'); swap('practice text', 'Esc to skip ahead', 'P to skip ahead');
