@@ -1,0 +1,7 @@
+{
+  "name": "overtake-game-sites",
+  "private": true,
+  "description": "Builds the upload for itch.io and other game sites. Not used by the website itself.",
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "@fontsource/titillium-web": "5.2.8", "terser": "5.37.0", "three": "0.128.0" }
+}

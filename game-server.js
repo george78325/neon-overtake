@@ -333,6 +333,10 @@ const server = http.createServer((req, res) => {
     if (err) { res.writeHead(404); return res.end('Not found'); }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' }); res.end(data); }); }
   if (pathname === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
+  if (pathname.startsWith('/api/') && !pathname.startsWith('/api/admin')) { // the game also runs on game sites such as itch.io: let it reach the leaderboards and names from there (never the owner page)
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    if (req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' }); return res.end(); }
+  }
   if (pathname.startsWith('/api/')) return api(req, res, pathname, new URL(req.url, 'http://x').searchParams);
   if (pathname === '/' + INDEXNOW + '.txt') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end(INDEXNOW); } // proves to Bing the IndexNow pings are ours
   if (pathname === '/robots.txt') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nSitemap: https://' + (req.headers.host || 'neon-overtake.onrender.com') + '/sitemap.xml\n'); }
