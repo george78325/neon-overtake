@@ -1006,7 +1006,7 @@ body.phone #lsn{width:min(430px,calc(100vw - 190px));padding:6px 12px 8px;border
  </section>
  <section><h3>Sound and graphics</h3>
   <div class="sr"><div><b>Sound</b></div><div class="seg" id="sndSeg" role="group" aria-label="Sound"><button type="button" data-s="1">On</button><button type="button" data-s="0">Off</button></div></div>
-  <div class="sr"><div><b>Graphics</b><small>Drops a bit by itself if the game lags</small></div><div class="seg" id="gfxSel" role="group" aria-label="Graphics"><button type="button" data-v="1">High</button><button type="button" data-v="0">Fast</button></div></div>
+  <div class="sr"><div><b>Graphics</b><small>High gets extra sharp if your computer can keep up</small></div><div class="seg" id="gfxSel" role="group" aria-label="Graphics"><button type="button" data-v="1">High</button><button type="button" data-v="0">Fast</button></div></div>
   <div class="sr"><div><b>FPS counter</b><small>Shows how smooth the game is. 60 is great.</small></div><div class="seg" id="fpsSel" role="group" aria-label="FPS counter"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
   <p id="safeNote" class="hide" style="margin:8px 0;color:#ffd21a;font-size:14px;line-height:1.4"><span></span> <button type="button" onclick="store.set('safeGfx2',0);location.reload()">Try full graphics again</button></p>
  </section>
@@ -1153,7 +1153,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 3';
+const VERSION='1 Jan, version 4';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3604,22 +3604,42 @@ function showQuali(){G.state='results';$('hud').classList.add('hide');$('touch')
  $('resT').textContent=pos===1?'Pole position!':'Qualified P'+pos;$('resS').textContent='Qualifying · '+TRACKS[S.track].name+' · '+WXN[S.weather];
  $('resTbl').innerHTML='<table><thead><tr><th>Pos</th><th>Driver</th><th>Time</th><th>Gap</th></tr></thead><tbody>'+rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}</td><td><i style="background:#${r.team.c.toString(16).padStart(6,'0')}"></i>${r.name}<br><small class="mu">${r.team.name}</small></td><td>${r.t==null?'No time':fmt(r.t)}</td><td>${i&&r.t!=null?'+'+(r.t-best).toFixed(3):''}</td></tr>`).join('')+'</tbody></table>';
  setBtns([['race','Start the race',1],['menu','Lobby']]);$('results').classList.remove('hide')}
-// keeps the race smooth on any computer: when frames take too long the graphics go down a step, and come back up after a
-// good spell. Each step draws fewer pixels, skips smaller far-away parts and simplifies shadows, without anything having to
-// be rebuilt mid-race. If even the last step doesn't help (a screen or battery saver that caps the speed), full graphics return.
-const AQ={l:Math.min(4,store.get('aq')|0),lod:1,sc:false,f:[],t:0,av0:0,l0:0,good:0,wait:20,trial:0,stop:false};
-const AQL=[{k:1,lod:1,sc:0,sm:2048,hq:1},{k:.85,lod:1.25,sc:0,sm:2048,hq:1},{k:.72,lod:1.6,sc:1,sm:2048,hq:1},{k:.62,lod:2,sc:1,sm:1024,hq:0},{k:.52,lod:2.6,sc:1,sm:1024,hq:0}];
-function gfxRatio(){const b=S.gfx?Math.min(devicePixelRatio,2):1;return Math.max(b*AQL[AQ.l].k,Math.min(b,.62))}
-function aqSet(l,keep){AQ.l=clamp(l,0,4);AQ.f.length=0;AQ.t=0;AQ.good=0;if(!keep)store.set('aq',AQ.l);aqApply()}
-function aqApply(){const q=AQL[AQ.l];AQ.lod=q.lod;AQ.sc=!!q.sc;NU.uHQ.value=S.gfx&&q.hq?1:0;if(sun.shadow.mapSize.x!==q.sm){sun.shadow.mapSize.set(q.sm,q.sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}R.setPixelRatio(gfxRatio());resize()}
-function fpsGuard(raw){if(AQ.stop||document.hidden||G.paused||G.mode==='demo'||G.state!=='race'||G.time<2||G.replay||G.photo||raw<=0||raw>0.7){AQ.f.length=0;AQ.t=0;return}
+// keeps the race smooth on any computer, and as sharp as it can be. AQ.l is the step: 2 is the screen's own sharpness, 0 and 1
+// draw more pixels than the screen has (smoother edges, finer fences, crisper shadows) when the graphics card has time to spare,
+// and 3 to 6 make it lighter. Small far-away parts and scenery shadows go first; the picture only gets softer after that.
+const AQ={l:clamp(store.get('aq2')==null?2:store.get('aq2')|0,0,6),lod:1,sc:false,f:[],t:0,av0:0,l0:2,good:0,bad:0,wait:12,bar:-1,trial:0,stop:false,best:.0167,gpu:0};
+const AQL=[{k:1.5,lod:1,sc:0,sm:4096,hq:1},{k:1.25,lod:1,sc:0,sm:4096,hq:1},{k:1,lod:1,sc:0,sm:2048,hq:1},{k:1,lod:1.5,sc:1,sm:2048,hq:1},{k:.85,lod:1.6,sc:1,sm:2048,hq:1},{k:.72,lod:2,sc:1,sm:1024,hq:1},{k:.58,lod:2.6,sc:1,sm:1024,hq:0}];
+// extra sharpness is for High graphics on computers; phones and the Fast setting stop at the screen's own sharpness
+const aqTop=()=>S.gfx&&!isTouch&&!SAFE?(aqRatio(1)>aqRatio(2)+.05?(aqRatio(0)>aqRatio(1)+.05?0:1):2):2;
+function aqRatio(l){const b=S.gfx?Math.min(devicePixelRatio,2):1,k=AQL[l].k;if(k>1)return Math.max(b,Math.min(b*k,2,Math.sqrt(7e6/Math.max(1,innerWidth*innerHeight))));return Math.max(b*k,Math.min(b,.62))}
+function gfxRatio(){return aqRatio(Math.max(AQ.l,aqTop()))}
+function aqSet(l,keep){AQ.l=clamp(l,aqTop(),6);AQ.f.length=0;AQ.t=0;AQ.good=AQ.bad=0;AQ.gpu=0;if(!keep)store.set('aq2',AQ.l);aqApply()}
+function aqApply(){const q=AQL[Math.max(AQ.l,aqTop())],sm=Math.min(q.sm,R.capabilities.maxTextureSize/2);AQ.lod=q.lod;AQ.sc=!!q.sc;NU.uHQ.value=S.gfx&&q.hq?1:0;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ const r=gfxRatio();if(Math.abs(r-R.getPixelRatio())>.001){R.setPixelRatio(r);resize()}}
+function fpsGuard(raw){if(AQ.stop||document.hidden||G.paused||G.mode==='demo'||G.state!=='race'||G.time<4||G.replay||G.photo||raw<=0||raw>0.7){AQ.f.length=0;AQ.t=0;return}
  AQ.f.push(raw);AQ.t+=raw;if(AQ.f.length<12||AQ.t<1.5)return;
  // the two slowest frames don't count, so one hiccup never lowers the graphics
- const a=AQ.f.sort((x,y)=>x-y),n=a.length-2,span=AQ.t;let s=0;for(let i=0;i<n;i++)s+=a[i];const av=s/n;AQ.f=[];AQ.t=0;if(AQ.trial>0)AQ.trial-=span;
- if(av>0.0195){if(AQ.trial>0){AQ.wait=Math.min(300,AQ.wait*3);AQ.trial=0}
+ const a=AQ.f.sort((x,y)=>x-y),n=a.length-2,span=AQ.t;let s=0;for(let i=0;i<n;i++)s+=a[i];const av=s/n,g=AQ.gpu;AQ.f=[];AQ.t=0;if(AQ.trial>0)AQ.trial-=span;
+ AQ.best=Math.min(AQ.best,Math.max(av,.0055));
+ // on a fast screen (120 or 144 a second) extra sharpness must not cost that speed
+ if(av>(AQ.l<2?AQ.best*1.17:.0195)){AQ.good=0;
+  // just after a step up, go straight back and wait longer before the next try; otherwise it has to be slow twice in a row
+  if(AQ.trial>0){AQ.trial=0;AQ.bar=AQ.l;AQ.wait=Math.min(300,AQ.wait*3);aqSet(AQ.l+1);return}
+  if(++AQ.bad<2)return;
+  if(AQ.l<2){AQ.bar=AQ.l;AQ.wait=Math.min(300,AQ.wait*3);aqSet(AQ.l+1);return}
   if(!AQ.av0){AQ.av0=av;AQ.l0=AQ.l}
-  if(AQ.l<4)aqSet(AQ.l+(av>0.033?2:1));else{AQ.good=0;if(AQ.l0<4&&av>AQ.av0*0.93){AQ.stop=true;aqSet(AQ.l0)}}}
- else{AQ.good+=span;AQ.av0=0;if(AQ.l>0&&av<0.0178&&AQ.good>AQ.wait){aqSet(AQ.l-1);AQ.trial=10}}}
+  // the graphics card is not the slow part: a softer picture would not make it any faster
+  const end=g&&g<av*1000*.5?3:6;
+  if(AQ.l<end)aqSet(Math.min(end,AQ.l+(av>0.033?2:1)));else if(AQ.l0<AQ.l&&av>AQ.av0*0.93){AQ.stop=true;aqSet(AQ.l0)}}
+ else{AQ.bad=0;AQ.av0=0;AQ.good+=span;const top=aqTop();if(AQ.l<=top||av>Math.max(.0178,AQ.best*1.1))return;
+  // how long the next step up would keep the graphics card busy, in milliseconds
+  const nx=AQ.l-1,r=aqRatio(nx)/aqRatio(AQ.l),room=Math.min(10.5,AQ.best*640),fits=g&&g*r*r*(AQL[nx].sc<AQL[AQ.l].sc?1.15:1)<room;
+  if(AQ.bar===nx?AQ.good>AQ.wait:fits?AQ.good>2.5:AQ.good>AQ.wait&&(nx>1||!g)){aqSet(nx);AQ.trial=10}}}
+// how long the graphics card really works on a frame (Chrome and Edge can tell; elsewhere the game tries a step and looks)
+{const gl=R.getContext(),x=R.capabilities.isWebGL2&&gl.getExtension('EXT_disjoint_timer_query_webgl2');let q=null,n=0;const _rr=R.render;
+ if(x)R.render=function(s,c){if(s!==scene||G.photo||G.mode==='demo')return _rr.call(R,s,c);
+  if(q&&gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)){const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;if(!gl.getParameter(x.GPU_DISJOINT_EXT)&&ms>.3&&ms<500)AQ.gpu=AQ.gpu?AQ.gpu+(ms-AQ.gpu)*.15:ms;gl.deleteQuery(q);q=null}
+  if(q||++n%5)return _rr.call(R,s,c);const k=gl.createQuery();gl.beginQuery(x.TIME_ELAPSED_EXT,k);try{return _rr.call(R,s,c)}finally{gl.endQuery(x.TIME_ELAPSED_EXT);q=k}}}
 function applyGfx(){sun.castShadow=!!S.gfx&&SAFE<3;aqApply()}
 function prep(){applyTOD(S.tod);au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();
  if(S.mode==='champ'){let ch=store.get('champ');if(ch&&ch.round>=NR){store.set('champ',null);ch=null}if(!ch){ch=champGet();ch.diff=S.diff;ch.laps=S.laps;store.set('champ',ch)}S.diff=ch.diff;S.laps=ch.laps;S.track=ch.round%NR}
@@ -3776,7 +3796,7 @@ function renderMenu(){
   $('mSum').innerHTML=[m==='champ'?'Championship':m==='tt'?'Practice track':'Race',t.name,'Surprise conditions',lp].concat(m==='tt'?[]:[['Rookie','Pro','Legend'][m==='champ'&&ch.diff!=null?ch.diff:S.diff],PT*2+' AI rivals']).map(x=>'<span>'+esc(x)+'</span>').join('')}
  $('go').textContent=m==='tt'?'START PRACTICE':S.quali?'GO TO QUALIFYING':'LIGHTS OUT'}
 const pick=(id,key,num)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;store.set('set',S);renderMenu();
- if(key==='gfx'){AQ.stop=false;AQ.av0=0;AQ.wait=20;aqSet(0);applyGfx()}if(key==='tod')applyTOD(S.tod);
+ if(key==='gfx'){AQ.stop=false;AQ.av0=0;AQ.wait=12;AQ.bar=-1;AQ.trial=0;aqSet(2);applyGfx()}if(key==='tod')applyTOD(S.tod);
  if(key==='track'&&T.def!==TRACKS[S.track]){buildTrack(S.track);setupSession('demo')}});
 pick('trkSel','track',1);pick('modeSel','mode',0);pick('dmgSel','dmg',1);pick('lapSel','laps',1);pick('diffSel','diff',1);pick('qSel','quali',1);pick('tySel','tyre',0);pick('gfxSel','gfx',1);pick('asSel','assist',1);pick('rlSel','rline',1);pick('tipSel','tips',1);
 
@@ -6609,12 +6629,12 @@ function cbFill(cm){if(T&&T.tyreP)for(const e of T.tyreP){const b=e.hi.boundingS
 // ---- 3. FPS counter (Settings) ----
 const FPSC={n:0,t:0,worst:0};
 function fpsShow(raw){const e=$('fpsC');if(!e)return;const on=!!S.fps&&G.mode!=='demo';e.classList.toggle('hide',!on);if(!on||document.hidden||raw<=0||raw>1){FPSC.n=FPSC.t=0;return}
- FPSC.n++;FPSC.t+=raw;if(FPSC.t<0.5)return;const f=Math.round(FPSC.n/FPSC.t);FPSC.n=FPSC.t=0;e.className=f>=50?'ok':f>=30?'mid':'low';e.textContent=f+' FPS'+(AQ.l?' · graphics lowered':'')}
+ FPSC.n++;FPSC.t+=raw;if(FPSC.t<0.5)return;const f=Math.round(FPSC.n/FPSC.t);FPSC.n=FPSC.t=0;e.className=f>=50?'ok':f>=30?'mid':'low';e.textContent=f+' FPS'+(AQ.l>2?' · graphics lowered':AQ.l<2&&aqTop()<2?' · extra sharp':'')}
 pick('fpsSel','fps',1);
 {const mk=()=>$('fpsSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(S.fps?1:0))),_rm=renderMenu;renderMenu=function(){const r=_rm();mk();return r};mk()}
 
 if(store.get('set')==null&&isTouch)S.gfx=0;
-addEventListener('resize',resize);resize();
+addEventListener('resize',()=>{resize();aqApply()});resize();
 if(S.track>=NTRK)S.track=0;
 // the realistic people come in the background, so the game starts just as fast as before
 setTimeout(()=>{const e=document.createElement('script');e.src='people.js';e.onload=()=>{try{PPL.init(window.PEOPLE_DATA).catch(x=>console.warn('people',x))}catch(x){console.warn('people',x)}window.PEOPLE_DATA=null};document.head.appendChild(e)},600);
