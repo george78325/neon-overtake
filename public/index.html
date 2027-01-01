@@ -4904,7 +4904,7 @@ async function lbRender(el,key){const host=el||$('hubBody');key=key||'rt';host.d
  const v=await lbFetch(key),b=host.querySelector('#lbBody');if(!b||host.dataset.k!==key)return;
  const note=LB.mode==='srv'?'Everyone who plays on this website.':LB.mode==='db'?'Everyone signed in who opens this game in Claude.':'Online leaderboards are not available here, so this shows your own record.';
  const rcL=key.startsWith('rc-')?key.split('-')[2]:0;
- const intro=rcL?'<p class="mu">Fastest full '+rcL+'-lap race of every driver here, from lights out to the chequered flag (time penalties included). '+note+'</p>':key==='rt'?'<p class="mu">Online rating goes up when you beat other players in online races. '+note+' For lap times, use the 🏆 Leaderboard button on each destination.</p>':'<p class="mu">Best lap of every driver here. '+note+' Race anyone’s ghost to see where they are faster.</p>';
+ const intro=rcL?'<p class="mu">Fastest full '+rcL+'-lap race of every driver here, from lights out to the chequered flag (time penalties included). '+note+'</p>':key==='rt'?'<p class="mu">Online rating goes up when you beat other players in online races. '+note+' For lap times, use the 🏆 button on each destination.</p>':'<p class="mu">Best lap of every driver here. '+note+' Race anyone’s ghost to see where they are faster.</p>';
  b.innerHTML=intro+(v.top.length?`<table class="lbt"><thead><tr><th>#</th><th>Driver</th><th>${key==='rt'?'Rating':rcL?'Race time':'Lap'}</th><th></th></tr></thead><tbody>${v.top.map((e,i)=>lbRowHTML(e,i,key)).join('')}${v.me&&!v.top.some(e=>e.me)?lbRowHTML(v.me,v.me.rank-1,key):''}</tbody></table>`:'<p>No times yet. Be the first.</p>')}
 async function lbMini(k,el){if(!el)return;el.innerHTML='<p class="mu">Loading leaderboard…</p>';const v=await lbFetch(k);if(!el.isConnected)return;
  el.innerHTML=v.top.length?`<table class="lbt sm"><tbody>${v.top.slice(0,5).map((e,i)=>lbRowHTML(e,i,k)).join('')}${v.me&&v.me.rank>5?lbRowHTML(v.me,v.me.rank-1,k):''}</tbody></table>`:'<p class="mu">No times this week yet.</p>'}
@@ -5204,27 +5204,28 @@ function rtWire(){
 
 /* ===================== DESTINATION ROWS: everyone's best full-race times ===================== */
 // One board per destination per race length (3, 5 or 10 laps), so you only race against the same distance.
-const RC_LAPS=[3,5,10];const rcLaps=()=>RC_LAPS.includes(+S.laps)?+S.laps:5;const rcKey=(i,l)=>'rc-'+(i+20)+'-'+(l||rcLaps());
+const RC_LAPS=[3,5,10];const rcLaps=()=>RC_LAPS.includes(+S.laps)?+S.laps:5;const rcKey=(i,l)=>l==='tt'?'tr-'+(i+20):'rc-'+(i+20)+'-'+(l||rcLaps());
+const recL=()=>S.mode==='tt'?'tt':rcLaps(); // Practice track shows the best single laps, the races show race times
 const REC={at:0,v:null,busy:null};
-async function lbRecords(force){if(REC.busy)return REC.busyLp===rcLaps()?REC.busy:REC.busy.then(()=>lbRecords(true)); // lap count changed while loading: load again
- if(REC.lp!==rcLaps())force=true;if(!force&&REC.v&&Date.now()-REC.at<30000)return REC.v;const LP=rcLaps();REC.busyLp=LP;
+async function lbRecords(force){if(REC.busy)return REC.busyLp===recL()?REC.busy:REC.busy.then(()=>lbRecords(true)); // lap count changed while loading: load again
+ if(REC.lp!==recL())force=true;if(!force&&REC.v&&Date.now()-REC.at<30000)return REC.v;const LP=recL();REC.busyLp=LP;
  REC.busy=(async()=>{await lbInit();const out={};
   try{if(LB.mode==='srv'){const rs=await Promise.all(TRACKS.slice(0,NTRK).map((t,i)=>fetch('/api/lb?k='+rcKey(i,LP)+'&n=3&id='+myPid(),{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)));
      rs.forEach((j,i)=>{if(j&&Array.isArray(j.top))out[i]={top:j.top.map(e=>({nm:String(e.nm||'Driver'),t:+e.t,me:e.id===myPid()})),me:j.me?{rank:j.me.rank,t:+j.me.t}:null,total:j.total|0}})}
-   else if(LB.mode==='db'){const snap=await LB.db.collection('lb').get();TRACKS.slice(0,NTRK).forEach((t,i)=>{const rows=[];snap.docs.forEach(s=>{const d=s.data()||{},v=d.rc&&d.rc[rcKey(i,LP)];if(typeof v==='number'&&isFinite(v))rows.push({nm:String(d.nm||'Driver').slice(0,24),t:v,me:s.id===LB.uid})});
+   else if(LB.mode==='db'){const snap=await LB.db.collection('lb').get();TRACKS.slice(0,NTRK).forEach((t,i)=>{const rows=[];snap.docs.forEach(s=>{const d=s.data()||{},v=LP==='tt'?d.tr&&d.tr[i+20]:d.rc&&d.rc[rcKey(i,LP)];if(typeof v==='number'&&isFinite(v))rows.push({nm:String(d.nm||'Driver').slice(0,24),t:v,me:s.id===LB.uid})});
      rows.sort((a,b)=>a.t-b.t);const mi=rows.findIndex(r=>r.me);out[i]={top:rows.slice(0,3),me:mi>=0?{rank:mi+1,t:rows[mi].t}:null,total:rows.length}})}}catch(e){console.warn('records',e)}
   REC.v=out;REC.lp=LP;REC.at=Date.now();REC.busy=null;trkDecorate();return out})();return REC.busy}
-function trkDecorate(){const recs=REC.v||{},LP=REC.lp||rcLaps();document.querySelectorAll('#trkSel button').forEach(b=>{const i=+b.dataset.v,r=recs[i],pb=(store.get('rcpb')||{})[rcKey(i,LP)];let lines=[];
+function trkDecorate(){const recs=REC.v||{},LP=REC.lp||recL();document.querySelectorAll('#trkSel button').forEach(b=>{const i=+b.dataset.v,r=recs[i],pb=LP==='tt'?store.get('pb-'+i):(store.get('rcpb')||{})[rcKey(i,LP)];let lines=[];
   if(r&&r.top.length){lines=r.top.map((e,k)=>({k:k+1,nm:e.me?'You':e.nm,t:e.t,me:e.me}));
    const mine=r.me||(pb&&!lines.some(l=>l.me)?{rank:null,t:pb}:null);if(mine&&!lines.some(l=>l.me))lines.push({k:mine.rank?'#'+mine.rank:'–',nm:'You',t:mine.t,me:true});} // the top three, then you if you are further down
   else if(pb)lines=[{k:'',nm:'Your best',t:pb,me:true}];
   let e=b.querySelector('em');if(!e){e=document.createElement('em');b.appendChild(e)}
-  e.title='See every race time at '+TRACKS[i].name;e.dataset.lb=i;
-  const html=lines.map(l=>`<span class="ln${l.me?' me':''}${l.k===1?' p1':''}"><i>${l.k}</i><s>${esc(l.nm)}</s><u>${fmt(l.t)}</u></span>`).join('')+(lines.length?'':'<span class="none">No times yet</span>')+`<b class="tlb">🏆 ${LP}-lap times${r&&r.total?' · '+r.total:''}</b>`;
+  e.title='See every '+(LP==='tt'?'lap':'race')+' time at '+TRACKS[i].name;e.dataset.lb=i;
+  const html=lines.map(l=>`<span class="ln${l.me?' me':''}${l.k===1?' p1':''}"><i>${l.k}</i><s>${esc(l.nm)}</s><u>${fmt(l.t)}</u></span>`).join('')+(lines.length?'':'<span class="none">No times yet</span>')+`<b class="tlb">🏆 ${LP==='tt'?'Best laps':LP+'-lap times'}${r&&r.total?' · '+r.total:''}</b>`;
   if(e.dataset.h!==html){e.dataset.h=html;e.innerHTML=html}})}
-function openTrackBoard(i,lp){lp=lp||rcLaps();const h=$('hub');h.classList.remove('hide');h.classList.add('trkb');$('hubTitle').textContent='Race times · '+TRACKS[i].name;
- const b=$('hubBody');b.innerHTML=`<div class="seg rclt">${RC_LAPS.map(l=>`<button data-rl="${l}" class="${l===lp?'on':''}">${l} laps</button>`).join('')}</div><div id="rcBoard"></div>`;
- b.querySelectorAll('[data-rl]').forEach(x=>x.onclick=()=>openTrackBoard(i,+x.dataset.rl));lbRender($('rcBoard'),rcKey(i,lp))}
+function openTrackBoard(i,lp){lp=lp||recL();const h=$('hub');h.classList.remove('hide');h.classList.add('trkb');$('hubTitle').textContent=(lp==='tt'?'Best laps · ':'Race times · ')+TRACKS[i].name;
+ const b=$('hubBody');b.innerHTML=`<div class="seg rclt">${['tt',...RC_LAPS].map(l=>`<button data-rl="${l}" class="${l===lp?'on':''}">${l==='tt'?'Best lap':l+' laps'}</button>`).join('')}</div><div id="rcBoard"></div>`;
+ b.querySelectorAll('[data-rl]').forEach(x=>x.onclick=()=>openTrackBoard(i,+x.dataset.rl||'tt'));lbRender($('rcBoard'),rcKey(i,lp))}
 // finished a full race on your own (Race or Grand Prix Career)? your total time goes on that destination's board for that race length
 function rcEligible(){return G.mode==='race'&&!G.mp&&!G.weekly&&!G.rush&&!G.practice&&S.track<NTRK&&RC_LAPS.includes(G.laps)&&!(XS&&XS.event)&&P&&P.fin&&!P.dnf}
 {const _sr=showResults;showResults=function(refresh){_sr(refresh);if(refresh||G.rcDone||!rcEligible())return;G.rcDone=true;
@@ -5233,7 +5234,7 @@ function rcEligible(){return G.mode==='race'&&!G.mp&&!G.weekly&&!G.rush&&!G.prac
   lbSubmit(k,t,null,S.track)};
  const _ss=setupSession;setupSession=function(...a){G.rcDone=false;return _ss(...a)}}
 function recWire(){$('lapSel')&&$('lapSel').addEventListener('click',()=>setTimeout(()=>{REC.at=0;lbRecords(true)},60));$('trkSel').addEventListener('click',e=>{const em=e.target.closest('.tlb')&&e.target.closest('em[data-lb]');if(em){e.stopImmediatePropagation();e.preventDefault();openTrackBoard(+em.dataset.lb)}},true);
- const tick=()=>{if(!$('menu').classList.contains('hide'))lbRecords()};setTimeout(tick,1500);setInterval(tick,30000);
+ const tick=()=>{if(!$('menu').classList.contains('hide'))lbRecords()};$('modeSel').addEventListener('click',()=>setTimeout(()=>{if(REC.lp!==recL())lbRecords(true)},60));setTimeout(tick,1500);setInterval(tick,30000);
  const _ls=lbSubmit;lbSubmit=async function(...a){const r=await _ls(...a);REC.at=0;return r}}
 
 /* ===================== SHOW YOUR CRASH BEFORE THE RESULTS ===================== */
