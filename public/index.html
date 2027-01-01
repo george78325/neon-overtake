@@ -1156,7 +1156,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 10';
+const VERSION='1 Jan, version 11';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -1441,13 +1441,19 @@ function wall(off,y0,y1,mat,flip,us,filter){const pos=[],uv=[],n=T.n,fo=typeof o
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;T.group.add(m);return m}
 function inWater(x,z){const w=T&&T.water;if(!w)return false;const p=(x-(T.b.minx+T.b.maxx)/2)*w.u[0]+(z-(T.b.minz+T.b.maxz)/2)*w.u[1];return p>w.d0-6&&p<w.d1+6}
-function distToTrack(x,z){let b=1e18;for(let i=0;i<T.n;i+=3){const dx=x-T.px[i],dz=z-T.pz[i],d=dx*dx+dz*dz;if(d<b)b=d}return Math.sqrt(b)}
+// the same answer as looking at every third point of the track, but only the squares of the map nearby are looked at. Further than lim: some number above lim
+const DG={p:null};
+function distToTrack(x,z,lim){if(DG.p!==T.px){DG.p=T.px;DG.m=new Map();for(let i=0;i<T.n;i+=3){const k=Math.floor(T.px[i]/60)*4096+Math.floor(T.pz[i]/60),a=DG.m.get(k);a?a.push(i):DG.m.set(k,[i])}}
+ const gx=Math.floor(x/60),gz=Math.floor(z/60),e=Math.min(x-gx*60,60-x+gx*60,z-gz*60,60-z+gz*60);let b=1e18;
+ for(let q=0;q<7;q++){for(let a=-q;a<=q;a++)for(let c=-q;c<=q;c+=(a===-q||a===q||!q)?1:2*q){const L=DG.m.get((gx+a)*4096+gz+c);if(L)for(const i of L){const dx=x-T.px[i],dz=z-T.pz[i],d=dx*dx+dz*dz;if(d<b)b=d}}const o=q*60+e;if(b<=o*o)return Math.sqrt(b);if(lim<o)return Math.max(o,Math.sqrt(Math.min(b,1e12)))}
+ return distAll(x,z)}
+function distAll(x,z){let b=1e18;for(let i=0;i<T.n;i+=3){const dx=x-T.px[i],dz=z-T.pz[i],d=dx*dx+dz*dz;if(d<b)b=d}return Math.sqrt(b)}
 function idxNear(i,c,r){let d=((i-c)%T.n+T.n)%T.n;if(d>T.n/2)d-=T.n;return Math.abs(d)<=r}
 function groundGeo(cx,cz,TH){const sg=T.def.elev?(S.gfx>=1?420:300):150,g=new THREE.PlaneGeometry(8000,8000,sg,sg),p=g.attributes.position,col=[];
  for(let i=0;i<p.count;i++){const x=cx+p.getX(i),z=cz-p.getY(i),n1=fbm(x/420,z/420,4),n2=fbm(x/70,z/70,2);let r=0.92+0.1*n2,gg=1+0.08*n2,b=0.9;
   const dry=clamp((n1-0.45)*2.2,0,1),dark=clamp((0.42-n1)*2.5,0,1);r+=0.32*dry-0.15*dark;gg+=0.12*dry-0.12*dark;b-=0.15*dry;
   if(TH&&TH.sand){r=0.92+0.16*n1;gg=0.92+0.14*n1;b=0.9+0.1*n1}else{const fx=Math.floor((x+fbm(x/90,z/90,2)*60)/210),fz=Math.floor((z+fbm(z/90,x/90,2)*60)/170),fh=hash2(fx,fz);if(fh<0.18){r=1.5;gg=1.2;b=0.8}else if(fh<0.3){r=1.2;gg=0.9;b=0.8}else if(fh<0.42){r=1.0;gg=1.2;b=0.8}}
-  if(Math.abs(x-cx)<1600&&Math.abs(z-cz)<1600){const d=distToTrack(x,z);const m=clamp((d-WALL-10)/60,0,1);r=1+(r-1)*m;gg=1+(gg-1)*m;b=0.95+(b-0.95)*m}
+  if(Math.abs(x-cx)<1600&&Math.abs(z-cz)<1600){const d=distToTrack(x,z,WALL+75);const m=clamp((d-WALL-10)/60,0,1);r=1+(r-1)*m;gg=1+(gg-1)*m;b=0.95+(b-0.95)*m}
   col.push(r,gg,b)}
  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));return g}
 // ===== foliage: photo-like leaf cards instead of plastic cones =====
@@ -4183,12 +4189,17 @@ function showQuali(){G.state='results';$('hud').classList.add('hide');$('touch')
 // and 3 to 6 make it lighter. Small far-away parts and scenery shadows go first; the picture only gets softer after that.
 const AQ={l:clamp(store.get('aq2')==null?2:store.get('aq2')|0,0,6),lod:1,sc:false,f:[],t:0,av0:0,l0:2,good:0,bad:0,wait:12,bar:-1,trial:0,stop:false,best:.0167,gpu:0};
 const AQL=[{k:1.5,lod:1,sc:0,sm:4096,hq:1},{k:1.25,lod:1,sc:0,sm:4096,hq:1},{k:1,lod:1,sc:0,sm:2048,hq:1},{k:1,lod:1.5,sc:1,sm:2048,hq:1},{k:.85,lod:1.6,sc:1,sm:2048,hq:1},{k:.72,lod:2,sc:1,sm:1024,hq:1},{k:.58,lod:2.6,sc:1,sm:1024,hq:0}];
-// extra sharpness is for High graphics on computers; phones and the Fast setting stop at the screen's own sharpness
-const aqTop=()=>S.gfx&&!isTouch&&!SAFE?(aqRatio(1)>aqRatio(2)+.05?(aqRatio(0)>aqRatio(1)+.05?0:1):2):2;
-function aqRatio(l){const b=S.gfx?Math.min(devicePixelRatio,2):1,k=AQL[l].k;if(k>1)return Math.max(b,Math.min(b*k,2,Math.sqrt(7e6/Math.max(1,innerWidth*innerHeight))));return Math.max(b*k,Math.min(b,.62))}
+// On phones and iPads the steps count pixels instead: an iPad screen has twice as many as a laptop, so it starts with about 2.6 million and
+// goes up to every dot of the screen only if the device keeps up easily. There the Fast setting also gets more than one pixel for every three dots.
+const tqOn=()=>isTouch&&!SAFE&&devicePixelRatio>1.3,TQH=[5.2e6,3.7e6,2.6e6],TQF=[2,1.6,1.25,1.25,1.05,.9,.72];
+const aqTop=()=>(S.gfx||tqOn())&&!SAFE?(aqRatio(1)>aqRatio(2)+.05?(aqRatio(0)>aqRatio(1)+.05?0:1):2):2;
+function aqRatio(l){if(tqOn()){const d=Math.min(devicePixelRatio,2),q=m=>Math.sqrt(m/Math.max(1,innerWidth*innerHeight));return S.gfx?Math.max(.62,Math.min(d,q(TQH[Math.min(l,2)]))*Math.min(1,AQL[l].k)):Math.min(d,q(3.4e6),TQF[l])}const b=S.gfx?Math.min(devicePixelRatio,2):1,k=AQL[l].k;if(k>1)return Math.max(b,Math.min(b*k,2,Math.sqrt(7e6/Math.max(1,innerWidth*innerHeight))));return Math.max(b*k,Math.min(b,.62))}
 function gfxRatio(){return aqRatio(Math.max(AQ.l,aqTop()))}
 function aqSet(l,keep){AQ.l=clamp(l,aqTop(),6);AQ.f.length=0;AQ.t=0;AQ.good=AQ.bad=0;AQ.gpu=0;if(!keep)store.set('aq2',AQ.l);aqApply()}
-function aqApply(){const q=AQL[Math.max(AQ.l,aqTop())],sm=Math.min(q.sm,R.capabilities.maxTextureSize/2);AQ.lod=q.lod;AQ.sc=!!q.sc;NU.uHQ.value=S.gfx&&q.hq?1:0;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+function aqApply(){const q=AQL[Math.max(AQ.l,aqTop())],sm=Math.min(q.sm,isTouch?2048:4096,R.capabilities.maxTextureSize/2);
+ // a phone or iPad that is still too slow near the last step does better without sun shadows than with an even softer picture. They stay off until the page is opened again
+ if(isTouch&&AQ.l>=5)AQ.nosh=true;{const c=!!S.gfx&&SAFE<3&&!AQ.nosh;if(sun.castShadow!==c){sun.castShadow=c;AQ.sw&&AQ.sw()}}
+ AQ.lod=S.gfx?q.lod:Math.max(1.3,q.lod);AQ.sc=!!q.sc;NU.uHQ.value=S.gfx&&q.hq?1:0;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  const r=gfxRatio();if(Math.abs(r-R.getPixelRatio())>.001){R.setPixelRatio(r);resize()}}
 function fpsGuard(raw){if(AQ.stop||document.hidden||G.paused||G.mode==='demo'||G.state!=='race'||G.time<4||G.replay||G.photo||raw<=0||raw>0.7){AQ.f.length=0;AQ.t=0;return}
  AQ.f.push(raw);AQ.t+=raw;if(AQ.f.length<12||AQ.t<1.5)return;
@@ -4204,7 +4215,7 @@ function fpsGuard(raw){if(AQ.stop||document.hidden||G.paused||G.mode==='demo'||G
   if(!AQ.av0){AQ.av0=av;AQ.l0=AQ.l}
   // the graphics card is not the slow part: a softer picture would not make it any faster
   const end=g&&g<av*1000*.5?3:6;
-  if(AQ.l<end)aqSet(Math.min(end,AQ.l+(av>0.033?2:1)));else if(AQ.l0<AQ.l&&av>AQ.av0*0.93){AQ.stop=true;aqSet(AQ.l0)}}
+  if(AQ.l<end)aqSet(Math.min(end,AQ.l+(av>0.033?2:1)));else if(AQ.l0<AQ.l&&av>AQ.av0*0.93){AQ.stop=true;AQ.nosh=false;aqSet(AQ.l0)}}
  else{AQ.bad=0;AQ.av0=0;AQ.good+=span;const top=aqTop();if(AQ.l<=top||av>Math.max(.0178,AQ.best*1.1))return;
   // how long the next step up would keep the graphics card busy, in milliseconds
   const nx=AQ.l-1,r=aqRatio(nx)/aqRatio(AQ.l),room=Math.min(10.5,AQ.best*640),fits=g&&g*r*r*(AQL[nx].sc<AQL[AQ.l].sc?1.15:1)<room;
@@ -4214,7 +4225,7 @@ function fpsGuard(raw){if(AQ.stop||document.hidden||G.paused||G.mode==='demo'||G
  if(x)R.render=function(s,c){if(s!==scene||G.photo||G.mode==='demo')return _rr.call(R,s,c);
   if(q&&gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)){const ms=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6;if(!gl.getParameter(x.GPU_DISJOINT_EXT)&&ms>.3&&ms<500)AQ.gpu=AQ.gpu?AQ.gpu+(ms-AQ.gpu)*.15:ms;gl.deleteQuery(q);q=null}
   if(q||++n%5)return _rr.call(R,s,c);const k=gl.createQuery();gl.beginQuery(x.TIME_ELAPSED_EXT,k);try{return _rr.call(R,s,c)}finally{gl.endQuery(x.TIME_ELAPSED_EXT);q=k}}}
-function applyGfx(){sun.castShadow=!!S.gfx&&SAFE<3;aqApply()}
+function applyGfx(){aqApply()}
 function prep(){applyTOD(S.tod);au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();
  if(S.mode==='champ'){let ch=store.get('champ');if(ch&&ch.round>=NR){store.set('champ',null);ch=null}if(!ch){ch=champGet();ch.diff=S.diff;ch.laps=S.laps;store.set('champ',ch)}S.diff=ch.diff;S.laps=ch.laps;S.track=ch.round%NR}
  store.set('set',S);if(!T||T.def!==TRACKS[S.track])buildTrack(S.track)}
@@ -4354,7 +4365,7 @@ $('mpCreate').onclick=()=>{const code=Math.random().toString(36).slice(2,7);mpEn
 $('mpJoin').onclick=()=>mpEnter($('mpCode').value,false);
 $('mpName').addEventListener('input',e=>{store.set('mpname',e.target.value.slice(0,16))});
 $('mpTr').innerHTML=TRACKS.slice(0,NTRK).map((t,i)=>`<option value="${i}">${t.name}</option>`).join('');
-for(const [id,key,num] of[['mpTr','track',1],['mpLaps','laps',1]])$(id).addEventListener('change',e=>{S[key]=num?+e.target.value:e.target.value;store.set('set',S);if(key==='track'&&T.def!==TRACKS[S.track]){buildTrack(S.track);setupSession('demo')}if(key==='tod')applyTOD(S.tod);mpRender()});
+for(const [id,key,num] of[['mpTr','track',1],['mpLaps','laps',1]])$(id).addEventListener('change',e=>{S[key]=num?+e.target.value:e.target.value;store.set('set',S);if(key==='track')trackSoon();if(key==='tod')applyTOD(S.tod);mpRender()});
 
 function trackSVG(def){const c=trackCurve(def),p=c.getSpacedPoints(120);let a=1e9,b=-1e9,d=1e9,e=-1e9;p.forEach(q=>{a=Math.min(a,q.x);b=Math.max(b,q.x);d=Math.min(d,q.z);e=Math.max(e,q.z)});
  const s=Math.min(100/(b-a),56/(e-d)),ox=(120-(b-a)*s)/2,oy=(62-(e-d)*s)/2;
@@ -4376,9 +4387,11 @@ function renderMenu(){try{renderDriver()}catch(e){}
   $('psK').textContent=key;$('psN').textContent=t.name;$('psD').textContent=t.sub;$('psM').textContent=lp+' · random weather and time of day';
   $('mSum').innerHTML=[m==='champ'?'Championship':m==='tt'?'Practice track':'Race',t.name,'Random weather',lp].concat(m==='tt'?[]:[['Rookie','Pro','Legend'][m==='champ'&&ch.diff!=null?ch.diff:S.diff],(PT*2+1)+' cars']).map(x=>'<span>'+esc(x)+'</span>').join('')}
  $('go').textContent=m==='tt'?'Start practice':S.quali?'Go to qualifying':'Start race'}
+// the card you tap lights up straight away and the track is made just after, so going quickly through the tracks never makes the ones you skip
+let trkT=0;function trackSoon(){clearTimeout(trkT);trkT=setTimeout(()=>{if(G.mode==='demo'&&!G.studio&&T.def!==TRACKS[S.track]){buildTrack(S.track);setupSession('demo')}},70)}
 const pick=(id,key,num)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;store.set('set',S);renderMenu();
- if(key==='gfx'){AQ.stop=false;AQ.av0=0;AQ.wait=12;AQ.bar=-1;AQ.trial=0;aqSet(2);applyGfx()}if(key==='tod')applyTOD(S.tod);
- if(key==='track'&&T.def!==TRACKS[S.track]){buildTrack(S.track);setupSession('demo')}});
+ if(key==='gfx'){AQ.nosh=false;AQ.stop=false;AQ.av0=0;AQ.wait=12;AQ.bar=-1;AQ.trial=0;aqSet(2);applyGfx()}if(key==='tod')applyTOD(S.tod);
+ if(key==='track')trackSoon()});
 pick('trkSel','track',1);pick('modeSel','mode',0);pick('dmgSel','dmg',1);pick('lapSel','laps',1);pick('diffSel','diff',1);pick('qSel','quali',1);pick('tySel','tyre',0);pick('gfxSel','gfx',1);pick('asSel','assist',1);pick('rlSel','rline',1);pick('tipSel','tips',1);pick('rumSel','rum',1);
 
 var XS;
@@ -6625,9 +6638,9 @@ function hmDist(x,z){if(!HM.dist)return 1e9;const ix=clamp(((x-HM.minx)/HM.cell)
 // road width and walls: per track, and per point where two parts of a circuit run close together
 function WLs(i,s){return T&&T.wl?T.wl[s][i]:WALL}
 function XC(i){return !!(T&&T.xc&&T.xc[i])}
-function wlBuild(){const n=T.n,ds=T.ds,sep=Math.round(70/ds),CS=25,hash=new Map(),key=(x,z)=>Math.floor(x/CS)+','+Math.floor(z/CS);
+function wlBuild(){const n=T.n,ds=T.ds,sep=Math.round(70/ds),CS=25,hash=new Map(),key=(x,z)=>Math.floor(x/CS)*8192+Math.floor(z/CS);
  for(let i=0;i<n;i++){const k=key(T.px[i],T.pz[i]);let a=hash.get(k);if(!a)hash.set(k,a=[]);a.push(i)}
- const near=(x,z,i,r)=>{let best=1e9;const gx=Math.floor(x/CS),gz=Math.floor(z/CS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=hash.get((gx+a)+','+(gz+b));if(!L)continue;for(const j of L){let d=Math.abs(i-j);d=Math.min(d,n-d);if(d<sep)continue;const dd=Math.hypot(x-T.px[j],z-T.pz[j]);if(dd<best)best=dd}}return best};
+ const near=(x,z,i,r)=>{let best=1e9;const gx=Math.floor(x/CS),gz=Math.floor(z/CS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=hash.get((gx+a)*8192+gz+b);if(!L)continue;for(const j of L){let d=Math.abs(i-j);d=Math.min(d,n-d);if(d<sep)continue;const dd=Math.hypot(x-T.px[j],z-T.pz[j]);if(dd<best)best=dd}}return best};
  const wl=[new Float32Array(n).fill(WALL),new Float32Array(n).fill(WALL)],xc=new Uint8Array(n),edge=HW+KERB,minW=edge+1.0;
  for(let i=0;i<n;i++){if(near(T.px[i],T.pz[i],i)<HW+2){xc[i]=1;continue}
   for(const [si,s] of[[0,1],[1,-1]])for(let l=edge;l<=WALL+2;l+=0.75){const x=T.px[i]+T.nx[i]*s*l,z=T.pz[i]+T.nz[i]*s*l,o=near(x,z,i);if(o<edge+0.5||o<l+0.5){wl[si][i]=Math.min(WALL,Math.max(minW,o<edge+0.5?(edge+l)/2:l-1.2));break}}} // stop before the ground belongs to another part of the circuit
@@ -6646,14 +6659,14 @@ function pyBuild(){const n=T.n,E=T.def.elev,py=new Float32Array(n);
  for(let i=0;i<n;i++){const f=i/n;let k=0;while(k<E.length-2&&E[k+1][0]<f)k++;const a=E[k],b=E[k+1],t=clamp((f-a[0])/((b[0]-a[0])||1),0,1);py[i]=a[1]+(b[1]-a[1])*(t*t*(3-2*t)*0.5+t*0.5)}
  let p=smooth(smooth(py,10),10);
  // where the track crosses itself (Suzuka): the later road goes over on a bridge, the earlier one dips under it
- const sep=Math.round(150/T.ds),pairs=[];for(let i=0;i<n;i+=2)for(let j=i+sep;j<n;j+=2){let d=j-i;if(n-d<sep)continue;if(Math.hypot(T.px[i]-T.px[j],T.pz[i]-T.pz[j])<HW)pairs.push([i,j])}
+ const sep=Math.round(150/T.ds),pairs=[];for(let i=0;i<n;i+=2)for(let j=i+sep;j<n;j+=2){let d=j-i;if(n-d<sep)continue;const ex=T.px[i]-T.px[j];if(ex>HW||ex<-HW)continue;if(Math.hypot(ex,T.pz[i]-T.pz[j])<HW)pairs.push([i,j])}
  if(pairs.length){const [i,j]=pairs[pairs.length>>1],m=(p[i]+p[j])/2,R=Math.round(220/T.ds),d1=m-p[i],d2=m-p[j];
   for(let k=-R;k<=R;k++){const w=0.5+0.5*Math.cos(Math.PI*k/R);p[(i+k+n)%n]+=d1*w;p[(j+k+n)%n]+=d2*w}
   T.bridge={lo:i,up:j,span:Math.round(165/T.ds),R}}else T.bridge=null
  // where two parts of the circuit pass within 24 m (a hairpin's two sides), ease their heights together so the road isn't twisted
  const nearB=(a,b)=>{if(!T.bridge)return false;const B=T.bridge,R2=Math.round(260/T.ds),cd=(x,y)=>{let d=Math.abs(x-y);return Math.min(d,n-d)};return (cd(a,B.lo)<R2&&cd(b,B.up)<R2)||(cd(a,B.up)<R2&&cd(b,B.lo)<R2)};
  for(let it=0;it<4;it++){const corr=new Float32Array(n),cnt=new Float32Array(n),gap=Math.round(24/T.ds);
-  for(let i=0;i<n;i+=2)for(let j=i+gap;j<n;j+=2){if(n-(j-i)<gap||nearB(i,j))continue;const d=Math.hypot(T.px[i]-T.px[j],T.pz[i]-T.pz[j]);if(d>24)continue;const m=(p[i]+p[j])/2,w=1-d/30;corr[i]+=(m-p[i])*w;cnt[i]+=w;corr[j]+=(m-p[j])*w;cnt[j]+=w}
+  for(let i=0;i<n;i+=2)for(let j=i+gap;j<n;j+=2){const ex=T.px[i]-T.px[j];if(ex>24||ex<-24||n-(j-i)<gap||nearB(i,j))continue;const d=Math.hypot(T.px[i]-T.px[j],T.pz[i]-T.pz[j]);if(d>24)continue;const m=(p[i]+p[j])/2,w=1-d/30;corr[i]+=(m-p[i])*w;cnt[i]+=w;corr[j]+=(m-p[j])*w;cnt[j]+=w}
   let any=false;for(let i=0;i<n;i++)if(cnt[i]){corr[i]/=cnt[i];any=true}if(!any)break;const cs=smooth(smooth(corr,14),14);for(let i=0;i<n;i++)p[i]+=cs[i]*2.2}
  p=smooth(p,6);
  // bridge: the later road climbs onto an embankment and bridge, the earlier one dips under it (10 m between the two road surfaces)
@@ -6669,9 +6682,10 @@ function hmBuild(){const n=T.n,M=1250,b=T.b||(()=>{let a=1e9,c=-1e9,d=1e9,e=-1e9
  let sd=new Int32Array(N).fill(-1),nb=new Int32Array(N);const cxf=g=>minx+((g%nx)+0.5)*cell,czf=g=>minz+(((g/nx)|0)+0.5)*cell;
  for(let i=0;i<n;i++){if(BRi(i))continue;const gx=Math.floor((T.px[i]-minx)/cell),gz=Math.floor((T.pz[i]-minz)/cell);sd[gz*nx+gx]=i}
  let st=1;while(st<Math.max(nx,nz))st<<=1;
- for(st>>=1;st>=1;st>>=1){for(let gz=0;gz<nz;gz++)for(let gx=0;gx<nx;gx++){const g=gz*nx+gx,x=minx+(gx+0.5)*cell,z=minz+(gz+0.5)*cell;let best=sd[g],bd=best<0?1e18:(x-T.px[best])**2+(z-T.pz[best])**2;
-   for(let a=-1;a<=1;a++){const qz=gz+a*st;if(qz<0||qz>=nz)continue;for(let c=-1;c<=1;c++){if(!a&&!c)continue;const qx=gx+c*st;if(qx<0||qx>=nx)continue;const s=sd[qz*nx+qx];if(s<0||s===best)continue;const d=(x-T.px[s])**2+(z-T.pz[s])**2;if(d<bd){bd=d;best=s}}}
-   nb[g]=best}const t=sd;sd=nb;nb=t}
+ {const X=Float64Array.from(T.px),Z=Float64Array.from(T.pz),XC_=Float64Array.from({length:nx},(_,i)=>minx+(i+0.5)*cell);
+ for(st>>=1;st>=1;st>>=1){for(let gz=0;gz<nz;gz++){const z=minz+(gz+0.5)*cell,a0=gz>=st?-1:0,a1=gz+st<nz?1:0,row=gz*nx;for(let gx=0;gx<nx;gx++){const g=row+gx,x=XC_[gx];let best=sd[g],bd=1e18;if(best>=0){const dx=x-X[best],dz=z-Z[best];bd=dx*dx+dz*dz}
+   const c0=gx>=st?-1:0,c1=gx+st<nx?1:0;let la=-1;for(let a=a0;a<=a1;a++){const rq=g+a*st*nx;for(let c=c0;c<=c1;c++){const s=sd[rq+c*st];if(s<0||s===best||s===la)continue;la=s;const dx=x-X[s],dz=z-Z[s],d=dx*dx+dz*dz;if(d<bd){bd=d;best=s}}}
+   nb[g]=best}}const t=sd;sd=nb;nb=t}}
  const dist=new Float32Array(N),Hn=new Float32Array(N);for(let g=0;g<N;g++){const s=sd[g];dist[g]=Math.hypot(cxf(g)-T.px[s],czf(g)-T.pz[s]);Hn[g]=T.py[s]}
  // where the nearest road changes the height can jump. Keep each road's own strip flat and turn the ground between into a bank
  const R0=HW+KERB+1.5+cell*0.75,near=new Uint8Array(N),rr=Math.round(55/cell),q=[];
@@ -7198,12 +7212,14 @@ const lt_=off=>Math.abs(off)>HW+2;
 // ---- 1. big scenery is cut into squares, so the parts behind you or far from the shadows are skipped ----
 // The tyre walls and the ground used to be sent to the graphics card for the whole circuit every frame, twice with shadows.
 // The original object stays as the parent (so anything that shows, hides or removes it still works); only its pieces are drawn.
+// puts the h smallest (by K) first, without sorting the rest
+function halve(L,K,h){let a=0,b=L.length-1;while(b>a){const v=K[L[(a+b)>>1]];let i=a,j=b;while(i<=j){while(K[L[i]]<v)i++;while(K[L[j]]>v)j--;if(i<=j){const t=L[i];L[i]=L[j];L[j]=t;i++;j--}}if(h<=j)b=j;else if(h>=i)a=i;else return}}
 function chunkMesh(o){const g=o.geometry,inst=o.isInstancedMesh,tri=(g.index?g.index.count:g.attributes.position.count)/3;
  if(Array.isArray(o.material)||o.children.length||g.attributes.aNoH||o.isGlow||o.isSkinnedMesh||g.morphAttributes.position||(g.drawRange.start||g.drawRange.count!==Infinity))return false;
  const pos=g.attributes.position,v=new THREE.Vector3();
  // halve the longer side until every piece is small; X, Z = middle of each item, per = triangles in one item
  const cut=(n,X,Z,per,max)=>{const out=[],go=L=>{if(L.length*per<=max||L.length<4)return out.push(L);let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const i of L){a=Math.min(a,X[i]);b=Math.max(b,X[i]);c=Math.min(c,Z[i]);d=Math.max(d,Z[i])}if(Math.max(b-a,d-c)<60)return out.push(L);
-   const K=b-a>d-c?X:Z;L.sort((p,q)=>K[p]-K[q]);const h=L.length>>1;go(L.slice(0,h));go(L.slice(h))};go(Uint32Array.from({length:n},(_,i)=>i));return out};
+   const K=b-a>d-c?X:Z,h=L.length>>1;halve(L,K,h);go(L.slice(0,h));go(L.slice(h))};go(Uint32Array.from({length:n},(_,i)=>i));return out};
  const part=()=>{const q=new THREE.BufferGeometry();for(const k in g.attributes)q.setAttribute(k,g.attributes[k]);return q};
  const own=(m)=>{m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;m.renderOrder=o.renderOrder;m.customDepthMaterial=o.customDepthMaterial;m.userData.chunk=true;m.frustumCulled=true;m.matrixAutoUpdate=false;return m};
  const out=[];
@@ -7214,8 +7230,8 @@ function chunkMesh(o){const g=o.geometry,inst=o.isInstancedMesh,tri=(g.index?g.i
    L.forEach((i,n)=>{m.instanceMatrix.array.set(A.subarray(i*16,i*16+16),n*16);if(C)m.instanceColor.array.set(C.subarray(i*3,i*3+3),n*3);b.copy(g.boundingSphere).applyMatrix4(m4.fromArray(A,i*16));box.union(b.getBoundingBox(new THREE.Box3()))});
    q.boundingSphere=box.getBoundingSphere(new THREE.Sphere());out.push(m);
    if(g.type==='CylinderGeometry'&&g.parameters.height===0.24){const f=new THREE.CylinderGeometry(0.33,0.33,0.24,6,1),r=new THREE.BufferGeometry();for(const k in f.attributes)r.setAttribute(k,f.attributes[k]);r.setIndex(Array.from(f.index.array).slice(0,54));r.boundingSphere=q.boundingSphere;(T.tyreP||(T.tyreP=[])).push({m,hi:q,lo:r})}}}
- else{if(tri<15000)return false;o.updateMatrix();const X=new Float32Array(tri),Z=new Float32Array(tri),I=g.index&&g.index.array;
-  for(let t=0;t<tri;t++){let x=0,z=0;for(let k=0;k<3;k++){v.fromBufferAttribute(pos,I?I[t*3+k]:t*3+k).applyMatrix4(o.matrix);x+=v.x;z+=v.z}X[t]=x/3;Z[t]=z/3}const cells=cut(tri,X,Z,1,9000);if(cells.length<2)return false;
+ else{if(tri<15000)return false;o.updateMatrix();const me=o.matrix.elements;const X=new Float32Array(tri),Z=new Float32Array(tri),I=g.index&&g.index.array;
+  for(let t=0;t<tri;t++){let x=0,z=0;for(let k=0;k<3;k++){const i=I?I[t*3+k]:t*3+k,px=pos.getX(i),py=pos.getY(i),pz=pos.getZ(i);x+=me[0]*px+me[4]*py+me[8]*pz+me[12];z+=me[2]*px+me[6]*py+me[10]*pz+me[14]}X[t]=x/3;Z[t]=z/3}const cells=cut(tri,X,Z,1,9000);if(cells.length<2)return false;
   for(const L of cells){const q=part(),ix=new (pos.count>65535?Uint32Array:Uint16Array)(L.length*3),box=new THREE.Box3();L.forEach((t,n)=>{for(let k=0;k<3;k++){const i=I?I[t*3+k]:t*3+k;ix[n*3+k]=i;box.expandByPoint(v.fromBufferAttribute(pos,i))}});
    q.setIndex(new THREE.BufferAttribute(ix,1));q.boundingSphere=box.getBoundingSphere(new THREE.Sphere());out.push(own(new THREE.Mesh(q,o.material)))}}
  for(const m of out)o.add(m);o.layers.mask=2;o.frustumCulled=false;return true}
@@ -7318,6 +7334,7 @@ function shStart(sc,c){const gl=R.getContext();SHW.want=false;if(SHW.x===undefin
  return !!SHW.p}
 function shDone(){const{L,M}=SHW.p,gl=R.getContext();SHW.p=null;for(const q of L){if(!q.program)continue;const u=q.getUniforms(),n=new u.constructor(gl,q.program);u.seq=n.seq;u.map=n.map}
  const S_=new Set(L);for(const m of M){const k=R.properties.get(m);if(k&&S_.has(k.currentProgram))k.uniformsList=k.currentProgram.getUniforms().constructor.seqWithValue(k.currentProgram.getUniforms().seq,k.uniforms)}}
+AQ.sw=()=>{SHW.want=true};
 // true: not ready yet, keep the last picture a moment longer
 function shHold(sc,c){try{if(!SHW.p&&!(SHW.want&&shStart(sc,c)))return false;const gl=R.getContext();if(performance.now()-SHW.t<8000&&!gl.isContextLost())for(const q of SHW.p.L)if(q.program&&!gl.getProgramParameter(q.program,SHW.x.COMPLETION_STATUS_KHR))return true;shDone()}catch(e){console.warn('shaders',e);if(SHW.p)try{shDone()}catch(x){SHW.p=null}}return false}
 {const a=buildTrack,b=setupSession,d=applyTOD,e=applyGfx;buildTrack=function(){const r=a.apply(this,arguments);SHW.want=true;return r};setupSession=function(){const r=b.apply(this,arguments);SHW.want=true;return r};applyTOD=function(){const r=d.apply(this,arguments);SHW.want=true;return r};applyGfx=function(){const r=e.apply(this,arguments);SHW.want=true;return r}}
@@ -7331,7 +7348,6 @@ function fpsShow(raw){const e=$('fpsC');if(!e)return;const on=!!S.fps&&G.mode!==
 pick('fpsSel','fps',1);
 {const mk=()=>$('fpsSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(S.fps?1:0))),_rm=renderMenu;renderMenu=function(){const r=_rm();mk();return r};mk()}
 
-if(store.get('set')==null&&isTouch)S.gfx=0;
 addEventListener('resize',()=>{resize();aqApply()});resize();
 if(S.track>=NTRK)S.track=0;
 // the realistic people come in the background, so the game starts just as fast as before
