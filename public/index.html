@@ -1007,6 +1007,7 @@ body.phone #lsn{width:min(430px,calc(100vw - 190px));padding:6px 12px 8px;border
   <div class="sr"><div><b>Assists</b><small id="asNote"></small></div><div class="seg" id="asSel" role="group" aria-label="Assists"><button type="button" data-v="0">Easy</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Pro</button></div></div>
   <div class="sr"><div><b>Racing line</b><small>Green: go. Yellow: lift. Red: brake.</small></div><div class="seg" id="rlSel" role="group" aria-label="Racing line"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
   <div class="sr"><div><b>Radio tips</b><small>Your engineer helps you race</small></div><div class="seg" id="tipSel" role="group" aria-label="Radio tips"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="sr"><div><b>Engineer’s voice</b><small>Hear the team radio out loud</small></div><div class="seg" id="voSel" role="group" aria-label="Engineer’s voice"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Quiet</button><button type="button" data-v="2">Normal</button><button type="button" data-v="3">Loud</button></div></div>
   <div class="sr"><div><b>Car damage</b></div><div class="seg" id="dmgSel" role="group" aria-label="Car damage"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
  </section>
  <section><h3>Sound and graphics</h3>
@@ -1160,7 +1161,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 4';
+const VERSION='1 Jan, version 5';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -2348,10 +2349,10 @@ function vtFor(g){const key=Math.round(g*40);T.vtc=T.vtc||{};if(T.vtc[key])retur
 function weatherInit(){const w=G.mode==='demo'?'dry':S.weather;G.rain=w==='rain'?0.8:0;G.wet=w==='rain'?0.75:0;G.wxPlan=null;
  if(w==='mixed'){const est=(G.mode==='race'?G.laps:3)*T.lapEst;G.wxPlan={start:est*(0.25+rnd()*0.2),stop:est*(0.72+rnd()*0.4)}}}
 function weatherUpd(dt){const p=G.wxPlan;if(p){const t=G.time,tgt=t>p.start&&t<p.stop?0.8:0;G.rain+=clamp(tgt-G.rain,-dt*0.02,dt*0.015);
-  if(!p.w1&&t>p.start-25){p.w1=true;radio('Rain expected in about 25 seconds.')}
-  if(!p.w2&&t>p.stop){p.w2=true;radio('Rain is stopping. The track will start to dry.')}}
+  if(!p.w1&&t>p.start-25){p.w1=true;radio('Rain expected in about 25 seconds.',false,'rainsoon')}
+  if(!p.w2&&t>p.stop){p.w2=true;radio('Rain is stopping. The track will start to dry.',false,'rainstop')}}
  const tw=G.rain>0.05?Math.min(1,G.rain*1.1):0;G.wet+=clamp(tw-G.wet,-dt*0.006,dt*0.012*Math.max(G.rain,0.2));
- if(P&&!P.ai&&G.mode==='race'&&!P.box&&!P.pit){const k=P.ty.c;if((G.wet>0.34&&!isWetTyre(k))||(G.wet<0.18&&isWetTyre(k))){if(!G.wxCall||G.time-G.wxCall>40){G.wxCall=G.time;radio(isWetTyre(k)?'Track is drying. Box for slicks? Press B.':'Track is wet now. Box for intermediates? Press B.')}}}}
+ if(P&&!P.ai&&G.mode==='race'&&!P.box&&!P.pit){const k=P.ty.c;if((G.wet>0.34&&!isWetTyre(k))||(G.wet<0.18&&isWetTyre(k))){if(!G.wxCall||G.time-G.wxCall>40){G.wxCall=G.time;radio(isWetTyre(k)?'Track is drying. Box for slicks? Press B.':'Track is wet now. Box for intermediates? Press B.',false,isWetTyre(k)?'drying':'wet')}}}}
 const RN=2600,rPos=new Float32Array(RN*6),rGeo=new THREE.BufferGeometry();rGeo.setAttribute('position',new THREE.BufferAttribute(rPos,3));
 const rCol=new Float32Array(RN*6);for(let i=0;i<RN;i++){const b=0.75+Math.random()*0.25;rCol.set([0.55,0.6,0.65,b,b+0.02,b+0.05],i*6)}rGeo.setAttribute('color',new THREE.BufferAttribute(rCol,3));
 const rainMat=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false}),rainL=new THREE.LineSegments(rGeo,rainMat);rainL.frustumCulled=false;scene.add(rainL);
@@ -2379,7 +2380,7 @@ function wxVisual(dt){NU.uT.value=(NU.uT.value+dt)%3600;if(G.studio){if(lensC.st
  rGeo.attributes.position.needsUpdate=true}
 
 /* ---------- race control: VSC, radio ---------- */
-function vscStart(){if(G.mode!=='race'||G.vsc>0||G.flag)return;G.vsc=22;G.vscEnd=false;toast('VIRTUAL SAFETY CAR','Slow down — no overtaking',2);radio('VSC deployed. Stay under the limit.')}
+function vscStart(){if(G.mode!=='race'||G.vsc>0||G.flag)return;G.vsc=22;G.vscEnd=false;toast('VIRTUAL SAFETY CAR','Slow down — no overtaking',2);radio('VSC deployed. Stay under the limit.',false,'vsc')}
 const vscLim=i=>Math.min(T.vt[i]*0.62,40);
 // the radio box sits on the right under the lap times. Anything already there (pit messages, tyre choice, map, damage, touch buttons) pushes it down,
 // and if that takes it too far down it goes beside the lap times instead
@@ -2389,14 +2390,14 @@ function radioPlace(){const el=$('radio'),box=id=>{const e=$(id);if(!e||e.classL
  const fit=x=>{let y=y0;for(const b of obs)if(b.left<x+4&&b.right>x-w-4&&b.top<y+h+6&&b.bottom>y-6)y=b.bottom+8;return y};
  let x=x0,y=fit(x);if(y+h>innerHeight*.68&&ti){const x2=ti.left-8,y2=fit(x2);if(y2<y){x=x2;y=y2}}
  el.style.right=Math.round(W-x)+'px';el.style.top=Math.round(y)+'px'}
-let radioT=0;function radio(t,tip){if(G.mode==='demo'||!P||G.sim)return;if(!tip&&RC.hold>0&&!(G.vsc>0)){RC.q.push(t);return}const el=$('radio');el.innerHTML='<b>TEAM RADIO</b>';el.appendChild(document.createTextNode(t));el.classList.add('show');radioPlace();radioT=tip?3.5:5;RC.hold=tip?2.2:0;au.beep(true)}
+let radioT=0;function radio(t,tip,say){if(G.mode==='demo'||!P||G.sim)return;if(!tip&&RC.hold>0&&!(G.vsc>0)){RC.q.push([t,say]);return}const el=$('radio');el.innerHTML='<b>TEAM RADIO</b>';el.appendChild(document.createTextNode(t));el.classList.add('show');radioPlace();radioT=tip?3.5:5;RC.hold=tip?2.2:0;if(!voSay(say))au.beep(true)}
 // race engineer: live calls for Straight Mode, overtaking and defending. It only speaks when you have not already done it yourself.
 // RC.hold keeps a call on screen long enough to read: ordinary messages wait in RC.q until it is over
 const RC={hold:0,q:[],acc:0,zt:0,said:false,skip:0,smT:-99,atkT:-99,defT:-99,detT:-99,dev:matchMedia('(pointer:coarse)').matches?'touch':'key'};
 const RCK={key:{sm:'press Space',ovt:'press Q',boost:'hold Shift'},touch:{sm:'tap AERO',ovt:'tap OVT',boost:'hold BOOST'},pad:{sm:'press A',ovt:'press X',boost:'hold B'}};
-function radioReset(){Object.assign(RC,{hold:0,q:[],acc:0,zt:0,said:false,skip:0,smT:-99,atkT:-99,defT:-99,detT:-99});$('radio').classList.remove('show')}
+function radioReset(){Object.assign(RC,{hold:0,q:[],acc:0,zt:0,said:false,skip:0,smT:-99,atkT:-99,defT:-99,detT:-99});voStop();$('radio').classList.remove('show')}
 function radioCoach(dt){
- if(RC.hold>0)RC.hold-=dt;else if(RC.q.length&&radioT<2.5)radio(RC.q.shift());
+ if(RC.hold>0)RC.hold-=dt;else if(RC.q.length&&radioT<2.5){const[t,say]=RC.q.shift();radio(t,false,say)}
  RC.acc+=dt;if(RC.acc<0.1)return;const st=RC.acc;RC.acc=0;
  if(!S.tips||!playing()||(G.mode!=='race'&&G.mode!=='tt')||G.vsc>0||P.fin||P.dnf||P.pit||P.inLane||P.air||P.slide||P.surf>=2)return;
  const v=P.v,n=T.n,race=G.mode==='race',key=RCK[RC.dev],zone=!!T.drs[P.idx];
@@ -2409,12 +2410,12 @@ function radioCoach(dt){
   if(o&&d>6&&!o.inLane&&!o.pitMode){const ov=P.ovtOK&&P.ovtE>0&&!P.ovtOn&&gap<1,bo=!ov&&!P.ovtOn&&!P.boost&&gap<0.7&&P.soc>1;
    if(ov||bo){const[b,bd]=nextBend(P),dl=P.lat-o.lat,q=Math.abs(dl)>1.8?dl:b&&Math.abs(o.lat+b*3.6)<HW-0.9?b:o.lat>0?-1:1,act=ov?key.ovt:key.boost;
     RC.atkT=G.time;if(wantSm){RC.said=true;RC.smT=G.time}
-    radio(o.name+' is '+gap.toFixed(1)+'s ahead. '+(wantSm?key.sm[0].toUpperCase()+key.sm.slice(1)+', then '+act:'Overtake now, '+act)+' and pass on the '+side(q)+'.',true);return}}}
- if(wantSm){RC.said=true;RC.skip++;RC.smT=G.time;radio('Straight Mode now, '+key.sm+'.',true);return}
+    radio(o.name+' is '+gap.toFixed(1)+'s ahead. '+(wantSm?key.sm[0].toUpperCase()+key.sm.slice(1)+', then '+act:'Overtake now, '+act)+' and pass on the '+side(q)+'.',true,voN('atk.'+side(q)[0],o));return}}}
+ if(wantSm){RC.said=true;RC.skip++;RC.smT=G.time;radio('Straight Mode now, '+key.sm+'.',true,'sm');return}
  if(race&&G.time>15&&G.time-RC.defT>40&&Math.abs(T.ks[P.idx])<0.004){const[b,d]=behindOnTrack(P,45);
-  if(b&&d>6&&!b.inLane&&!b.pitMode&&P.pf-b.pf<n/2&&d/v<0.6){const[q,qd]=nextBend(P);if(q&&qd>60){RC.defT=G.time;radio(b.name+' is '+(d/v).toFixed(1)+'s behind. Cover the inside, on the '+side(q)+'.',true);return}}}
+  if(b&&d>6&&!b.inLane&&!b.pitMode&&P.pf-b.pf<n/2&&d/v<0.6){const[q,qd]=nextBend(P);if(q&&qd>60){RC.defT=G.time;radio(b.name+' is '+(d/v).toFixed(1)+'s behind. Cover the inside, on the '+side(q)+'.',true,voN('def.'+side(q)[0],b));return}}}
  // Overtake Mode is only given out within 1s at the detection point, so say so while there is still time to close up
- if(race&&P.done>=1&&G.time-RC.detT>120){const m=((T.det-P.idx+n)%n)*T.ds/v,g=gapAhead(P);if(m>4&&m<9&&g>1&&g<1.7){RC.detT=G.time;const o=aheadOnTrack(P,300)[0];if(!o.inLane&&!o.pitMode)radio('Get within 1s of '+o.name+' by the last corner to unlock Overtake.',true)}}}
+ if(race&&P.done>=1&&G.time-RC.detT>120){const m=((T.det-P.idx+n)%n)*T.ds/v,g=gapAhead(P);if(m>4&&m<9&&g>1&&g<1.7){RC.detT=G.time;const o=aheadOnTrack(P,300)[0];if(!o.inLane&&!o.pitMode)radio('Get within 1s of '+o.name+' by the last corner to unlock Overtake.',true,voN('det',o))}}}
 
 /* ---------- race highlights ---------- */
 // The last 30 seconds of the race are always being recorded, 20 times a second. When something worth seeing happens, the
@@ -2642,7 +2643,7 @@ function readInput(dt){
 function tryAero(){if(!playing())return;if(G.vsc>0){toast('VSC','Straight Mode disabled',0.8);return}if(P.sm){P.sm=false;return}if(T.drs[P.idx]&&P.in.brk<0.3){P.sm=true;au.click()}else toast('NOT A STRAIGHT','Straight Mode only on the green zones',0.9)}
 function tryOvt(){if(!playing())return;if(P.ovtOn){P.ovtOn=false;return}if(P.ovtOK&&P.ovtE>0){P.ovtOn=true;au.click();toast('OVERTAKE','',0.7)}else toast('OVERTAKE UNAVAILABLE','Be within 1s at the detection point',1)}
 function pickTyre(k){if(!P||G.mode==='demo'||G.state!=='race'||G.paused||P.fin||!(P.box||P.inCx||P.autoPit))return;G.nextTyre=k;toast('NEXT TYRES: '+TYRES[k].n.toUpperCase(),'',0.9)}
-function toggleBox(){if(!playing()||P.pit||P.dnf)return;if(!T.pitSide){toast('NO PIT LANE','',1);return}P.box=!P.box;if(P.box)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));toast(P.box?'BOX THIS LAP':'BOX CANCELLED',P.box?'Pit road on the '+(T.pitSide>0?'left':'right')+', before the final straight. '+(RC.dev==='touch'?'Tap your tyres':'Tyres: 1–5'):'',1.8)}
+function toggleBox(){if(!playing()||P.pit||P.dnf)return;if(!T.pitSide){toast('NO PIT LANE','',1);return}P.box=!P.box;if(P.box)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));toast(P.box?'BOX THIS LAP':'BOX CANCELLED',P.box?'Pit road on the '+(T.pitSide>0?'left':'right')+', before the final straight. '+(RC.dev==='touch'?'Tap your tyres':'Tyres: 1–5'):'',1.8);voSay(P.box?'box':'stayout')}
 
 /* ---------- physics ---------- */
 // 2026-style power unit: ~400 kW engine + 350 kW MGU-K on an ~800 kg car, 4 MJ battery, up to 8.5 MJ recharge per lap
@@ -2727,7 +2728,7 @@ function trackUpd(c){
  if(c.surf===1&&!T.kerb[bi])c.surf=a<HW+1.2?0:2;
  const me=c===P&&!c.ai;c.wideT=(c.surf>=2&&a>HW+KERB+1.6)?(c.wideT||0)+(G.sdt||1/60):0;const wide=c.wideT>0.4;
  if(wide&&!c.offTL&&c.done>=0){c.offTL=true;if(me)c.valid=false;
-  if(G.mode==='race'&&!c.fin){c.tl++;if(c.tl>3){c.pen+=5;if(me)toast('5 SECOND PENALTY','Track limits',1.8)}else if(me)toast('TRACK LIMITS',c.tl===3?'Final warning — black and white flag':'Warning '+c.tl+' of 3',1.4)}
+  if(G.mode==='race'&&!c.fin){c.tl++;if(c.tl>3){c.pen+=5;if(me){toast('5 SECOND PENALTY','Track limits',1.8);voSay('pen')}}else if(me){toast('TRACK LIMITS',c.tl===3?'Final warning — black and white flag':'Warning '+c.tl+' of 3',1.4);if(c.tl===3)voSay('limits')}}
   else if(me&&G.mode==='tt')toast('LAP DELETED','Track limits')}
  if(!wide&&a<HW+1)c.offTL=false;
  const nb=(tl,dir)=>{const over=(c.lat-tl)*dir;if(over<=0)return;c.x-=T.nx[bi]*over*dir;c.z-=T.nz[bi]*over*dir;c.lat=tl;if(c.slide)return;
@@ -2777,7 +2778,7 @@ function aiMistake(c,dt,o,d){if(c.err){c.err.t-=dt;if(c.err.t<=0)c.err=null;retu
  if(o&&d<32&&v>30&&(braking||Math.random()<0.4))c.err={k:'lunge',t:2};else if(braking)c.err={k:'lock',t:1.5};
  else if(corner)c.err=Math.random()<(G.wet>0.25?0.3:0.2)?{k:'spin',t:1.3,dir:Math.sign(c.in.steer)||1}:{k:'wide',t:1.6,s:T.ks[c.idx]>0?-1:1};
  if(c.err&&c.err.k==='lock')c.ty.wear=Math.min(1,c.ty.wear+0.03); // a flat spot
- if(c.err&&c.err.k!=='lunge'&&P&&c!==P&&Math.hypot(c.x-P.x,c.z-P.z)<120)radio(fullName(c)+(c.err.k==='spin'?' has spun!':c.err.k==='wide'?' ran wide! Go for it.':' locked up! Go for it.'))}
+ if(c.err&&c.err.k!=='lunge'&&P&&c!==P&&Math.hypot(c.x-P.x,c.z-P.z)<120)radio(fullName(c)+(c.err.k==='spin'?' has spun!':c.err.k==='wide'?' ran wide! Go for it.':' locked up! Go for it.'),false,voN(c.err.k==='spin'?'spin':c.err.k==='wide'?'wide':'lock',c))}
 // how each driver races, in the same order as DRIVERS: [attack, defence, steadiness], -1 to +1. It changes how they fight, not how quick they are
 const STYLES=[[0.3,0.9,0.5],[-0.1,0.2,-0.5],[0.1,0.6,0.4],[0.1,0.1,0.1],[0,0,0.1],[-0.3,-0.1,0.5],[0.6,0.1,-0.4],[0.3,0.6,0],[0.1,0.1,0.4],[0.5,0,-0.6],
  [0.7,0.6,-0.2],[0.2,-0.1,-0.2],[0,-0.3,0.3],[0,0.1,0.6],[0.9,0.9,0.4],[0.2,0,-0.1],[0.4,0.3,0.4],[0.5,0.2,0],[0.5,0,-0.1],[0.2,0.3,0.4]];
@@ -2909,7 +2910,7 @@ function launch(c,vy,wr,wp,wh){if(c.air||c.remote)return;if(c===P&&G.tk)G.tk.fli
  if(S.dmg&&G.mode!=='demo'){hurt(c,'fw',0,1);hurt(c,'fw',1,1);hurt(c,'rw',0,1);const w=2+(Math.random()*2|0);hurt(c,'sus',w,1);
   if(c.m&&c.m.wheels[w]&&c.m.wheels[w].visible){spawnDebris(c.m.wheels[w],c,true);c.wOff=c.wOff||[];c.wOff[w]=1;c.m.wheels[w].visible=false}}
  if(c===P&&!c.ai){G.shake=1;au.hit(40);toast('HUGE CRASH','',2);document.body.classList.add('cine')}else if(c===P)G.shake=1;
- if(c!==P&&P&&G.mode==='race')radio('Huge crash for '+fullName(c)+'!')}
+ if(c!==P&&P&&G.mode==='race')radio('Huge crash for '+fullName(c)+'!',false,voN('crash',c))}
 // the lowest point of the car, as a box, for its roll r and pitch p: how high the origin must sit to touch the ground
 function airGround(r,p){const cr=Math.cos(r),sr=Math.sin(r),cp=Math.cos(p),sp=Math.sin(p);return 1.0*Math.abs(cp*sr)+0.5*Math.abs(cp*cr)+2.4*Math.abs(sp)-0.5*cp*cr}
 function airUpd(c,dt){const A=c.air;A.t+=dt;if(!c.dnf&&!A.rest&&A.t>5){A.rest=true;A.restAt=A.t-1.6}
@@ -2934,11 +2935,11 @@ function hurt(c,part,i,amt){if(!S.dmg||c.sim||c.remote||amt<=0||c.pit||c.dnf||G.
  else if(part==='pun'){if(!D.pun[i]){D.pun[i]=1;msg='PUNCTURE'}}
  else if(part==='floor')D.floor=Math.min(1,D.floor+amt);
  c.dmgDirty=true;
- if(c===P&&msg&&!c.ai)toast(msg,'Press B to box for repairs',1.8);
+ if(c===P&&msg&&!c.ai){toast(msg,'Press B to box for repairs',1.8);voSay(msg==='PUNCTURE'?'puncture':msg.startsWith('FRONT')?'wing':null)}
  const tot=D.fw[0]+D.fw[1]+D.rw+D.floor+D.sus.reduce((a,b)=>a+b,0);
  if(Math.max(...D.sus)>=1||tot>=3.4)retire(c)}
 function retire(c){if(c.dnf)return;hlRetire(c);c.dnf=true;c.ai=true;c.box=false;c.sm=false;c.ovtOn=false;c.boost=false;
- if(c===P){if(G.state!=='results'){toast('RETIRED','Too much damage to continue',2.5);G.resT=6}}else if(G.mode==='race'&&P)radio(c.name+' has retired.');vscStart()}
+ if(c===P){if(G.state!=='results'){toast('RETIRED','Too much damage to continue',2.5);voSay('out');G.resT=6}}else if(G.mode==='race'&&P)radio(c.name+' has retired.',false,voN('retired',c));vscStart()}
 function wallHit(c,vn,s,bi,hx,hz){if(c===P)au.wallT=G.time;if(c===P&&vn>3&&G.tk)G.tk.lapContact=true;if(vn>4&&!c.remote&&nearCam(c.x,c.z))crashFX(hx!=null?hx:c.x+T.nx[bi]*s*0.9,0.35,hz!=null?hz:c.z+T.nz[bi]*s*0.9,c.vx,c.vz,clamp((vn-4)/30,0,1),c);
  if(vn>SL_VN&&!c.air&&!c.slide&&!c.remote&&G.mode==='race'&&G.state==='race'){if(vn>52&&Math.random()<0.3)launch(c,2+Math.random()*2.5,-s*(4+Math.random()*3),(Math.random()-.5)*1.5,(Math.random()-.5)*3);else slideStart(c,vn,-s)}
  if(vn<7)return;const sev=clamp((vn-7)/24,0,1)*0.85,sh=Math.sin(c.h),ch=Math.cos(c.h),wx=T.nx[bi]*s,wz=T.nz[bi]*s,fwd=wx*sh+wz*ch,side=wx*ch-wz*sh,L=side>0?0:1;
@@ -2981,7 +2982,7 @@ function startService(c){const t=teamIdx(c),bp=boxPoint(t),rem=Math.max(1,G.laps
  if(c===P&&(!c.ai||c.autoPit))toast('PIT STOP','',0.8)}
 function pitServe(c,dt){const p=c.pit;p.t-=dt;const w=Math.pow(Math.max(0,1-(p.stop-p.t)/0.3),2);c.x=p.bp.x+p.ox*w;c.z=p.bp.z+p.oz*w;c.h=p.bp.h+p.oh*w;c.vx=c.vz=0;c.v=c.vf=0;c.in.thr=0.25;c.in.brk=0;c.spin+=0;
  if(p.t<=0){c.D.fw=[0,0];c.D.rw=0;c.D.pun=[0,0,0,0];c.soc=Math.max(c.soc,1);c.dmgDirty=true;setCompound(c,c.pitTyre||'M',0.55);G.boxBusy[p.team]=null;c.pit=null;c.served=true;c.box=false;
-  if(c===P&&(!c.ai||c.autoPit)){toast('GO GO GO','Fresh '+TYRES[c.ty.c].n.toLowerCase()+'s fitted',1.2);radio('Out-lap. The limiter stays on until the pit exit line.')}}}
+  if(c===P&&(!c.ai||c.autoPit)){toast('GO GO GO','Fresh '+TYRES[c.ty.c].n.toLowerCase()+'s fitted',1.2);radio('Out-lap. The limiter stays on until the pit exit line.',false,'outlap')}}}
 // where a pitting AI car wants to be, laterally, at distance d along the lap
 function pitTarget(c,d){let p=pitPath(d);if(p==null)return null;if(inLaneZone(d)){const t=teamIdx(c),bd=PIT.BOXES[t];
   if(!c.served){const stopD=boxTaken(c)?bd-PIT.QUEUE:bd;p=PIT.LANE+(PIT.BOX-PIT.LANE)*smt((d-(stopD-26))/20)}else p=PIT.BOX+(PIT.LANE-PIT.BOX)*smt((d-bd-2)/20)}
@@ -2993,21 +2994,21 @@ function lapDone(c){
  if(c.done===0){if(G.mode==='tt'){c.lapStart=G.time;c.valid=true;G.rec=[];G.recT=0}else if(G.mode!=='race')c.lapStart=G.time;return}
  const lt=G.time-c.lapStart;c.lapStart=G.time;c.last=lt;const valid=c.valid&&!c.pitLap;c.valid=true;c.pitLap=!!c.pit;
  if(valid&&(!c.best||lt<c.best))c.best=lt;
- if(valid&&(!G.fastest||lt<G.fastest.t)){G.fastest={t:lt,c};if(G.mode==='race'&&c.done>1)toast('FASTEST LAP',c.code+'  '+fmt(lt),1)}
+ if(valid&&(!G.fastest||lt<G.fastest.t)){G.fastest={t:lt,c};if(G.mode==='race'&&c.done>1)toast('FASTEST LAP',c.code+'  '+fmt(lt),1);if(G.mode==='race'&&c.done>1&&c===P&&!c.ai)voSay('fast')}
  if(G.quali&&c===P&&!G.resFn){G.qTime=valid?lt:null;G.resT=1.6;G.resFn=showQuali;const wasAi=c.ai;c.ai=true;c.skill=0.7;toast(valid?fmt(lt):'LAP DELETED',valid?'Qualifying lap':'Track limits — no time set',1.6)}
  if(c===P&&!c.ai){G.lapList.push({t:lt,valid});
   if(G.mode==='race')tkLap(valid);
   const pbk=G.weekly?'pb-wk-'+G.weekly.wk:'pb-'+S.track,pb=store.get(pbk);
-  if(valid&&(!pb||lt<pb)){store.set(pbk,lt);G.newPB=true;try{onPB(lt)}catch(e){}if(G.mode==='tt'){store.set(G.weekly?'ghost-wk-'+G.weekly.wk:'ghost-'+S.track,G.rec);if(!G.ghostName)G.ghost=G.rec;if(!ghostCar){ghostCar=makeCar(TEAMS[PT],true)}}toast('PERSONAL BEST',fmt(lt),1)}
+  if(valid&&(!pb||lt<pb)){store.set(pbk,lt);G.newPB=true;try{onPB(lt)}catch(e){}if(G.mode==='tt'){store.set(G.weekly?'ghost-wk-'+G.weekly.wk:'ghost-'+S.track,G.rec);if(!G.ghostName)G.ghost=G.rec;if(!ghostCar){ghostCar=makeCar(TEAMS[PT],true)}}toast('PERSONAL BEST',fmt(lt),1);if(G.mode==='tt')voSay('pb')}
   else if(G.mode==='tt')toast(valid?fmt(lt):'LAP DELETED',valid?'Lap time':'Track limits',1);
   if(G.mode==='tt'){G.rec=[];G.recT=0}
   if(G.mode==='race'&&!c.fin&&G.laps-c.done>0){const rem=G.laps-c.done;
-   if(rem===1)radio('Final lap. Bring it home.');
-   else if(c.ty.wear>0.62&&rem>1&&!c.box)radio('Tyres are going off ('+Math.round(c.ty.wear*100)+'% worn). Box this lap? Press B.');
-   else if(ruleActive()&&c.used.size<2&&c.done===Math.ceil(G.laps/2))radio('Reminder: you must run two different dry compounds. Make a stop.');
-   else{const st=standings(),i=st.indexOf(c),a=st[i-1];radio('P'+(i+1)+'.'+(a&&!a.pit?' Gap to '+a.name+' '+(((a.pf-c.pf)*T.ds)/Math.max(c.v,30)).toFixed(1)+'s.':''))}}}
+   if(rem===1)radio('Final lap. Bring it home.',false,'final');
+   else if(c.ty.wear>0.62&&rem>1&&!c.box)radio('Tyres are going off ('+Math.round(c.ty.wear*100)+'% worn). Box this lap? Press B.',false,'tyres');
+   else if(ruleActive()&&c.used.size<2&&c.done===Math.ceil(G.laps/2))radio('Reminder: you must run two different dry compounds. Make a stop.',false,'twotyres');
+   else{const st=standings(),i=st.indexOf(c),a=st[i-1];radio('P'+(i+1)+'.'+(a&&!a.pit?' Gap to '+a.name+' '+(((a.pf-c.pf)*T.ds)/Math.max(c.v,30)).toFixed(1)+'s.':''),false,voGap(i+1,a&&!a.pit?a:null,a?((a.pf-c.pf)*T.ds)/Math.max(c.v,30):0))}}}
  if(G.mode==='race'&&!c.fin&&!c.dnf&&(c.done>=G.laps||G.flag)){c.fin=G.time;if(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)){c.pen+=20;c.rulePen=true}G.flag=true;G.order.push(c);c.ai=true;c.skill=0.72;c.box=false;
-  if(c===P){outroStart();hlFinish(G.order.length);G.resT=8.5;P.sm=false}}
+  if(c===P){voSay(G.order.length===1?'win':G.order.length<4?'podium':G.order.length<11?'points':'nopoints');outroStart();hlFinish(G.order.length);G.resT=8.5;P.sm=false}}
 }
 function resetPlayer(){if(!P||G.state!=='race'||P.ai||P.pit||P.air)return;const i=fullIdx(P);P.x=T.px[i];P.z=T.pz[i];P.h=Math.atan2(T.tx[i],T.tz[i]);P.vx=P.vz=0;P.steer=0;P.valid=false;trackUpd(P);ghostStart(P)}
 function ghostStart(c){c.ghostT=3;setGhostLook(c,true)}
@@ -3030,7 +3031,7 @@ function step(dt){G.sdt=dt;
  if(G.state!=='race'&&!(G.state==='results'&&G.mode==='race'))return;
  G.time+=dt;
  weatherUpd(dt);
- if(G.vsc>0){G.vsc-=dt;if(G.vsc<=4&&!G.vscEnd){G.vscEnd=true;toast('VSC ENDING','Get ready',1.5)}if(G.vsc<=0){G.vsc=0;toast('GREEN FLAG','Racing resumes',1.2)}}
+ if(G.vsc>0){G.vsc-=dt;if(G.vsc<=4&&!G.vscEnd){G.vscEnd=true;toast('VSC ENDING','Get ready',1.5);voSay('vscend')}if(G.vsc<=0){G.vsc=0;toast('GREEN FLAG','Racing resumes',1.2);voSay('green')}}
  if(G.state==='race'&&!RP.n&&!RP.cl.length&&G.mode==='race'&&P)hlAdd('start',P,'Race start','',999,0,9);if(G.state==='race')RP.acc+=dt;if(RP.acc>=1/RP.hz){RP.acc-=1/RP.hz;recFrame()}
  slipstream();
  for(const c of G.cars){if(c.remote){remoteUpd(c,dt);continue}if(c.air){airUpd(c,dt);continue}if(c.slide){slideUpd(c,dt);continue}slideCheck(c);if(c.slide||c.air)continue;if(c.ghostT)ghostUpd(c,dt);if(c.pit){pitServe(c,dt);continue}if(c.ai)ai(c,dt);else{readInput(dt);assistInput(c,dt)}physics(c,dt)}
@@ -3354,7 +3355,7 @@ function slideStart(c,vn,dir,wall){if(c.slide||c.air||c.pit||c.remote)return;con
  if(S.dmg&&G.mode!=='demo'){const f=Math.random()<0.5?0:1;hurt(c,'fw',f,0.5+0.5*k);if(k>0.45)hurt(c,'rw',0,0.3+0.4*k);const w=Math.random()*4|0;hurt(c,'sus',w,0.25+0.6*k);
   if(k>0.6&&c.m&&c.m.wheels[w]&&c.m.wheels[w].visible&&!c.dnf){spawnDebris(c.m.wheels[w],c,true);c.wOff=c.wOff||[];c.wOff[w]=1;c.m.wheels[w].visible=false;hurt(c,'sus',w,1)}}
  if(c===P&&!c.ai){G.shake=0.5+0.5*k;au.hit(20+vn*0.5);if(k>0.15)toast('BIG CRASH','',1.4)}else if(c===P)G.shake=0.8;
- if(c!==P&&P&&G.mode==='race'&&k>0.3)radio('Big crash for '+fullName(c)+'!')}
+ if(c!==P&&P&&G.mode==='race'&&k>0.3)radio('Big crash for '+fullName(c)+'!',false,voN('crash',c))}
 // a knock (change of speed in the car's own axes: x to its left, z forwards) rocks the body on its suspension
 function slideKick(c,dx,dz){const s=c.slide;s.vr=clamp(s.vr+dx*0.09,-2.2,2.2);s.vp=clamp(s.vp-dz*0.09,-2,2);s.vy=Math.min(2.4,Math.max(s.vy,0)+Math.hypot(dx,dz)*0.07)}
 // barrier contact at the four corners. Returns the hardest hit, or 0
@@ -3943,7 +3944,7 @@ function rollConditions(){const w=Math.random(),t=Math.random();S.weather=w<0.58
 function startGame(){rollConditions();prep();if(S.mode!=='tt'&&S.quali)startQuali();else startRace(null)}
 function startQuali(){setupSession('tt');G.quali=true;G.laps=S.laps;if(ghostCar){scene.remove(ghostCar.g);ghostCar=null}G.ghost=null;showHud();toast('QUALIFYING',(TODS[S.tod]||TODS.day).n+' · '+WXN[S.weather]+' · one flying lap sets your grid',2.6)}
 function startRace(grid){setupSession(S.mode==='tt'?'tt':'race',grid);G.champ=S.mode==='champ';showHud();introStart();
- if(S.mode==='tt')toast('TIME TRIAL',(TODS[S.tod]||TODS.day).n+' · '+(G.ghost?'beat your ghost':'set a lap time'),2);else if(S.weather!=='dry')radio(S.weather==='rain'?'Wet race. Careful on the throttle, spray is heavy.':'Changing conditions today. Rain is possible.')}
+ if(S.mode==='tt')toast('TIME TRIAL',(TODS[S.tod]||TODS.day).n+' · '+(G.ghost?'beat your ghost':'set a lap time'),2);else if(S.weather!=='dry')radio(S.weather==='rain'?'Wet race. Careful on the throttle, spray is heavy.':'Changing conditions today. Rain is possible.',false,S.weather==='rain'?'wetrace':'maybe')}
 function toMenu(){hlClose();G.paused=false;['pause','results','hud','touch','rp'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');
  if(!T||T.def!==TRACKS[S.track])buildTrack(S.track);setupSession('demo');renderMenu()}
 function togglePause(){if(G.mode==='demo'||G.state==='results'||G.replay)return;setPause(!G.paused,null);if(G.mp)mpPauseSend(G.paused)}
@@ -4184,9 +4185,9 @@ function tkReset(){G.tk={ovt:0,lost:0,clean:0,flipped:false,lapContact:false,lap
 function tkUpd(dt){const k=G.tk;if(!k||!P||G.mode!=='race'||G.state!=='race'||P.fin||P.dnf||P.ai)return;k.wetMax=Math.max(k.wetMax,G.wet||0);if(P.surf>=2)k.lapOff=true;
  k.acc+=dt;if(k.acc<0.25)return;k.acc=0;const st=standings(),me=st.indexOf(P),cur=new Map();st.forEach((c,i)=>cur.set(c,i));
  if(k.prev){const pm=k.prev.get(P);for(const [c,pi] of k.prev){if(c===P||!cur.has(c))continue;const ni=cur.get(c);const ok=!c.pit&&!c.inLane&&!c.dnf&&!c.air&&!(c.err&&c.err.k==='spin');
-   if(pi<pm&&ni>me&&ok){k.ovt++;hlPass(c,me+1);if(rivalNow()===c.name)radio('You are ahead of your rival, '+fullName(c)+'!')}
-   else if(pi>pm&&ni<me&&!P.pit&&!P.inLane){k.lost++;hlLost(c,me+1);if(rivalNow()===c.name)radio('Your rival '+fullName(c)+' has got past.')}}}
- k.prev=cur}
+   if(pi<pm&&ni>me&&ok){k.ovt++;hlPass(c,me+1);voMove(c,true);if(rivalNow()===c.name)radio('You are ahead of your rival, '+fullName(c)+'!',false,'rivalup')}
+   else if(pi>pm&&ni<me&&!P.pit&&!P.inLane){k.lost++;hlLost(c,me+1);voMove(c,false);if(rivalNow()===c.name)radio('Your rival '+fullName(c)+' has got past.',false,'rivaldown')}}}
+ voPlaces(me+1);k.prev=cur}
 function tkLap(valid){const k=G.tk;if(!k)return;if(valid&&!k.lapContact&&!k.lapOff)k.clean++;k.lapContact=false;k.lapOff=false}
 const dmgTot=c=>{const D=c.D;return D.fw[0]+D.fw[1]+D.rw+D.floor+D.sus.reduce((a,b)=>a+b,0)+D.pun.reduce((a,b)=>a+b,0)};
 
@@ -4349,7 +4350,7 @@ refreshPlayerTeam=function(){_refreshPlayerTeam();const t=TEAMS[PT],x=XS||{};t.f
 const _startRace=startRace;
 startRace=function(grid){XS.lastGrid=grid;const keep=[S.laps,S.weather];if(XS.laps)S.laps=XS.laps;_startRace(grid);S.laps=keep[0];
  if(G.event&&G.event.id==='elim')toast('ELIMINATION','The last four cars are out every lap',2.6);
- const p=progGet();if(p.rival&&!G.mp&&!XS.career){const rc=G.cars.find(c=>c.name===p.rival);if(rc)setTimeout(()=>{if(G.mode==='race'&&G.cars.includes(rc))radio('Your rival '+fullName(rc)+' starts P'+(G.cars.indexOf(rc)+1)+'. Beat them today.')},11500)}};
+ const p=progGet();if(p.rival&&!G.mp&&!XS.career){const rc=G.cars.find(c=>c.name===p.rival);if(rc)setTimeout(()=>{if(G.mode==='race'&&G.cars.includes(rc))radio('Your rival '+fullName(rc)+' starts P'+(G.cars.indexOf(rc)+1)+'. Beat them today.',false,'rivalstart')},11500)}};
 const _startGame=startGame;
 startGame=function(){XS={};const m=S.mode;
  if(m==='tag')return tagStart({dur:TAG_DUR.includes(+S.tagDur)?+S.tagDur:180,bots:[3,5,7].includes(+S.tagBots)?+S.tagBots:7});
@@ -4612,7 +4613,7 @@ function startCareerRound(){const c=careerGet();if(!c||c.round>=NR)return toMenu
  if(c.fmt===2)startPractice();else if(c.fmt===1)startQuali();else startRace(null)}
 // a rival you have wound up drives harder against you
 {const _sr=startRace;startRace=function(grid){_sr(grid);const c=XS.career;if(!c||G.mode!=='race')return;const r=G.cars.find(x=>x.name===c.riv.n);if(r){r.skill=Math.min(1,r.skill+c.riv.h*0.004);r.gm*=1+c.riv.h*0.006}
-  const say=c.deal?'Remember the bonus: '+dealTxt(c.deal)+'.':r?'Your rival '+fullName(r)+' starts P'+(G.cars.indexOf(r)+1)+'.':c.energy<30?'You sound tired. Keep it clean today and look after the car.':'Radio check, all good here. Have a good race, '+cFirst()+'.';setTimeout(()=>{if(G.mode==='race'&&XS.career)radio(say)},11500)}}
+  const say=c.deal?'Remember the bonus: '+dealTxt(c.deal)+'.':r?'Your rival '+fullName(r)+' starts P'+(G.cars.indexOf(r)+1)+'.':c.energy<30?'You sound tired. Keep it clean today and look after the car.':'Radio check, all good here. Have a good race, '+cFirst()+'.';setTimeout(()=>{if(G.mode==='race'&&XS.career)radio(say,false,c.deal?'bonus':r?'rivalstart':c.energy<30?'tired':'check')},11500)}}
 
 function careerAfterRace(s){const c=careerGet();if(!c||c.round>=NR||G.careerDone)return;G.careerDone=true;const st=s.st,tm=cMate(c),tmC=st.find(x=>x.name===tm),before=cStand(c).findIndex(d=>d[0]==='You')+1,lines=[];
  let pos=0;st.forEach(x=>{if(x.dnf)return;const p=PTS[pos++]||0;c.ch.pts[x.name]=(c.ch.pts[x.name]||0)+p;c.ch.tpts[x.team.name]=(c.ch.tpts[x.team.name]||0)+p});
@@ -5053,7 +5054,7 @@ const _setPause=setPause;
 setPause=function(on,by){_setPause(on,by);$('bPhoto').classList.toggle('hide',!!G.mp||!!G.replay);$('bSkip').classList.toggle('hide',!G.practice)};
 function streakPop(st){if(!st)return;const el=document.createElement('div');el.className='spop';el.innerHTML=`<b>🔥 Day ${st.n} streak</b><span>+${st.cr.toLocaleString()} credits · +${st.xp} XP${st.n%7===0?' · weekly bonus!':''}</span>${st.ach.length?`<small>Badge: ${esc(ACH.find(a=>a[0]===st.ach[0])[2])}</small>`:''}`;document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),5200);setTimeout(()=>el.remove(),6000);renderMyCar();renderHubBar()}
 function xsInit(){if(S.ev==null)S.ev=0;if(S.mode==='champ'||!['race','rush','tt','career','weekly'].includes(S.mode))S.mode='race';S.quali=0; // Grand prix always goes straight to the race (qualifying is part of Career)XS={};
- garageWire();careerWire();menuWire();photoWire();hubWire();lobbyWire();chatWire();mpKindWire();specWire();roomWire();welcomeWire();rtWire();recWire();crashWire();modeInfoWire();mpSpecWire();recentWire();saveWire();tagWire();nameWire();hudLayoutWire();soundWire();rushWire();lessonWire();ownerLinksWire();$('bResume').onclick=()=>togglePause();$('bPause').onclick=()=>togglePause();
+ garageWire();careerWire();menuWire();photoWire();hubWire();lobbyWire();chatWire();mpKindWire();specWire();roomWire();welcomeWire();rtWire();recWire();crashWire();modeInfoWire();mpSpecWire();recentWire();saveWire();tagWire();nameWire();hudLayoutWire();soundWire();voWire();rushWire();lessonWire();ownerLinksWire();$('bResume').onclick=()=>togglePause();$('bPause').onclick=()=>togglePause();
  $('go').onclick=()=>startGame();
  $('openSet').onclick=()=>$('setPg').classList.remove('hide');$('setX').onclick=()=>$('setPg').classList.add('hide');$('setPg').addEventListener('click',e=>{if(e.target.id==='setPg')$('setPg').classList.add('hide')});
  addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('setPg').classList.contains('hide')){$('setPg').classList.add('hide');e.stopImmediatePropagation()}},true);
@@ -5710,6 +5711,56 @@ function soundWire(){
  const _tm=toggleMute;toggleMute=function(){_tm();sndSync()};sndSync();
  const _ssS=setupSession;setupSession=function(...a){const r=_ssS(...a);if(au.muted&&G.mode&&G.mode!=='demo')setTimeout(()=>toast('SOUND IS OFF','Press M or use Settings to turn it on',3),1200);return r};
 }
+
+// ===== RACE ENGINEER'S VOICE =====
+// The team radio, spoken. Every line was recorded in advance by tools/voice, so it costs nothing to run and works offline. The recordings are small MP3s
+// packed into two files: voice/common.bin, and voice/names.bin with the lines that say a driver's name (game sites get their own, with the made-up drivers).
+// radio(text, tip, say) shows the text and speaks `say`; voSay(say) only speaks. `say` is one key, or several that are played one after the other.
+if(S.voice==null)S.voice=2;
+const VO_V=1; // raise this when the recordings change, so players fetch the new ones
+const VO={pk:[],ld:null,buf:new Map(),last:{},cur:null,next:null,id:0,quiet:-99,at:{},mv:null,mvT:-99,st:false};
+const VO_LV=[0,0.32,0.6,1];
+// 3 is urgent and cuts in, 2 waits for the line before it to end, 1 is only said when the radio has been quiet for a while
+const VO_PRI={vsc:3,green:3,pen:3,puncture:3,out:3,win:3,podium:3,points:3,nopoints:3,sm:1,atk:1,def:1,det:1,spin:1,wide:1,lock:1,retired:1,lost:1,pass:1};
+const VO_GAP={sm:50,atk:25,def:40,wide:25,lock:25,spin:12,retired:12,crash:10,stayout:4,box:4,wing:20,wet:60,drying:60}; // seconds before the same kind of line is said again
+function voLoad(){if(VO.ld||!S.voice)return VO.ld;return VO.ld=Promise.all(['common','names'].map(async f=>{try{const r=await fetch('voice/'+f+'.bin?v='+VO_V);if(!r.ok)return;const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true);
+  VO.pk.push({b,o:4+n,x:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))})}catch(e){}})).then(()=>{if(!VO.pk.length)VO.ld=null})}
+const voHas=k=>VO.pk.find(p=>p.x[k]);
+// a different wording from last time. Decoding happens in the background, in the browser's own sound code
+function voClip(k){const p=voHas(k),v=p.x[k];let i=Math.floor(Math.random()*v.length);if(v.length>1&&i===VO.last[k])i=(i+1)%v.length;VO.last[k]=i;const id=k+'~'+i;let b=VO.buf.get(id);
+ if(!b){const[o,n]=v[i];b=new Promise((ok,no)=>{const r=au.ctx.decodeAudioData(p.b.slice(p.o+o,p.o+o+n),ok,no);if(r&&r.catch)r.catch(no)})}
+ VO.buf.delete(id);VO.buf.set(id,b);if(VO.buf.size>24)VO.buf.delete(VO.buf.keys().next().value);return b}
+function voN(k,c){const i=DRV0.indexOf(c.name),q=k+'.'+i;return i>=0&&voHas(q)?q:k+'.x'}
+function voGap(pos,a,s){const k=['pos.'+pos];if(a&&s>0.05)k.push(voN('gapto',a),s<4.95?'num.'+Math.max(1,Math.round(s*10)):'sec.'+Math.min(21,Math.round(s)));return k}
+function voBus(){const x=au.ctx;if(!VO.g){const c=x.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=6;VO.g=x.createGain();VO.g.connect(c).connect(x.destination);
+  const n=x.createBuffer(1,Math.round(x.sampleRate*0.07),x.sampleRate),d=n.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l+=(Math.random()*2-1-l)*0.35;d[i]=l*(1-i/d.length)*0.5}VO.sq=n} // the click of the radio button
+ VO.g.gain.value=au.muted?0:VO_LV[S.voice]||0;return VO.g}
+function voDuck(on){try{if(au.duck)au.duck(on)}catch(e){}}
+function voStop(keep){const c=VO.cur;VO.cur=null;if(!keep){VO.next=null;VO.mv=null;VO.mvT=-99;VO.st=false;VO.quiet=-99;VO.at={}}if(!c)return;VO.id++;for(const s of c.src)try{s.onended=null;s.stop()}catch(e){}if(c.g)try{c.g.disconnect()}catch(e){}voDuck(false)}
+// true if the line will be heard (now, or as soon as the one before it ends)
+function voSay(say,test){if(!say||!S.voice||au.muted||!au.ctx||!VO.pk.length)return false;if(!test&&(G.mode==='demo'||G.sim||G.lesson||G.replay||!P||G.specMode))return false;
+ const ks=(Array.isArray(say)?say:[say]).filter(voHas);if(!ks.length)return false;const kind=ks[0].split('.')[0],pri=test?3:VO_PRI[kind]||2,now=au.ctx.currentTime;
+ if(!test&&now-(VO.at[kind]??-99)<(VO_GAP[kind]||0))return false;
+ if(VO.cur){if(pri===1)return false;if(pri<3||VO.cur.pri===3&&!test){if(VO.next&&VO.next.pri>pri)return false;VO.next={ks,pri,kind,t:now};return true}voStop(true)}
+ else if(pri===1&&now-VO.quiet<5)return false;
+ voPlay(ks,pri,kind);return true}
+function voPlay(ks,pri,kind){const x=au.ctx,id=++VO.id,cur=VO.cur={pri,src:[],g:null};VO.at[kind]=x.currentTime;
+ Promise.all(ks.map(voClip)).then(bs=>{if(VO.cur!==cur||VO.id!==id)return;const g=cur.g=x.createGain();g.connect(voBus());voDuck(true);
+  let t=x.currentTime+0.03;const put=(b,v)=>{const s=x.createBufferSource(),q=x.createGain();q.gain.value=v;s.buffer=b;s.connect(q).connect(g);s.start(t);t+=b.duration;cur.src.push(s);return s};
+  put(VO.sq,0.5);t+=0.03;for(const b of bs){put(b,1);t+=0.05}const e=put(VO.sq,0.35);
+  e.onended=()=>{if(VO.cur===cur)voEnd()}}).catch(()=>{if(VO.cur===cur)voEnd()})}
+function voEnd(){const n=VO.next,x=au.ctx;if(VO.cur&&VO.cur.g)VO.cur.g.disconnect();VO.cur=null;VO.next=null;VO.quiet=x.currentTime;if(n&&x.currentTime-n.t<5)voPlay(n.ks,n.pri,n.kind);else voDuck(false)}
+// places won and lost: wait a moment to see if it sticks, and don't call every car in a busy first lap
+function voMove(c,up){if(rivalNow()===c.name)VO.mv=null;else VO.mv={c,up,t:G.time}}
+function voPlaces(pos){if(!VO.st&&G.time>14){VO.st=true;if(G.startPos-pos>=2)voSay(['start','pos.'+pos])}
+ const m=VO.mv;if(!m||G.time-m.t<1.6)return;VO.mv=null;if(G.time<20||G.time-VO.mvT<15)return;const ahead=P.pf>m.c.pf;if(ahead!==m.up)return;
+ if(voSay(m.up?pos===1?'lead':['pass','pos.'+pos]:voN('lost',m.c)))VO.mvT=G.time}
+function voSync(){$('voSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.voice));const b=$('bVo');if(b)b.textContent=S.voice?'🎧 Engineer on':'🎧 Engineer off'}
+function voSet(v,test){if(v)VO.lv0=v;else VO.lv0=S.voice||VO.lv0||2;S.voice=v;store.set('set',S);voSync();if(!v){voStop();return}if(VO.g)voBus();const l=voLoad();
+ if(test&&l)l.then(()=>{au.init();if(!au.ctx)return;if(au.ctx.state!=='running')au.ctx.resume();voSay('check',true)})}
+function voWire(){$('voSel').onclick=e=>{const b=e.target.closest('button');if(b)voSet(+b.dataset.v,true)};
+ const a=$('bSnd')||$('bPhoto'),b=document.createElement('button');b.id='bVo';a.after(b);b.onclick=()=>voSet(S.voice?0:VO.lv0||2);
+ const _tm=toggleMute;toggleMute=function(){_tm();if(VO.g)voBus()};voSync();setTimeout(voLoad,3000)}
 
 // ===== s25: DAILY RUSH — one random track per day, the same for everyone =====
 // Finish a lap inside the time limit to pass (credits), go faster for silver/gold, fight for today's leaderboard,

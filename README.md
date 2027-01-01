@@ -78,6 +78,12 @@ After you pass the Daily Rush, press **Dare your friends** to send them today's 
 you on their list too get it, as a pop-up in the game. Friends who aren't playing see it the next time
 they open the game that day. Dares disappear when the new track arrives at midnight (UK time).
 
+## The race engineer's voice
+
+The team radio is spoken out loud. The lines were recorded in advance with a free voice (Kokoro, Apache 2.0), so it
+costs nothing to run. Players can change the volume or turn it off in Settings or the pause menu. To change what the
+engineer says, edit `tools/voice/lines.py` and follow the steps at the top of `tools/voice/make.py`.
+
 ## Leaderboards
 
 The website keeps online leaderboards: the best full-race time at each circuit

@@ -14,6 +14,10 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (u.pathname.startsWith('/api/') || u.pathname === '/ws' || u.pathname.startsWith('/admin')) return; // leaderboards and online play always go to the server
+  if (u.pathname.startsWith('/voice/')) { // the engineer's recordings: the address has a version in it, so a saved copy is fine. An older version is thrown away
+    e.respondWith(caches.open(CACHE).then(c => c.match(r).then(m => m || fetch(r).then(async res => { if (res.ok) { const cp = res.clone(); e.waitUntil(c.delete(r, { ignoreSearch: true }).then(() => c.put(r, cp))); } return res; }))));
+    return;
+  }
   const key = r.mode === 'navigate' ? '/' : r;
   e.respondWith(fetch(r).then(res => { if (res.ok && (r.mode === 'navigate' || SHELL.includes(u.pathname))) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(key, cp)); } return res; })
     .catch(() => caches.match(key).then(m => m || new Response('Offline', { status: 503 }))));

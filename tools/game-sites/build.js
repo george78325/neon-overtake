@@ -110,6 +110,9 @@ if (/(?:src|href)="\//.test(h)) throw new Error('A file is loaded with an absolu
 // ---- write the upload ----
 fs.writeFileSync(path.join(OUT, 'index.html'), h);
 fs.copyFileSync(path.join(PUB, 'people.js'), path.join(OUT, 'people.js'));
+fs.mkdirSync(path.join(OUT, 'voice')); // the race engineer: the same recordings, but saying the made-up drivers' names
+fs.copyFileSync(path.join(PUB, 'voice/common.bin'), path.join(OUT, 'voice/common.bin'));
+fs.copyFileSync(path.join(__dirname, 'names.bin'), path.join(OUT, 'voice/names.bin'));
 fs.copyFileSync(path.join(MOD, 'three/build/three.min.js'), path.join(OUT, 'three.min.js'));
 const F = path.join(MOD, '@fontsource/titillium-web'); let fcss = '';
 for (const f of ['400', '600', '700', '900']) fcss += fs.readFileSync(path.join(F, f + '.css'), 'utf8').replace(/\/\*.*?\*\//g, '').replace(/url\(\.\/files\/([^)]*\.woff2)\)( format\('woff2'\)), url\([^)]*\) format\('woff'\)/g, (m, n, x) => {
@@ -118,6 +121,6 @@ fs.writeFileSync(path.join(OUT, 'fonts/fonts.css'), fcss);
 const src = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8'), mit = /Copyright \(c\) [^\n]*Bacinger[\s\S]*?SOFTWARE\.\n(?=\*\/)/.exec(src); if (!mit) throw new Error('track licence text not found');
 fs.writeFileSync(path.join(OUT, 'LICENSES.txt'), 'Overtake uses these free works.\n\n== Track layouts: based on the open circuit data by Tomislav Bacinger, MIT licence ==\n\n' + mit[0] +
   '\n== three.js, MIT licence ==\n\n' + fs.readFileSync(path.join(MOD, 'three/LICENSE'), 'utf8') + '\n== Titillium Web font, SIL Open Font License ==\n\n' + fs.readFileSync(path.join(F, 'LICENSE'), 'utf8') +
-  '\n== People ==\n\nBodies, faces, skin and hair are from MakeHuman (makehumancommunity.org), CC0 public domain.\n');
+  '\n== People ==\n\nBodies, faces, skin and hair are from MakeHuman (makehumancommunity.org), CC0 public domain.\n\n== Race engineer ==\n\nA computer voice made with Kokoro-82M by hexgrad, Apache License 2.0 (apache.org/licenses/LICENSE-2.0).\n');
 const zip = path.join(DIST, 'overtake-game-site.zip'); fs.rmSync(zip, { force: true }); execFileSync('zip', ['-q', '-r', '-9', '-X', zip, '.'], { cwd: OUT });
 console.log(`Built ${zip} (${(fs.statSync(zip).size / 1e6).toFixed(1)} MB), online play ${ONLINE ? 'through ' + SERVER : 'off'}`);
