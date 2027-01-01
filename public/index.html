@@ -2897,7 +2897,7 @@ const STYLES=[[0.3,0.9,0.5],[-0.1,0.2,-0.5],[0.1,0.6,0.4],[0.1,0.1,0.1],[0,0,0.1
 function fightGrip(){if(G.fgC!==G.cars){G.fgC=G.cars;const a=G.cars.filter(c=>c!==P&&c.ai&&c.tal!=null),m=a.length?a.reduce((s,c)=>s+c.skill,0)/a.length:1;G.fg=m<0.945?1.03+0.015*clamp((m-0.9)/0.045,0,1):1.045-0.002*clamp((m-0.945)/0.04,0,1)}return G.fg}
 const GRIDMIX=[24,30,40]; // how mixed up the grid is on each difficulty: harder means more fast cars starting behind you
 // how much quicker car a is than car b all round, -1 to +1: a clearly faster car finds a way past sooner, and the slower one doesn't fight it to the end
-const racePace=c=>c.rpc||(c.rpc=paceOf(c.spec)*Math.pow((c.gm||1),0.22)*Math.pow(c.skill||1,0.6)),paceGap=(a,b)=>a===P||b===P||!b.ai?0:clamp((racePace(a)/racePace(b)-1)*45,-1,1);
+const racePace=c=>c.rpc||(c.rpc=paceOf(c.spec)*Math.pow((c.gm||1),0.22)*Math.pow(c.skill||1,0.6)),paceGap=(a,b)=>a===P||b===P||!a.ai||!b.ai?0:clamp((racePace(a)/racePace(b)-1)*45,-1,1);
 function aiStyle(c){const s=STYLES[DRIVERS.indexOf(c.name)]||[0,0,0],r=()=>(Math.random()+Math.random()-1)*0.25;
  // racing side by side without touching costs a little time, so in a race everybody gets a touch more grip to keep each difficulty where it was
  if(c!==P&&G.mode==='race'&&c.gm)c.gm*=1+(fightGrip()-1)*(1-0.7*G.wet);
@@ -2920,7 +2920,7 @@ function aiLook(c){const n=T.n,ds=T.ds,hf=n/2,L=c.see||(c.see={o:null,d:0,b:null
   if(d>420||d<-70||!!o.inCx!==!!lane)continue;
   if(Math.abs(d)<7.5){const dl=o.lat-c.lat;if(Math.abs(dl)>1.3){
     // alongside: keep a car's width from them, and leave them a car's width at the edge of the road
-    const w=(o===P?2.75:2.5)+Math.min(0.5,Math.abs(T.ks[c.idx])*13),vl=clamp(o.vx*T.nx[o.idx]+o.vz*T.nz[o.idx],-4,4)*0.25,ol=o.lat+vl;
+    const w=(o===P||o.remote?2.75:2.5)+Math.min(0.5,Math.abs(T.ks[c.idx])*13),vl=clamp(o.vx*T.nx[o.idx]+o.vz*T.nz[o.idx],-4,4)*0.25,ol=o.lat+vl;
     if(dl>0){L.hi=Math.min(L.hi,ol-w,HW-2.7);L.side|=1;if(d>1)L.sv=Math.min(L.sv,o.v)}else{L.lo=Math.max(L.lo,ol+w,2.7-HW);L.side|=2;if(d>1)L.sv=Math.min(L.sv,o.v)}continue}}
   if(d>0.5){if(d<L.d){L.d=d;L.o=o}}else if(d<-0.5&&-d<L.bd){L.bd=-d;L.b=o}}
  if(L.lo>L.hi){L.lo=L.hi=(L.lo+L.hi)/2;L.sq=true}
@@ -2956,7 +2956,7 @@ function ai(c,dt){
   // it's on only while there's room; a move that isn't alongside by the braking point is called off, and the driver slots back in behind
   if(!A.dive&&!beside&&g<9.5&&dc<brakeD*0.95&&dc>brakeD*0.7&&!A.asked){A.asked=1;if(Math.random()<(q.team===c.team?0.2:0.55)+0.3*sty.atk+0.3*Math.max(0,paceGap(c,q))-0.25*G.wet)A.dive=true}
   if(g<-7||g>55||q.pit||q.dnf||q.inCx||c.pitMode||G.vsc>0||A.t<0||(!beside&&dc<brakeD*(A.dive?(g<7?0.15:0.4):0.75)&&dc>4)||(!beside&&Math.abs(T.ks[c.idx])>0.007)){c.atk=null;c.noAtk=g<0?0.4:1.2+Math.random()*1.5;c.laneHold=0;c.laneT=0}
-  else{const w=q===P?3.3:2.9,lim=HW-0.6,want=clamp(q.lat+A.s*w,-lim,lim);c.laneT=want-T.off[c.idx];c.laneHold=0.3;if(!beside&&Math.abs(want-q.lat)<2.3){c.atk=null;c.noAtk=1.5;c.laneT=0}}}
+  else{const w=q===P||q.remote?3.3:2.9,lim=HW-0.6,want=clamp(q.lat+A.s*w,-lim,lim);c.laneT=want-T.off[c.idx];c.laneHold=0.3;if(!beside&&Math.abs(want-q.lat)<2.3){c.atk=null;c.noAtk=1.5;c.laneT=0}}}
  else if(o&&!blind&&race&&c.noAtk<0&&d<48&&!c.pitMode&&!c.inCx&&!o.pitMode&&!(G.vsc>0)&&Math.abs(T.ks[c.idx])<0.007&&Math.abs(c.lat)<HW){
   // stay in the slipstream first, then pull out when about a second from running into the back of them
   const cl=v-o.v,lim=HW-0.6,fits=q=>(lim-o.lat*q)>=2.5,brakeD=Math.max(0,(v*v-900)/(2*(14+0.0035*v*v)));
@@ -2976,7 +2976,7 @@ function ai(c,dt){
    if(g>12&&w.v<0.55*T.vt[w.idx]&&v-w.v>8&&Math.abs(w.lat-clamp(T.off[w.idx]+c.lane,1-HW,HW-1))<2.5){const gm=g-7;cap=Math.min(cap,Math.sqrt(w.v*w.v+2*(AIDEC(v)+3)*Math.max(0,gm)));continue}
    if(Math.abs(dl)>2.25){const tt=Math.min(1,g/Math.max(v,10)+0.15),nl=dl+clamp(w.vx*T.nx[w.idx]+w.vz*T.nz[w.idx]-myL,-7,7)*tt;if(Math.abs(nl)>2.2&&nl*dl>0||g>45)continue}
    else if(g<5.5&&Math.abs(dl)>1.3){cap=Math.min(cap,w.v-0.7);continue}
-   if(v>w.v-1){const slow=w.in.brk>0.2?Math.min(3,w.v*0.05):0,wv=Math.max(0,w.v-slow),gm=g-(c.inCx?6.5:5.9+Math.min(2.2,v*0.03)+(w===P?0.5:0));cap=Math.min(cap,Math.sqrt(Math.max(0,wv*wv+2*AIDEC(v)*Math.max(0,gm)))+(gm<0?gm*1.1:0))}}}
+   if(v>w.v-1){const slow=w.in.brk>0.2?Math.min(3,w.v*0.05):0,wv=Math.max(0,w.v-slow),gm=g-(c.inCx?6.5:5.9+Math.min(2.2,v*0.03)+(w===P||w.remote?0.5:0));cap=Math.min(cap,Math.sqrt(Math.max(0,wv*wv+2*AIDEC(v)*Math.max(0,gm)))+(gm<0?gm*1.1:0))}}}
  // squeezed between cars, or between a car and the edge of the road: the one behind backs out of it
  if(L.sq)cap=Math.min(cap,L.sv-1.5);
  // ---- defending: with a car right behind on the run to a corner, make one move to cover the inside, then take the corner ----
