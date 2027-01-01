@@ -145,7 +145,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .back{margin-top:18px;width:100%;min-height:50px;border-radius:10px;border:0;background:#262833;font-weight:700;font-size:16px}
 @media(max-width:700px){#shop{align-items:flex-end}#shop .pn{background:rgba(10,10,14,.94);border-right:0;padding:18px 14px;height:56%;border-radius:18px 18px 0 0;border-top:3px solid var(--red)}#stuHint{top:14px;bottom:auto;right:50%;transform:translateX(50%);white-space:nowrap;font-size:12.5px}.stats{grid-template-columns:1fr}}
 </style>
-<div id="stuHint" class="hide"><span>🖱 Drag to spin · scroll to zoom</span><span>Drag to spin · pinch to zoom</span></div><style>#stuHint span+span,body.touch #stuHint span{display:none}body.touch #stuHint span+span{display:inline}</style>
+<div id="stuHint" class="hide"><span>🖱 Drag to spin · scroll to zoom</span><span>Drag to spin · pinch to zoom</span></div><style>#stuHint span+span,body.touch #stuHint span,.phbar span+span,body.touch .phbar span{display:none}body.touch #stuHint span+span,body.touch .phbar span+span{display:inline}</style>
 <div id="shop" class="hide"><div class="pn">
  <div class="shead"><h2>GARAGE</h2><div id="credits"></div></div>
  <label class="tn">Team name<input id="teamIn" maxlength="24" placeholder="Your team" autocomplete="off"></label>
@@ -796,7 +796,7 @@ body.phone #msg{font-size:20px!important;top:17%!important}body.phone #msg small
 #tower .r.out{opacity:.5}
 #tower .r s{text-decoration:none;color:#ff6a6a;font-size:11px}
 @media(max-height:575px){body:not(.phone) #tower .r:nth-child(n+10):not(.me){display:none}}
-@media(max-width:760px){#hud #map{left:auto;right:8px;top:168px;bottom:auto}#dmg{right:auto;left:8px;bottom:auto;top:272px;width:44px;height:74px}}
+@media(max-height:520px){body:not(.touch) #hud #map{width:84px;height:84px}body:not(.touch) #chatHud{bottom:106px}}@media(max-width:760px){#hud #map{left:auto;right:8px;top:262px;bottom:auto}#dmg{right:auto;left:8px;bottom:auto;top:272px;width:44px;height:74px}}
 #tyT.cold{color:#4cc3ff}#tyT.ok{color:#2bd46f}#tyT.hot{color:#ff6a3a}
 #vscB{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#ffd21a;color:#1a1400;font:italic 900 18px/1 "Titillium Web",sans-serif;padding:9px 16px;border-radius:6px}
 #radio{position:absolute;right:14px;top:185px;box-sizing:border-box;width:max-content;max-width:250px;background:rgba(14,14,20,.9);border-left:4px solid #ffb020;border-radius:6px;padding:8px 12px;font-size:15px;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
@@ -961,7 +961,7 @@ body.intro #lights,body.intro #msg,body.intro #touch,body.watching #timing,body.
 <div id="fin" class="hide"><div class="chq"></div><div class="finIn"><small>CHEQUERED FLAG</small><b id="finP"></b><span id="finS"></span></div></div>
 <div id="confetti"></div>
 <div id="pause" class="ov hide"><div class="card"><h2 id="pauseH">Paused</h2><p id="pauseInfo"></p><div class="btns"><button class="pri" id="bResume">Resume</button><button id="bReplay">Highlights</button><button id="bPhoto">Photo mode</button><button id="bSkip" class="hide">End practice</button><button id="bRestart">Restart</button><button id="bQuit">Quit to lobby</button></div></div></div>
-<div id="photo" class="hide"><div class="phbar"><b>PHOTO MODE</b><small>Drag to orbit · scroll or pinch to zoom · WASD to move · Q/E down/up · H hides this · P saves</small></div><div id="phCtl"></div>
+<div id="photo" class="hide"><div class="phbar"><b>PHOTO MODE</b><small><span>Drag to look around · scroll to zoom · WASD to move · Q/E down/up · H hides this · P saves</span><span>Drag to look around · pinch to zoom</span></small></div><div id="phCtl"></div>
  <div class="phbtns"><button id="phFocus">Auto focus</button><button id="phHide">Hide</button><button id="phExit">Exit</button><button id="phSave" class="pri">Save photo</button></div></div>
 <div id="welcome" class="ov hide"><div class="card">
  <div class="wch">Welcome to OVER<span>TAKE</span></div>
@@ -4993,7 +4993,7 @@ async function lbFetch(k){await lbInit();const c=LB.cache[k];if(c&&Date.now()-c.
   rows.sort((a,b)=>k==='rt'?b.t-a.t:a.t-b.t);const mi=rows.findIndex(r=>r.me);v={top:rows.slice(0,50),total:rows.length,me:mi>=0?Object.assign({rank:mi+1},rows[mi]):null}}}catch(e){console.warn('leaderboard',e)}
  if(!v){const p=progGet();const local=[];if(k==='rt')local.push({nm:meInfo().nm,ct:meInfo().ct,t:p.rating,me:true});else if(k.startsWith('wk-')){const w=p.weekly[k.slice(3)];if(w&&w.best)local.push(Object.assign(meInfo(),{t:w.best,me:true}))}else if(k.startsWith('rc-')){const b=(store.get('rcpb')||{})[k];if(b)local.push(Object.assign(meInfo(),{t:b,me:true}))}else{const pb=store.get('pb-'+(k.slice(3)-20));if(pb)local.push(Object.assign(meInfo(),{t:pb,me:true}))}
   v={top:local,total:local.length,me:local[0]?Object.assign({rank:1},local[0]):null,offline:true}}
- LB.cache[k]={at:Date.now(),v};return v}
+ LB.cache[k]={at:v.offline&&LB.mode?0:Date.now(),v};return v} // a failed load is not kept, so the next look tries again
 async function lbGhost(k,id){await lbInit();try{if(LB.mode==='srv'){const r=await fetch('/api/ghost?k='+encodeURIComponent(k)+'&id='+encodeURIComponent(id));if(r.ok){const j=await r.json();return ghostUnpack(j.g)}}
  else if(LB.mode==='db'){const s=await LB.db.doc('lb/'+id).get();const d=s.exists&&s.data();if(d&&d.g)return ghostUnpack(d.g[k.slice(3)])}}catch(e){}return null}
 // send your bests again so the boards refill after a server restart
@@ -5013,7 +5013,8 @@ async function lbRender(el,key){const host=el||$('hubBody');key=key||'rt';host.d
  const note=LB.mode==='srv'?'Everyone who plays on this website.':LB.mode==='db'?'Everyone signed in who opens this game in Claude.':'Online leaderboards are not available here, so this shows your own record.';
  const rcL=key.startsWith('rc-')?key.split('-')[2]:0;
  const intro=rcL?'<p class="mu">Fastest full '+rcL+'-lap race of every driver here, from lights out to the chequered flag (time penalties included). '+note+'</p>':key==='rt'?'<p class="mu">Online rating goes up when you beat other players in online races. '+note+' For lap times, use the 🏆 button on each destination.</p>':'<p class="mu">Best lap of every driver here. '+note+' Race anyone’s ghost to see where they are faster.</p>';
- b.innerHTML=intro+(v.top.length?`<table class="lbt"><thead><tr><th>#</th><th>Driver</th><th>${key==='rt'?'Rating':rcL?'Race time':'Lap'}</th><th></th></tr></thead><tbody>${v.top.map((e,i)=>lbRowHTML(e,i,key)).join('')}${v.me&&!v.top.some(e=>e.me)?lbRowHTML(v.me,v.me.rank-1,key):''}</tbody></table>`:'<p>No times yet. Be the first.</p>')}
+ const fail=v.offline&&(LB.mode==='srv'||LB.mode==='db');
+ b.innerHTML=intro+(fail?'<p class="note">The leaderboard did not load. Check your internet connection and open this again.'+(v.top.length?' This is your own record.':'')+'</p>':'')+(v.top.length?`<table class="lbt"><thead><tr><th>#</th><th>Driver</th><th>${key==='rt'?'Rating':rcL?'Race time':'Lap'}</th><th></th></tr></thead><tbody>${v.top.map((e,i)=>lbRowHTML(e,i,key)).join('')}${v.me&&!v.top.some(e=>e.me)?lbRowHTML(v.me,v.me.rank-1,key):''}</tbody></table>`:fail?'':'<p>No times yet. Be the first.</p>')}
 async function lbMini(k,el){if(!el)return;el.innerHTML='<p class="mu">Loading leaderboard…</p>';const v=await lbFetch(k);if(!el.isConnected)return;
  el.innerHTML=v.top.length?`<table class="lbt sm"><tbody>${v.top.slice(0,5).map((e,i)=>lbRowHTML(e,i,k)).join('')}${v.me&&v.me.rank>5?lbRowHTML(v.me,v.me.rank-1,k):''}</tbody></table>`:'<p class="mu">No times this week yet.</p>'}
 async function raceGhost(k,id,nm){const g=await lbGhost(k,id);if(!g||g.length<30){$('hubBody').insertAdjacentHTML('afterbegin','<p class="note">That ghost could not be loaded. Try again in a moment.</p>');return}
@@ -5176,7 +5177,7 @@ const _openProfile=openProfile;
 openProfile=function(first){_openProfile(first);const b=$('pcBadges');if(b)b.innerHTML=badgesHTML(8)};
 const _setPause=setPause;
 setPause=function(on,by){_setPause(on,by);$('bPhoto').classList.toggle('hide',!!G.mp||!!G.replay);$('bSkip').classList.toggle('hide',!G.practice)};
-function streakPop(st){if(!st)return;const el=document.createElement('div');el.className='spop';el.innerHTML=`<b>🔥 Day ${st.n} streak</b><span>+${st.cr.toLocaleString()} credits · +${st.xp} XP${st.n%7===0?' · weekly bonus!':''}</span>${st.ach.length?`<small>Badge: ${esc(ACH.find(a=>a[0]===st.ach[0])[2])}</small>`:''}`;const pn=document.querySelector('#menu .pn'),pr=pn?pn.getBoundingClientRect().right:0;if(pr>0&&innerWidth-pr>270){el.style.left=pr+'px';el.style.right='0'} /* over the picture, not over your own driver card */document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),5200);setTimeout(()=>el.remove(),6000);renderMyCar();renderHubBar()}
+function streakPop(st){if(!st)return;const el=document.createElement('div');el.className='spop';el.innerHTML=`<b>🔥 Day ${st.n} streak</b><span>+${st.cr.toLocaleString()} credits · +${st.xp} XP${st.n%7===0?' · weekly bonus!':''}</span>${st.ach.length?`<small>Badge: ${esc(ACH.find(a=>a[0]===st.ach[0])[2])}</small>`:''}`;const pn=document.querySelector('#menu .pn'),pr=pn?pn.getBoundingClientRect().right:0;if(pr>0&&innerWidth-pr>270){el.style.left=pr+'px';el.style.right='0'} /* over the picture, not over your own driver card */document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),5200);setTimeout(()=>el.remove(),6000);{const iv=setInterval(()=>{if(!el.isConnected)clearInterval(iv);else if($('menu').classList.contains('hide'))el.remove()},150)}renderMyCar();renderHubBar()}
 function xsInit(){if(S.ev==null)S.ev=0;if(S.mode==='champ'||!['race','rush','tt','career','weekly'].includes(S.mode))S.mode='race';S.quali=0; // Grand prix always goes straight to the race (qualifying is part of Career)XS={};
  garageWire();careerWire();menuWire();photoWire();hubWire();lobbyWire();chatWire();mpKindWire();specWire();roomWire();welcomeWire();rtWire();recWire();crashWire();modeInfoWire();mpSpecWire();recentWire();saveWire();tagWire();nameWire();hudLayoutWire();soundWire();voWire();rushWire();lessonWire();ownerLinksWire();$('bResume').onclick=()=>togglePause();$('bPause').onclick=()=>togglePause();
  $('go').onclick=()=>startGame();
