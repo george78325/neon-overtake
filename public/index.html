@@ -2825,10 +2825,11 @@ const ICE=500,KMAX=437,SOCMAX=4,DIRTY=0.18;
 function physics(c,dt){
  const sh=Math.sin(c.h),ch=Math.cos(c.h);
  let vf=c.vx*sh+c.vz*ch,vl=c.vx*ch-c.vz*sh;const v=Math.abs(vf),I=c.in,D=c.D;
- const gm=c.surf>=2?(c.surf===3?0.45:0.6):c.surf===1?0.9:1; // painted kerbs are slippery
+ const gm=c.surf>=2?(c.surf===3?0.45:0.6*(1-0.25*G.wet)):c.surf===1?0.9:1; // painted kerbs are slippery
  const fwD=(D.fw[0]+D.fw[1])/2,pun=Math.max(...D.pun),sus=Math.max(...D.sus);
  if(c.sm&&(I.brk>0.3||!T.drs[c.idx]||G.vsc>0))c.sm=false;
  let tg=tyreGrip(c),thr=I.thr;
+ if(c.surf>=2&&v>5)c.dirt=Math.min(1,(c.dirt||0)+dt*3);else if(c.dirt>0)c.dirt=Math.max(0,c.dirt-v*dt/220);if(c.dirt>0&&c.surf<2)tg*=1-0.1*c.dirt;
  // aquaplaning: at speed the tyres ride up on standing water, and the water drags at the car
  if(G.wet>0.45&&c.surf<2&&v>30&&!c.sim){c.aq=puddle(c.x,c.z)*clamp((v-30)/40,0,1)*(1-0.55*(G.line||0));const q=c.aq*AQK[c.ty.c]*(c.isP&&!c.ai?1:0.6);tg*=1-q;vf-=q*9*dt}else c.aq=0;
  if(G.vsc>0&&!c.sim){const lim=vscLim(c.idx);if(v>lim)thr=0;else if(v>lim-3)thr=Math.min(thr,0.35)}
@@ -2860,7 +2861,7 @@ function physics(c,dt){
  const use=Math.min(1,c.latA/Math.max(lat,1)),trac=13*gm*tg+1,help=me?AS:0,hk=help===2&&RC.dev!=='pad'?0.75:1;let over=0; // keys and touch can't do half a pedal, so they get a little more forgiveness
  let a=0;
  if(thr>0){const want=Math.min(trac*(0.35+0.65*thr),pw/Math.max(v,1)),has=trac*shareT(use);over=v>5?Math.max(0,want-has)/trac:0;a+=Math.min(want,has)*(1-0.3*over*[0,0.3,1][help]*hk)}
- c.wspin=over*[0,0.3,1][help]*hk;
+ c.wspin=over*[0,0.3,1][help]*hk;if(!me&&c.err&&c.err.k==='snap'&&v>8)c.wspin=0.3; // a rival catching a slide
  {const lk=help===2&&I.brk>0.9&&(Math.abs(I.steer)>0.5&&use>0.45||!isWetTyre(c.ty.c)&&wetAt(c)>0.25)&&vf>10&&vf<75&&c.surf<2;c.lockT=lk?(c.lockT||0)+dt:0;c.lock=c.lockT>0.15/hk;if(help)lat*=1-[0,0.08,0.24][help]*hk*I.brk*I.brk-(c.lock?0.12*hk:0);if(c.lock)c.ty.wear=Math.min(1,c.ty.wear+dt*0.006)}
  if(thr<=0.15&&I.brk<=0.05&&harv>0)a-=harv/Math.max(v,8);
  if(G.vsc>0&&!c.sim&&v>vscLim(c.idx)+2)a-=4;
@@ -2971,7 +2972,7 @@ const STYLES=[[0.3,0.9,0.5],[-0.1,0.2,-0.5],[0.1,0.6,0.4],[0.1,0.1,0.1],[0,0,0.1
 function fightGrip(){if(G.fgC!==G.cars){G.fgC=G.cars;const a=G.cars.filter(c=>c!==P&&c.ai&&c.tal!=null),m=a.length?a.reduce((s,c)=>s+c.skill,0)/a.length:1;G.fg=m<0.945?1.03+0.015*clamp((m-0.9)/0.045,0,1):1.045-0.002*clamp((m-0.945)/0.04,0,1)}return G.fg}
 const GRIDMIX=[24,30,40]; // how mixed up the grid is on each difficulty: harder means more fast cars starting behind you
 // how much quicker car a is than car b all round, -1 to +1: a clearly faster car finds a way past sooner, and the slower one doesn't fight it to the end
-const racePace=c=>c.rpc||(c.rpc=paceOf(c.spec)*Math.pow((c.gm||1),0.22)*Math.pow(c.skill||1,0.6)),paceGap=(a,b)=>a===P||b===P||!a.ai||!b.ai?0:clamp((racePace(a)/racePace(b)-1)*45,-1,1);
+const racePace=c=>c.rpc||(c.rpc=paceOf(c.spec)*Math.pow((c.gm||1),0.22)*Math.pow(c.skill||1,0.6)),tyrePace=c=>{const t=c.ty;return 1+0.45*(TYRES[t.c].g*wetF(t.c,lineWet(),55)*(1-0.08*t.wear-(t.wear>0.72?(t.wear-0.72)*1.1:0))-1)-0.02*(c.D.fw[0]+c.D.fw[1])-0.04*c.D.rw},paceGap=(a,b)=>a===P||b===P||!a.ai||!b.ai?0:clamp((racePace(a)*tyrePace(a)/(racePace(b)*tyrePace(b))-1)*45,-1,1);
 function aiStyle(c){const s=STYLES[DRIVERS.indexOf(c.name)]||[0,0,0],r=()=>(Math.random()+Math.random()-1)*0.25;
  // racing side by side without touching costs a little time, so in a race everybody gets a touch more grip to keep each difficulty where it was
  if(c!==P&&G.mode==='race'&&c.gm)c.gm*=1+(fightGrip()-1)*(1-0.7*G.wet);
@@ -3024,6 +3025,9 @@ function ai(c,dt){
  if(o&&o.err&&o.err.k==='spin'){if(!c.rx||c.rx.o!==o)c.rx={o,t:0.4+Math.random()*0.45};c.rx.t-=dt}
  const blind=!!(o&&c.rx&&c.rx.o===o&&c.rx.t>0);
  // ---- attacking ----
+ // somebody who was behind is now in front: they often leave the corner slower or wider, so there's a chance to get straight back at them
+ if(race&&!c.pitMode){if(o&&c.hadB===o&&d<16&&!o.inCx&&G.time>12){c.lostTo=o;c.lostT=G.time;c.noAtk=Math.min(c.noAtk||0,0.25)}c.hadB=L.b}
+ const back=!!o&&c.lostTo===o&&G.time-c.lostT<6&&(mate?0:1);
  c.laneHold=(c.laneHold||0)-dt;c.noAtk=(c.noAtk||0)-dt;
  if(c.atk){const A=c.atk,q=A.o;let g=q.pf-c.pf;g=((g%n)+n)%n;if(g>n/2)g-=n;g*=T.ds;if(!(g<4.6||v>q.v+0.3&&g<20))A.t-=dt;
   const brakeD=Math.max(0,(v*v-900)/(2*(14+0.0035*v*v))),beside=g<(A.in?6.2:4.8);if(beside)A.in=1;
@@ -3034,7 +3038,7 @@ function ai(c,dt){
  else if(o&&!blind&&race&&c.noAtk<0&&d<48&&!c.pitMode&&!c.inCx&&!o.pitMode&&!(G.vsc>0)&&Math.abs(T.ks[c.idx])<0.007&&Math.abs(c.lat)<HW){
   // stay in the slipstream first, then pull out when about a second from running into the back of them
   const cl=v-o.v,lim=HW-0.6,fits=q=>(lim-o.lat*q)>=2.5,brakeD=Math.max(0,(v*v-900)/(2*(14+0.0035*v*v)));
-  const st=G.time<16,pg=Math.max(0,paceGap(c,o)),run=cl>(st?0.25:0.6-0.5*pg)&&d<(st?13:9+5*pg)+cl*(1.25+0.35*sty.atk)&&(d-5)/Math.max(0.8,cl+1.2+1.5*pg)<(dc-brakeD*0.8)/v+(st?1.5:0.4)&&(dc>brakeD*0.9+v*0.35||Math.abs(o.lat-c.lat)>2.3&&dc>brakeD*0.8)&&(G.time>2.5||cl>4);
+  const st=G.time<16,pg=Math.max(0,paceGap(c,o),back?0.45+0.3*sty.atk:0),run=cl>(st?0.25:back?-0.2:0.6-0.5*pg)&&d<(st?13:9+5*pg)+cl*(1.25+0.35*sty.atk)&&(d-5)/Math.max(0.8,cl+1.2+1.5*pg)<(dc-brakeD*0.8)/v+(st?1.5:0.4)&&(dc>brakeD*0.9+v*0.35||Math.abs(o.lat-c.lat)>2.3&&dc>brakeD*0.8)&&(G.time>2.5||cl>4);
   let dive=false;const ci=(c.idx+T.bdD[c.idx])%n;
   // or a late lunge down the inside under braking: one thought about it for each corner
   if(!run&&d<10.5+3*pg&&cl>-2&&G.time>12&&dc<brakeD+v*1.0&&dc>brakeD+v*0.25&&brakeD>26&&c.dvC!==ci){c.dvC=ci;dive=Math.random()<(mate?0.06:0.24+0.12*last+0.3*pg)*(1+0.8*sty.atk)*(1-0.5*G.wet)&&fits(bs)}
