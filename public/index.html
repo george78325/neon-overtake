@@ -896,7 +896,7 @@ body.touch #hudBtns{top:auto;bottom:auto;right:auto;left:50%;transform:translate
 @keyframes slideR{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 body.intro #lights,body.intro #msg,body.intro #touch,body.watching #timing,body.watching #dash{display:none!important}
-#fin{position:fixed;left:0;right:0;top:calc(10vh + 6px);z-index:16;pointer-events:none;display:flex;flex-direction:column;align-items:center;font-family:"Titillium Web",sans-serif}
+#fin{position:fixed;left:0;right:0;top:10vh;z-index:16;pointer-events:none;display:flex;flex-direction:column;align-items:center;font-family:"Titillium Web",sans-serif}
 #fin.hide{display:none}
 #fin .chq{width:100%;height:34px;background:conic-gradient(#fff 0 25%,#111 0 50%,#fff 0 75%,#111 0) 0 0/34px 34px;animation:chq 1.2s linear infinite,wipe .6s ease-out both;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 @keyframes chq{to{background-position:68px 0}}
@@ -2660,7 +2660,7 @@ const inTunnel=c=>{const t=T.def.tunnel,f=c.idx/T.n;return !!t&&f>t[0]-.008&&f<t
 // fixed camera at the edge of the track, just past where it happens, on the side away from the car
 function rpFixCam(c){const R=G.replay,k=R.clip;if(!R.fix){const q=clamp(k.ev-k.a+(k.k==='crash'?RP.hz:0),0,k.fr.length-1),o=R.focus*RF,x=k.fr[q][o],z=k.fr[q][o+1],i0=fullIdx({x,z}),i=(i0+Math.round((k.k==='crash'?16:24)/T.ds))%T.n,
    lat=(x-T.px[i0])*T.nx[i0]+(z-T.pz[i0])*T.nz[i0],sd=Math.abs(lat)>1?-Math.sign(lat):-(T.pitSide||1),w=sd*(k.k==='fin'?HW-2:Math.min(HW+2,WLs(i,sd>0?0:1)-1));R.fix={x:T.px[i]+T.nx[i]*w,z:T.pz[i]+T.nz[i]*w}}
- const X=R.fix,d=Math.hypot(c.x-X.x,c.z-X.z);cam.position.set(X.x,2.7,X.z);cam.lookAt(c.x,0.7+(c.air?c.air.y*0.6:0),c.z);cam.fov=clamp(2*Math.atan(7/Math.max(d,1))*57.3,14,62);cam.updateProjectionMatrix();
+ const X=R.fix,d=Math.hypot(c.x-X.x,c.z-X.z);cam.position.set(X.x,2.7,X.z);aimCam(c.x,0.7+(c.air?c.air.y*0.6:0),c.z);cam.fov=clamp(2*Math.atan(7/Math.max(d,1))*57.3,7,62);cam.updateProjectionMatrix();
  sun.position.set(c.x+SUNDIR.x*200,SUNDIR.y*200,c.z+SUNDIR.z*200);sun.target.position.set(c.x,0,c.z)}
 function rpLabels(){const R=G.replay;if(!R)return;const k=R.clip,n=HCL.filter(x=>x.k!=='now').length;$('rpKind').textContent=HLK[k.k][0];$('rpKind').style.color=HLK[k.k][1];$('rpCar').textContent=k.title+(k.sub?' · '+k.sub:'');$('rpN').textContent=k.k==='now'?'':R.i+1+' of '+n;
  $('rpPlay').textContent=R.play?'Pause':'Play';$('rpSpd').textContent=R.spd+'×';$('rpCam').textContent='Camera: '+RCAMS[R.cam];$('rpPrev').disabled=!HCL[R.i-1];$('rpNext').disabled=!HCL[R.i+1]}
@@ -3853,7 +3853,7 @@ function renderShop(){const g=garage();$('credits').innerHTML=`<b>${g.credits.to
  $('carList').innerHTML=CARS.map(c=>{const own=g.owned.includes(c.id),sel=g.sel===c.id,afford=g.credits>=c.price;
   const lockd=c.id==='ph'&&!own&&!unlocked('car','ph');
   const btn=lockd?'<button class="act dis" disabled>Reach level 10 to unlock</button>':sel?'<button class="act" disabled>Your car</button>':own?`<button class="act" data-sel="${c.id}">Use this car</button>`:`<button class="act buy${afford?'':' dis'}" data-buy="${c.id}">${afford?'Buy for '+c.price.toLocaleString():'Need '+(c.price-g.credits).toLocaleString()+' more'}</button>`;
-  return `<div class="car${sel?' sel':''}${preview===c.id&&!sel?' pv':''}" data-pv="${c.id}"><div class="ch"><span class="dot" style="background:${hex(c.c)}"><i style="background:${hex(c.a)}"></i></span><div><b>${c.name}</b><small>${c.maker}</small></div><em class="${own?'own':''}">${own?'Owned':c.price.toLocaleString()+' cr'}</em></div>
+  return `<div class="car${sel?' sel':''}${preview===c.id&&!sel?' pv':''}" data-pv="${c.id}"><div class="ch"><span class="dot" style="background:${hex(c.c)}"><i style="background:${hex(c.a)}"></i></span><div><b>${c.name.replace(/-/g,'\u2011')}</b><small>${c.maker}</small></div><em class="${own?'own':''}">${own?'Owned':c.price.toLocaleString()+' cr'}</em></div>
    <p>${c.blurb}</p><div class="stats">${STATS.map(([n,f,lo,hi])=>`<div class="st">${n}<div><i style="width:${statPct(f,c.s,lo,hi)}%"></i></div></div>`).join('')}</div>${btn}</div>`}).join('')}
 // ---------- garage studio: a showroom away from the track, with its own lighting ----------
 const STU=new THREE.Vector3(0,-400,0);let studio=null,studioEnv=null;
@@ -7013,7 +7013,7 @@ function rtSkill(r){const t=(r-1000)/300,hi=clamp((r-1200)/300,0,1.2);return{ski
 {const _rm=renderMenu;renderMenu=function(){_rm();const rb=document.querySelector('#modeSel [data-v=ranked]'),race=document.querySelector('#modeSel [data-v=race]');if(!rb)return;
  const on=S.mode==='race'&&!!S.ranked;rb.classList.toggle('on',on);if(on&&race)race.classList.remove('on');
  if(on){const me=Math.round(progGet().rating||1000);$('mSum').innerHTML=['Ranked',TRACKS[S.track].name,S.laps+' laps','Your rating '+me,(PT*2+1)+' cars'].map(x=>'<span>'+esc(x)+'</span>').join('');$('go').textContent='Start ranked race';
-  const k=$('psK');if(k)k.textContent='RANKED RACE'}}}
+  const k=$('psK');if(k)k.textContent='Ranked'}}}
 // set up the rated field
 {const _ss=setupSession;setupSession=function(mode,grid,mp){const r=_ss(mode,grid,mp);try{if(mode==='race'&&rankedOn()&&!mp&&G.cars.length){
   const me=Math.round(progGet().rating||1000),ai=G.cars.filter(c=>c!==P),n=ai.length;
