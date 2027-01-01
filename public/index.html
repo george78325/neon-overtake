@@ -2765,12 +2765,45 @@ function nextBend(c){const n=T.n,far=Math.round((40+c.v*2.4)/T.ds);for(let k=3;k
 // filling the mirrors doubles the chance, so pressure pays off
 function aiMistake(c,dt,o,d){if(c.err){c.err.t-=dt;if(c.err.t<=0)c.err=null;return}
  if(G.mode!=='race'||G.state!=='race'||c.pitMode||c.sim||c.fin||G.vsc>0||G.time<10||c.ghostT)return;
- let rate=(1/420)*(1+3*G.wet)*[1.7,1,0.55][S.diff|0]*(1-0.45*clamp(c.tal||0,-1,1));if(c.press>1.5)rate*=2.2;
+ let rate=(1/420)*(1+3*G.wet)*[1.7,1,0.55][S.diff|0]*(1-0.45*clamp(c.tal||0,-1,1))*(1-0.4*(c.sty?c.sty.con:0))*(c.ty.wear>0.65?1.5:1);if(c.press>1.5)rate*=2.2;
+ // small slips happen far more often than big ones: braking a touch too late and missing the apex, or the back stepping out on the way out of a corner
+ if(Math.random()<dt*rate*2.2){if(c.in.brk>0.3&&c.v>32)c.err={k:'deep',t:1.3};else if(c.in.thr>0.9&&Math.abs(c.in.steer)>0.35&&c.v>18&&c.v<60)c.err={k:'snap',t:0.75,dir:Math.sign(c.in.steer)||1};return}
  if(Math.random()>dt*rate)return;
  const v=c.v,corner=Math.abs(c.in.steer)>0.3&&v>22,braking=c.in.brk>0.3&&v>35;
  if(o&&d<32&&v>30&&(braking||Math.random()<0.4))c.err={k:'lunge',t:2};else if(braking)c.err={k:'lock',t:1.5};
- else if(corner)c.err=Math.random()<(G.wet>0.25?0.45:0.22)?{k:'spin',t:1.3,dir:Math.sign(c.in.steer)||1}:{k:'wide',t:1.6,s:T.ks[c.idx]>0?-1:1};
+ else if(corner)c.err=Math.random()<(G.wet>0.25?0.3:0.2)?{k:'spin',t:1.3,dir:Math.sign(c.in.steer)||1}:{k:'wide',t:1.6,s:T.ks[c.idx]>0?-1:1};
+ if(c.err&&c.err.k==='lock')c.ty.wear=Math.min(1,c.ty.wear+0.03); // a flat spot
  if(c.err&&c.err.k!=='lunge'&&P&&c!==P&&Math.hypot(c.x-P.x,c.z-P.z)<120)radio(fullName(c)+(c.err.k==='spin'?' has spun!':c.err.k==='wide'?' ran wide! Go for it.':' locked up! Go for it.'))}
+// how each driver races, in the same order as DRIVERS: [attack, defence, steadiness], -1 to +1. It changes how they fight, not how quick they are
+const STYLES=[[0.3,0.9,0.5],[-0.1,0.2,-0.5],[0.1,0.6,0.4],[0.1,0.1,0.1],[0,0,0.1],[-0.3,-0.1,0.5],[0.6,0.1,-0.4],[0.3,0.6,0],[0.1,0.1,0.4],[0.5,0,-0.6],
+ [0.7,0.6,-0.2],[0.2,-0.1,-0.2],[0,-0.3,0.3],[0,0.1,0.6],[0.9,0.9,0.4],[0.2,0,-0.1],[0.4,0.3,0.4],[0.5,0.2,0],[0.5,0,-0.1],[0.2,0.3,0.4]];
+// how much: worked out once for each race from how good the field is (a strong field loses the least)
+function fightGrip(){if(G.fgC!==G.cars){G.fgC=G.cars;const a=G.cars.filter(c=>c!==P&&c.ai&&c.tal!=null),m=a.length?a.reduce((s,c)=>s+c.skill,0)/a.length:1;G.fg=1.003+0.027*clamp((0.985-m)/0.035,0,1)}return G.fg}
+function aiStyle(c){const s=STYLES[DRIVERS.indexOf(c.name)]||[0,0,0],r=()=>(Math.random()+Math.random()-1)*0.25;
+ // racing side by side without touching costs a little time, so in a race everybody gets a touch more grip to keep each difficulty where it was
+ if(c!==P&&G.mode==='race'&&c.gm)c.gm*=fightGrip();
+ return c.sty={atk:clamp(s[0]+r(),-1,1),def:clamp(s[1]+r(),-1,1),con:clamp(s[2]+r(),-1,1),rt:0.16+Math.random()*0.16,lq:0.9+Math.random()*0.1}}
+// what a driver sees: one look round the track per car, shared by everything below.
+// o,d = the car to chase (not one that is alongside); b,bd = the car right behind; lo,hi = the road left by the cars alongside
+function aiLook(c){const n=T.n,ds=T.ds,hf=n/2,L=c.see||(c.see={o:null,d:0,b:null,bd:0,lo:0,hi:0,side:0});
+ L.o=L.b=null;L.d=420;L.bd=70;L.hi=HW-0.3;L.lo=-L.hi;L.side=0;L.sv=1e9;L.sq=false;const lane=c.inCx;
+ for(const o of G.cars){if(o===c||o.pit||o.dnf||o.ghostT||o.rGhost)continue;let d=o.pf-c.pf;d=((d%n)+n)%n;if(d>hf)d-=n;d*=ds;
+  if(d>420||d<-70||!!o.inCx!==!!lane)continue;
+  if(Math.abs(d)<7.5){const dl=o.lat-c.lat;if(Math.abs(dl)>1.3){
+    // alongside: keep a car's width from them, and leave them a car's width at the edge of the road
+    const w=o===P?2.75:2.5,vl=clamp(o.vx*T.nx[o.idx]+o.vz*T.nz[o.idx],-4,4)*0.25,ol=o.lat+vl;
+    if(dl>0){L.hi=Math.min(L.hi,ol-w,HW-2.7);L.side|=1;if(d>1)L.sv=Math.min(L.sv,o.v)}else{L.lo=Math.max(L.lo,ol+w,2.7-HW);L.side|=2;if(d>1)L.sv=Math.min(L.sv,o.v)}continue}}
+  if(d>0.5){if(d<L.d){L.d=d;L.o=o}}else if(d<-0.5&&-d<L.bd){L.bd=-d;L.b=o}}
+ if(L.lo>L.hi){L.lo=L.hi=(L.lo+L.hi)/2;L.sq=true}
+ return L}
+// where the next proper corner starts from every point of the track, worked out once: [inside side, points to it]
+function bendMap(){if(T.bdS)return;const n=T.n,s=T.bdS=new Int8Array(n),k=T.bdD=new Uint16Array(n);let si=0,at=0;
+ for(let i=2*n-1;i>=0;i--){const q=T.ks[i%n];if(Math.abs(q)>0.007){si=q>0?1:-1;at=i}if(i<n){s[i]=si;k[i]=Math.min(at-i,65000)}}}
+// the speed a car can carry when it is off the racing line, beside another car: the tighter the line, the slower
+function vtSide(g){const key=Math.round(g*40);T.vts=T.vts||{};if(T.vts[key])return T.vts[key];const gg=key/40,n=T.n,vt=new Float32Array(n);
+ for(let i=0;i<n;i++){const kk=Math.max(T.kk[i],Math.abs(T.ks[i])*1.08);vt[i]=kk>0.0038*gg+0.0001?Math.min(105,Math.sqrt(17*gg/(kk-0.0038*gg))):105}
+ for(let p=0;p<2;p++)for(let i=n-1;i>=0;i--){const v2=vt[(i+1)%n],lim=Math.sqrt(v2*v2+2*(16+0.0048*v2*v2)*gg*0.84*T.ds);if(lim<vt[i])vt[i]=lim}
+ return T.vts[key]=vt}
 function ai(c,dt){
  const n=T.n,v=c.v,D=c.D;
  if(c.dnf){const side=c.lat>=0?1:-1,j=(c.idx+Math.round((8+v*0.4)/T.ds))%n,o=side*(HW+5);const tx=T.px[j]+T.nx[j]*o,tz=T.pz[j]+T.nz[j]*o;
@@ -2778,59 +2811,91 @@ function ai(c,dt){
  if(G.state==='race'&&!c.pit&&!c.fin&&!c.sim&&!c.pitMode){c.stk=c.v<1?(c.stk||0)+dt:0;if(c.stk>6){c.stk=0;ghostStart(c);const i=(c.idx+2)%n;c.x=T.px[i]+T.nx[i]*T.off[i];c.z=T.pz[i]+T.nz[i]*T.off[i];c.h=Math.atan2(T.tx[i],T.tz[i]);c.vx=Math.sin(c.h)*6;c.vz=Math.cos(c.h)*6;c.lane=c.laneT=0}}
  if(!c.box&&!c.fin&&(Math.max(...D.pun)>0||(D.fw[0]+D.fw[1])/2>0.4||D.rw>0.5))c.box=true;
  if(!c.box&&!c.fin&&G.mode==='race'){const rem=G.laps-(c.done+1),k=c.ty.c,wt=isWetTyre(k);
-  if(rem>=1&&((c.ty.wear>0.74&&rem>1)||(G.wet>0.32&&!wt)||(G.wet>0.68&&k==='I'&&rem>2)||(G.wet<0.2&&wt&&rem>1)||(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)&&rem<=2)))c.box=true}
+  if(rem>=1&&((c.ty.wear>0.74-0.05*(c.sty?c.sty.atk:0)&&rem>1)||(G.vsc>4&&c.ty.wear>0.42&&rem>2&&!c.stops)||(G.wet>0.32&&!wt)||(G.wet>0.68&&k==='I'&&rem>2)||(G.wet<0.2&&wt&&rem>1)||(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)&&rem<=2)))c.box=true}
  if(c.box&&!c.pitMode&&T.pitSide){const dd=relD(c.idx);if(dd>PIT.E0-90&&dd<PIT.E0-5&&!mateInPit(c))c.pitMode=true}
  if(c.pitMode){const dd=relD(c.idx);if((dd>PIT.X1+5)||(dd<PIT.E0-120)){c.pitMode=false}}
- const[o,d]=aheadOnTrack(c,70);
+ const L=aiLook(c),sty=c.sty||aiStyle(c);let o=L.o,d=L.d;const fo=o,fd=d;if(d>70)o=null;bendMap();
+ const bs=T.bdS[c.idx],dc=T.bdD[c.idx]*T.ds,race=(G.mode==='race'||G.mode==='demo')&&G.state==='race'&&!c.fin&&!c.sim,mate=!!o&&o.team===c.team;
  let cap=1e9;
  // a driver needs about half a second to react to a car spinning in front of them
  if(o&&o.err&&o.err.k==='spin'){if(!c.rx||c.rx.o!==o)c.rx={o,t:0.4+Math.random()*0.45};c.rx.t-=dt}
  const blind=!!(o&&c.rx&&c.rx.o===o&&c.rx.t>0);
- if(o&&!blind&&Math.abs(o.lat-c.lat)<2.6&&!c.ghostT&&!o.ghostT){
-  if((v>o.v-1||d<18)&&d<45&&!c.pitMode&&!c.inCx){
-   // pick a side and stick with it: the inside of the next corner if a car fits there, otherwise round the outside
-   const lim=HW-1.3,fits=q=>Math.abs(o.lat+q*3.6)<lim+0.4;if(!c.atk||c.atk.o!==o||!fits(c.atk.s)||(c.atk.t-=dt)<0){const[bs,bd]=nextBend(c);let q=o.lat>0?-1:1;if(bs&&bd<170&&fits(bs)&&!sideBusy(c,bs))q=bs;c.atk={o,s:q,t:3}}
-   const want=o.lat+c.atk.s*3.7,side=Math.sign(want-c.lat);if(!sideBusy(c,side)){c.laneT=clamp(want,-(HW-1.3),HW-1.3)-T.off[c.idx];c.laneHold=1.5}}
-  // the speed from which this car can still stop behind the one ahead, braking firmly but not flat out
-  if(v>o.v){const gapM=d-6.5,dec=AIDEC(v);cap=Math.sqrt(Math.max(0,o.v*o.v+2*dec*Math.max(0,gapM)))+(gapM<0?gapM*0.8:0)}
- }else if((c.laneHold=(c.laneHold||0)-dt)<0)c.laneT=0;
- // defending: with a car right behind on the run to a corner, make one move to cover the inside, then take the corner
- {const[b,bd]=behindOnTrack(c,45);c.press=b&&!b.pitMode&&bd/Math.max(v,20)<0.7?(c.press||0)+dt:0;
-  if(Math.abs(T.ks[c.idx])>0.007)c.defd=false;
-  else if(!c.defd&&c.press>0.6&&G.mode==='race'&&G.state==='race'&&!c.fin&&!c.pitMode&&!c.inCx&&!c.sim&&!(G.vsc>0)&&G.time>15&&v>40&&!(o&&d<28)){const[bs,dc]=nextBend(c);
-   if(bs&&dc>45&&dc<v*2.3){c.defd=true;if(Math.random()<0.62+0.25*(c.tal||0)&&!sideBusy(c,bs)&&bs*(b.lat-c.lat)>-2.5){c.laneT=clamp(bs*HW*0.4,-(HW-1.6),HW-1.6)-T.off[c.idx];c.laneHold=dc/v+0.25}}}}
+ // ---- attacking ----
+ c.laneHold=(c.laneHold||0)-dt;c.noAtk=(c.noAtk||0)-dt;
+ if(c.atk){const A=c.atk,q=A.o;let g=q.pf-c.pf;g=((g%n)+n)%n;if(g>n/2)g-=n;g*=T.ds;A.t-=dt;
+  const brakeD=Math.max(0,(v*v-900)/(2*(14+0.0035*v*v))),beside=g<4.6;
+  // it's on only while there's room; a move that isn't alongside by the braking point is called off, and the driver slots back in behind
+  if(g<-7||g>55||q.pit||q.dnf||q.inCx||c.pitMode||G.vsc>0||A.t<0||(!beside&&dc<brakeD*(A.dive?0.35:0.75)&&dc>4)||(!beside&&Math.abs(T.ks[c.idx])>0.007)){c.atk=null;c.noAtk=g<0?0.4:1.2+Math.random()*1.5;c.laneHold=0;c.laneT=0}
+  else{const w=q===P?3.3:3.0,lim=HW-1.1,want=clamp(q.lat+A.s*w,-lim,lim);c.laneT=want-T.off[c.idx];c.laneHold=0.3;if(!beside&&Math.abs(want-q.lat)<2.3){c.atk=null;c.noAtk=1.5;c.laneT=0}}}
+ else if(o&&!blind&&race&&c.noAtk<0&&d<48&&!c.pitMode&&!c.inCx&&!o.pitMode&&!(G.vsc>0)&&Math.abs(T.ks[c.idx])<0.007&&Math.abs(c.lat)<HW){
+  // stay in the slipstream first, then pull out when about a second from running into the back of them
+  const cl=v-o.v,lim=HW-1.1,fits=q=>(lim-o.lat*q)>=2.5,brakeD=Math.max(0,(v*v-900)/(2*(14+0.0035*v*v)));
+  const run=cl>0.6&&d<8+cl*(1.25+0.35*sty.atk)&&dc>brakeD*0.9&&(G.time>6||cl>4);
+  let dive=false;const ci=(c.idx+T.bdD[c.idx])%n;
+  // or a late lunge down the inside under braking: one thought about it for each corner
+  if(!run&&d<15&&G.time>12&&dc<brakeD+v*0.5&&dc>brakeD*0.55&&c.dvC!==ci){c.dvC=ci;dive=Math.random()<(mate?0.06:0.2)*(1+0.8*sty.atk)*(1-0.5*G.wet)&&fits(bs)}
+  if(run||dive){let q=0;if(fits(bs)&&!sideBusy(c,bs))q=bs;else if(!dive&&fits(-bs)&&!sideBusy(c,-bs)&&dc>brakeD+30)q=-bs;
+   if(!dive&&Math.abs(o.lat-c.lat)>2.3){const z=Math.sign(c.lat-o.lat);if(fits(z))q=z}
+   if(q)c.atk={o,s:q,t:dive?3:6,dive};else c.noAtk=0.5}}
+ if(!c.atk&&c.laneHold<0)c.laneT=0;
+ // ---- keeping off the car in front: every car whose path crosses this one's counts, not only the nearest ----
+ if(!c.ghostT){const myL=c.vx*T.nx[c.idx]+c.vz*T.nz[c.idx];
+  for(const w of G.cars){if(w===c||w.pit||w.dnf||w.ghostT||w.rGhost||w.air||(blind&&w===o)||!!w.inCx!==!!c.inCx)continue;let g=w.pf-c.pf;g=((g%n)+n)%n*T.ds;if(g<2.5||g>110)continue;
+   const dl=w.lat-c.lat;if(Math.abs(dl)>2.25){const tt=Math.min(1,g/Math.max(v,10)+0.15),nl=dl+clamp(w.vx*T.nx[w.idx]+w.vz*T.nz[w.idx]-myL,-7,7)*tt;if(Math.abs(nl)>2.2&&nl*dl>0||g>45)continue}
+   else if(g<5.5&&Math.abs(dl)>1.3){cap=Math.min(cap,w.v-0.7);continue}
+   if(v>w.v-1){const slow=w.in.brk>0.2?Math.min(3,w.v*0.05):0,wv=Math.max(0,w.v-slow),gm=g-(c.inCx?6.5:5.9+Math.min(2.2,v*0.03)+(w===P?0.5:0));cap=Math.min(cap,Math.sqrt(Math.max(0,wv*wv+2*AIDEC(v)*Math.max(0,gm)))+(gm<0?gm*1.1:0))}}}
+ // squeezed between cars, or between a car and the edge of the road: the one behind backs out of it
+ if(L.sq)cap=Math.min(cap,L.sv-1.5);
+ // ---- defending: with a car right behind on the run to a corner, make one move to cover the inside, then take the corner ----
+ {const b=L.b,bd=L.bd;c.press=b&&!b.pitMode&&bd/Math.max(v,20)<0.7?(c.press||0)+dt:0;
+  if(dc<=0)c.defd=false;
+  else if(!c.defd&&!c.atk&&c.press>0.5&&race&&!c.pitMode&&!c.inCx&&!(G.vsc>0)&&G.time>15&&v>40&&!(o&&d<20)&&!L.side&&dc>45&&dc<v*2.5&&(b.v>v-0.5||bd<14)){
+   c.defd=true;const mt=b.team===c.team,p=(mt?0.15:0.55)+0.35*sty.def;
+   // once the other car is already on the inside it's too late to close the door
+   if(Math.random()<p&&bs*(b.lat-c.lat)<(bd<9?0.8:2)){c.laneT=clamp(bs*HW*(0.34+0.12*sty.def),-(HW-1.6),HW-1.6)-T.off[c.idx];c.laneHold=dc/v+0.25}}
+  // a lapped car lets the leaders through
+  if(race&&b&&b.pf-c.pf>n*0.5&&bd<30&&!c.pitMode&&!L.side&&dc>30&&!c.atk){c.laneT=clamp(-bs*(HW-2),-(HW-1.6),HW-1.6)-T.off[c.idx];c.laneHold=0.6;c.blue=0.5}
+  c.blue=(c.blue||0)-dt}
 
  // steer around a wrecked car lying on the track and slow for it
  for(const w of G.cars){if(!(w.air||w.slide||w.dnf)||(w.air&&w.air.gone)||w===c||Math.abs(w.lat)>HW+1)continue;let dd=(((w.pf-c.pf)%n)+n)%n;if(dd>n/2)continue;dd*=T.ds;
   if(dd<90&&Math.abs(w.lat-c.lat)<3.4){const want=w.lat>0?w.lat-4.2:w.lat+4.2;c.laneT=clamp(want,-(HW-1.2),HW-1.2)-T.off[c.idx];c.laneHold=2;cap=Math.min(cap,Math.max(22,dd*0.8))}}
- aiMistake(c,dt,o,d);if(c.err&&c.err.k==='lunge')cap=1e9;
+ aiMistake(c,dt,o,d);
+ // an over-ambitious lunge: down the inside, far too late on the brakes, and then wide on the way out. Never into the back of the car ahead
+ if(c.err&&c.err.k==='lunge'){if(!c.err.go){c.err.go=1;if(o&&bs&&(HW-1.1-o.lat*bs)>=2.5&&!sideBusy(c,bs))c.atk={o,s:bs,t:2.5,dive:true};else c.err.k='lock'}}
  if(c.err&&c.err.k==='wide'&&!sideBusy(c,c.err.s)){c.laneT=c.err.s*(HW-0.6)-T.off[c.idx];c.laneHold=0.5}
- if(c.laneT!==c.lane&&sideBusy(c,Math.sign(c.laneT-c.lane)))c.laneT=c.lane;
- c.lane+=clamp(c.laneT-c.lane,-dt*3,dt*3);
+ {const r=dt*(c.atk?3.6:3);c.lane+=clamp(c.laneT-c.lane,-r,r)}
  const la=9+v*0.42,j=(c.idx+Math.round(la/T.ds))%n;
- const ptl=c.pitMode?pitTarget(c,relD(j)):null,kb=Math.max(0,c.tal||0),off=ptl!=null?ptl:clamp(T.off[j]*(0.94+0.06*kb)+c.lane+(c.lane||c.pitMode?0:c.vo||0),-(HW-0.3),HW-0.3);
+ const ptl=c.pitMode?pitTarget(c,relD(j)):null,kb=Math.max(0,c.tal||0),off=ptl!=null?ptl:clamp(T.off[j]*(0.94+0.06*kb)+c.lane+(c.lane||c.pitMode?0:c.vo||0),L.lo,L.hi)+(ptl!=null?0:c.lat<L.lo?Math.min(2.5,L.lo-c.lat):c.lat>L.hi?Math.max(-2.5,L.hi-c.lat):0)*(L.side?0.9:0);
+ // how far off the racing line this car is being pushed, 0 to 1
+ const wide=c.pitMode||c.sim?0:clamp((Math.abs(off-T.off[j])-1.2)/3,0,1);
  const tx=T.px[j]+T.nx[j]*off,tz=T.pz[j]+T.nz[j]*off,dx=tx-c.x,dz=tz-c.z;
  const al=wrapA(Math.atan2(dx,dz)-c.h),ld=Math.max(4,Math.hypot(dx,dz));
  const delta=Math.atan(2*WB*Math.sin(al)/ld),ms=steerMax(v,(17+0.0038*v*v)*c.spec.grip*tyreGrip(c)*gripMul(c));
  c.in.steer=clamp(delta/ms,-1,1);
  // no two corners the same: each time a driver picks how brave to be on the brakes and which bit of road to use
  {const inC=Math.abs(T.ks[c.idx])>0.007;if(c.wasC&&!inC||c.vk==null){const g=()=>Math.random()+Math.random()-1,cl=o&&d<30?0.012:0;c.vk=1+g()*0.022*(1.15-0.35*(c.tal||0))+cl;c.vo=g()*1.3}c.wasC=inC}
- const VT=vtFor(tyreGrip(c)*c.spec.grip*gripMul(c));let tv=1e9;for(let k=0;k<5;k++)tv=Math.min(tv,VT[(c.idx+k)%n]);if(G.vsc>0&&!c.sim)tv=Math.min(tv,vscLim(c.idx)-1);
+ const gp=tyreGrip(c)*c.spec.grip*gripMul(c),VT=vtFor(gp);let tv=1e9;for(let k=0;k<5;k++)tv=Math.min(tv,VT[(c.idx+k)%n]);
+ if(wide){const V2=vtSide(gp);let t2=1e9;for(let k=0;k<5;k++)t2=Math.min(t2,V2[(c.idx+k)%n]);tv+=(Math.min(t2,tv)-tv)*wide}if(G.vsc>0&&!c.sim)tv=Math.min(tv,vscLim(c.idx)-1);
  const dmgSlow=1-0.06*(D.fw[0]+D.fw[1])/2-0.08*D.rw-0.2*Math.max(...D.pun)-0.05*Math.max(...D.sus);
- const kf=Math.min(1.01,aiSkill(c,o,d)*(c.sim?1:c.vk))*dmgSlow*(Math.abs(c.lat)>HW+0.5&&!c.inCx?0.8:1);tv=Math.min(tv*kf,cap);
+ const kf=Math.min(1.01,aiSkill(c,fo,fd,L)*(c.sim?1:c.vk))*dmgSlow*(Math.abs(c.lat)>HW+0.5&&!c.inCx?0.8:1);tv=Math.min(tv*kf,cap);
  // will this car be braking about half a second from now? Its rear light turns amber to warn whoever is behind
  let tvS=VT[(c.idx+Math.round(v*0.8/T.ds))%n]*kf;if(o&&!blind&&!c.ghostT&&!o.ghostT&&Math.abs(o.lat-c.lat)<2.6){const os=Math.max(0,o.v-(o.in.brk||(o.soon?0.5:0))*(16+0.0048*o.v*o.v)*0.6);if(v>os)tvS=Math.min(tvS,Math.sqrt(os*os+2*AIDEC(v)*Math.max(0,d-6.5-(v-os)*0.7)))}
  c.tgt=tv;c.soon=v>18&&G.state==='race'&&v+c.in.thr*2>tvS+0.8;
  if(c.pitMode){const dc=relD(c.idx),t=teamIdx(c),bd=PIT.BOXES[t];if(dc>PIT.E1-120&&dc<PIT.X0)tv=Math.min(tv,dc<PIT.E1?Math.sqrt(PIT.LIM**2+2*9*(PIT.E1-dc)):PIT.LIM-0.6);
   if(!c.served&&dc>PIT.E0&&dc<PIT.X0){const busy=boxTaken(c),stopD=busy?bd-PIT.QUEUE:bd,dist=stopD-dc;tv=Math.min(tv,busy?Math.sqrt(2*6*Math.max(0,dist-0.3)):Math.max(dist>0.2?2.2:0,Math.sqrt(2*5*Math.max(0,dist-1.6))));if(dist<1.3&&v<3.6){if(!busy)startService(c);else tv=0}
   c.stuckT=v<1&&!c.pit?(c.stuckT||0)+dt:0;if(c.stuckT>(busy?25:5)){c.stuckT=0;if(!busy&&inLaneZone(dc))startService(c);else c.served=true}}}if(G.state==='lights')tv=0;
- if(c.err&&c.err.k==='lock')tv*=1.22;else if(c.err&&c.err.k==='wide')tv*=0.93;else if(c.err&&c.err.k==='lunge')tv*=1.16;
+ if(c.err&&c.err.k==='lock')tv*=1.22;else if(c.err&&c.err.k==='deep'){tv*=1.07;}else if(c.err&&c.err.k==='wide')tv*=0.93;else if(c.err&&c.err.k==='lunge')tv*=1.16;
  if(c.pitMode&&tv<=0.01){c.in.thr=0;c.in.brk=v>0.05?1:0}else if(v<tv-1){c.in.thr=1;c.in.brk=0}else if(v>tv+0.8){c.in.thr=0;c.in.brk=clamp((v-tv)/4,0.25,1)}else{c.in.thr=0.45;c.in.brk=0}
  if(c.err&&c.err.k==='spin'){c.in.thr=0;c.in.brk=1}
+ if(c.err&&c.err.k==='snap'){const q=c.err.t/0.75;c.in.steer=clamp(c.in.steer+c.err.dir*Math.sin((1-q)*9.4)*0.8*q,-1,1);c.in.thr=Math.min(c.in.thr,0.35)}
+ // nobody reacts to the lights at exactly the same moment, and not every getaway is a clean one
+ if(race&&c!==P&&G.time<4){if(G.time<sty.rt)c.in.thr=0;else c.in.thr*=sty.lq+(1-sty.lq)*G.time/4}
+ if(c.blue>0&&c.in.thr>0.6)c.in.thr=0.6;
  // energy and aero decisions
  const straight=T.drs[c.idx];
  c.sm=straight&&Math.abs(c.in.steer)<0.35&&c.in.brk<0.1&&!(G.vsc>0)&&!c.pitMode;
- const gap=o?d/Math.max(v,20):99,[b,bd]=behindOnTrack(c,30);
+ const gap=o?d/Math.max(v,20):99,b=L.bd<30?L.b:null,bd=L.bd;
  if(c.ovtOK&&c.ovtE>0&&!c.ovtOn&&gap<1.0&&straight&&!(G.vsc>0))c.ovtOn=true;
  c.boost=c.in.thr>0.9&&v>35&&((gap<0.8&&c.soc>1.2)||(b&&bd/Math.max(v,20)<0.5&&c.soc>1.6));
  if(c.ersSmart&&!c.boost&&c.in.thr>0.9&&v>30&&Math.abs(c.in.steer)<0.25&&c.soc>0.5&&!(G.vsc>0)&&!c.pitMode)c.boost=true; // fast drivers deploy on every straight
@@ -3260,10 +3325,10 @@ function tcamTop(c){const m=c.m,g=m&&m.g;if(!g)return 1;if(g.userData.tcamTop!=n
 const TALENT={Antonelli:0.42,Russell:0.28,Verstappen:0.45,Hadjar:0.1,Norris:0.3,Piastri:0.2,Hamilton:0.3,Leclerc:0.27,Lawson:0.1,Lindblad:-0.02,Gasly:0.05,Colapinto:-0.04,Bearman:-0.04,Ocon:-0.18,Bortoleto:-0.13,Hülkenberg:-0.14,Sainz:-0.15,Albon:-0.22,Alonso:-0.2,Stroll:-0.36};
 function aiTalent(c){const t=clamp((TALENT[c.name]||0)+(Math.random()-0.5)*0.3,-1.15,1.15);c.tal=t;c.ersSmart=t>0.3;c.skill=Math.min(1,c.skill+0.035*t);c.gm=(c.gm||1)*(1+0.1*t)}
 // racing: a driver within about a second of the car ahead attacks, and one with a car right behind defends; both push harder
-function aiSkill(c,o,d){let k=c.skill;if(G.mode==='race'&&G.state==='race'&&!c.pitMode&&!c.fin&&c.tal!=null){const v=Math.max(c.v,20);
-  if(o&&d/v<1.1)k+=0.012+0.006*Math.max(0,c.tal);else{const[b,bd]=behindOnTrack(c,25);if(b&&bd/v<0.6)k+=0.008;
+function aiSkill(c,o,d,L){let k=c.skill;if(G.mode==='race'&&G.state==='race'&&!c.pitMode&&!c.fin&&c.tal!=null){const v=Math.max(c.v,20);
+  if(o&&d/v<1.1)k+=0.012+0.006*Math.max(0,c.tal);else{const b=L.b,bd=L.bd;if(b&&bd<25&&bd/v<0.6)k+=0.008;
   // a driver a few seconds back pushes to close the gap; a leader well clear looks after the tyres
-  else if(!c.sim&&G.time>30){const[f,fd]=aheadOnTrack(c,420);if(f&&!f.pitMode&&f.pf>c.pf&&f.pf-c.pf<T.n)k+=0.009;else if(!b||bd/v>2.5)k-=0.008}}}return Math.min(Math.max(c.skill,0.99),k)} // pushing stops just short of the limit, where cars start sliding
+  else if(!c.sim&&G.time>30){const f=o;if(f&&!f.pitMode&&f.pf>c.pf&&f.pf-c.pf<T.n)k+=0.009;else if(!b)k-=0.008}}}return Math.min(Math.max(c.skill,0.99),k)} // pushing stops just short of the limit, where cars start sliding
 // spin-and-slide crash. While c.slide is set the car is a loose rigid body: each tyre drags against the way it is
 // moving, and the corners of the body hit the barriers, so where the car is struck decides how it turns.
 const SL_I=1.9,SL_WH=[[0.78,FZ],[-0.78,FZ],[0.76,RZ],[-0.76,RZ]],SL_CO=[[0.95,2.55],[-0.95,2.55],[0.95,-2.25],[-0.95,-2.25]],SL_VN=15;
