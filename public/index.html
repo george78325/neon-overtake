@@ -439,6 +439,8 @@ body.photo #hud,body.photo #touch,body.photo #tv{display:none!important}
  #menu .mfoot{padding:10px 24px 12px}#menu #mSum{margin-bottom:8px}#menu #go{min-height:52px;font-size:22px}
 }
 @media(max-height:700px){#menu #mSum{display:none}#menu .lvb small{display:none}}
+/* phones held sideways: start, garage, settings and online in one row, so the modes and destinations can be seen */
+@media(max-height:480px) and (min-width:560px){#menu .mfoot{display:flex;align-items:stretch;gap:8px;padding:7px 16px 8px}#menu #go{flex:1 1 42%;width:auto;min-height:46px;font-size:17px}#menu .mrow3{flex:1 1 58%;margin:0;gap:6px}#menu .mrow3 button{min-height:46px;padding:0 4px;font-size:13px}#menu .mtop{padding-top:8px;padding-bottom:6px}.spop{left:auto;right:12px;top:12px}}
 /* ===== NEON THEME ===== */
 :root{--red:#ff2bd6;--cyan:#00e5ff;--green:#39ff88;--purple:#9b5cff;--glowM:0 0 18px rgba(255,43,214,.55);--glowC:0 0 18px rgba(0,229,255,.5)}
 #menu .pn,#shop .pn,#mp .pn{border-right:2px solid var(--cyan);box-shadow:6px 0 30px rgba(0,229,255,.25)}
@@ -571,6 +573,7 @@ body.crashv #dash,body.crashv #touch{display:none!important}
 .minfo{position:absolute;right:8px;bottom:8px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:italic 900 14px/1 Georgia,serif;color:var(--cyan);border:1.5px solid var(--cyan);background:rgba(0,229,255,.08);box-shadow:0 0 8px rgba(0,229,255,.35);cursor:pointer;z-index:2}
 .minfo:hover,.minfo:focus-visible{background:var(--cyan);color:#0b0a12;outline:none}
 .modes button.on .minfo{right:8px}
+.modes button small{padding-right:26px}
 #modeInfo{z-index:75}#modeInfo .card{position:relative;width:min(520px,94vw);text-align:left}
 #modeInfo .x{position:absolute;right:14px;top:12px;width:38px;height:38px;border-radius:50%;border:0;background:#262833;font-size:16px}
 #miSub{color:var(--cyan);font-weight:800;margin:-4px 0 10px}#miBody{font-size:16px;line-height:1.5;color:#e2e4ea}
@@ -674,7 +677,7 @@ body.phone #tA{right:8px!important}body.phone #tO{right:70px!important}body.phon
 body.phone .toast,body.phone #toast{transform:scale(.5);transform-origin:top center}
 #rotHint{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(6,6,10,.92);color:#fff;font:900 20px/1.2 "Titillium Web",sans-serif;text-align:center;padding:24px}
 #rotHint b{font-size:56px}
-body.phone #pitT{right:auto!important;left:50%!important;bottom:auto!important;top:96px!important;transform:translateX(-50%) scale(.8)!important;transform-origin:top center}
+body.phone #pitT{right:auto!important;left:12px!important;bottom:auto!important;top:136px!important;transform:scale(.8)!important;transform-origin:top left}
 body.phone #pitO{transform:scale(.7);transform-origin:top right;top:104px!important}
 body.phone #radio{transform:scale(.75);transform-origin:top right}
 body.phone #tvTitle{left:16px!important;bottom:14px!important;transform:scale(.45);transform-origin:bottom left}
@@ -719,9 +722,10 @@ body.phone #msg{font-size:20px!important;top:17%!important}body.phone #msg small
 .keys div{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid #1d1f27}.keys span{margin-left:auto;color:#cfd2da;font-size:13.5px}
 #menu .asnote{font-size:13px;margin:6px 0 0;line-height:1.35}
 #menu #pb{margin-top:12px;color:#ffd400}
-#poster{position:absolute;right:36px;bottom:40px;text-align:right;pointer-events:none;text-shadow:0 4px 24px rgba(0,0,0,.7);animation:pIn .5s ease-out}
+#poster{position:absolute;right:36px;bottom:72px;text-align:right;pointer-events:none;text-shadow:0 4px 24px rgba(0,0,0,.7);animation:pIn .5s ease-out}
 #poster small{display:inline-block;font:italic 900 14px/1 "Titillium Web",sans-serif;letter-spacing:.18em;background:var(--red);padding:6px 10px 5px;border-radius:3px}
-#poster b{display:block;font:italic 900 min(8vw,96px)/.95 "Titillium Web",sans-serif;letter-spacing:-.01em;margin-top:10px;text-transform:uppercase}
+#poster small{display:table;margin-left:auto}
+#poster b{display:block;margin-left:auto;font:italic 900 min(8vw,96px)/.95 "Titillium Web",sans-serif;letter-spacing:-.01em;margin-top:10px;text-transform:uppercase}
 #poster span{display:block;font:700 20px/1.3 "Titillium Web",sans-serif;color:#e8e9ee}
 #poster em{display:block;font:600 16px/1.4 "Titillium Web",sans-serif;color:#c3c6cf;font-style:normal}
 #poster.flip{animation:pIn .5s ease-out}
@@ -927,6 +931,7 @@ body.intro #lights,body.intro #msg{display:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 /* results */
 #results .card{width:min(720px,100%)}
+#results .btns{position:sticky;bottom:-22px;z-index:3;margin:12px -24px -22px;padding:12px 24px 18px;background:linear-gradient(0deg,#14151c 82%,rgba(20,21,28,0))}
 #results .card h2{font-size:42px}
 .rk{display:inline-block;font:italic 900 13px/1 "Titillium Web",sans-serif;letter-spacing:.2em;color:var(--red);margin-bottom:6px}
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:10px;margin:8px 0 18px}
@@ -963,7 +968,7 @@ body.intro #lights,body.intro #msg{display:none}
   <div><b>🏁 Race</b><small>Single races, a practice track to learn each circuit against your own ghost, and full race weekends with practice and Q1–Q3.</small></div>
   <div><b>🎖 Career</b><small>Live as an F1 driver: train, answer your messages, sign contracts, beat your rival and chase the title.</small></div>
   <div><b>🌐 Multiplayer</b><small>Race your friends online. To add a friend, you both type the same secret code (like ZOOM42) on the Online screen. Then invite them, chat, and join or watch their races.</small></div>
-  <div><b>🛠 Make it yours</b><small>Earn XP and credits, unlock helmets and paint, upgrade your car, collect badges and climb the leaderboards.</small></div>
+  <div><b>🛠 Make it yours</b><small>Earn XP and credits, buy new cars and upgrade them, unlock helmets, collect badges and climb the leaderboards.</small></div>
  </div>
  <p class="mu">Steer with the arrow keys or WASD (or the on-screen buttons on a phone). Esc pauses, R puts you back on track. Driving assists and other options are under ⚙ Settings.</p>
  <div class="wcby">This game was created by <b>George Wang</b>. He hopes everyone enjoys it, so grab some friends and have fun racing!</div>
@@ -2613,7 +2618,7 @@ function readInput(dt){
 function tryAero(){if(!playing())return;if(G.vsc>0){toast('VSC','Straight Mode disabled',0.8);return}if(P.sm){P.sm=false;return}if(T.drs[P.idx]&&P.in.brk<0.3){P.sm=true;au.click()}else toast('NOT A STRAIGHT','Straight Mode only on the green zones',0.9)}
 function tryOvt(){if(!playing())return;if(P.ovtOn){P.ovtOn=false;return}if(P.ovtOK&&P.ovtE>0){P.ovtOn=true;au.click();toast('OVERTAKE','',0.7)}else toast('OVERTAKE UNAVAILABLE','Be within 1s at the detection point',1)}
 function pickTyre(k){if(!P||G.mode==='demo'||G.state!=='race'||G.paused||P.fin||!(P.box||P.inCx||P.autoPit))return;G.nextTyre=k;toast('NEXT TYRES: '+TYRES[k].n.toUpperCase(),'',0.9)}
-function toggleBox(){if(!playing()||P.pit||P.dnf)return;if(!T.pitSide){toast('NO PIT LANE','',1);return}P.box=!P.box;if(P.box)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));toast(P.box?'BOX THIS LAP':'BOX CANCELLED',P.box?'Pit entry is on the '+(T.pitSide>0?'left':'right')+' before the final straight. Tyres: 1–5':'',1.8)}
+function toggleBox(){if(!playing()||P.pit||P.dnf)return;if(!T.pitSide){toast('NO PIT LANE','',1);return}P.box=!P.box;if(P.box)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));toast(P.box?'BOX THIS LAP':'BOX CANCELLED',P.box?'Pit road on the '+(T.pitSide>0?'left':'right')+', before the final straight. '+(RC.dev==='touch'?'Tap your tyres':'Tyres: 1–5'):'',1.8)}
 
 /* ---------- physics ---------- */
 // 2026-style power unit: ~400 kW engine + 350 kW MGU-K on an ~800 kg car, 4 MJ battery, up to 8.5 MJ recharge per lap
@@ -3635,7 +3640,7 @@ function renderDriver(){const p=profile(),el=$('drvChip');if(!el)return;if(!p){e
 function profPreview(){$('pfErr').textContent='';const nm=$('pfName').value.trim()||'Your Name',w=nm.split(/\s+/),num=parseInt($('pfNum').value,10);$('pcNum').textContent=num>0&&num<100?num:'?';
  $('pcFirst').textContent=w.length>1?w.slice(0,-1).join(' '):'';$('pcLast').textContent=w[w.length-1];$('pcNat').textContent=$('pfCountry').value;$('pcTeam').textContent=TEAMS[PT].full||TEAMS[PT].name;
  $('pfCard').style.setProperty('--tc','#'+new THREE.Color(TEAMS[PT].c===0xf2f2f2?TEAMS[PT].a:TEAMS[PT].c).getHexString())}
-function openProfile(first){const p=profile();$('profH').textContent=first?'Create your driver':'Your driver';$('pfCancel').classList.toggle('hide',!!first&&!p);$('pfSave').textContent=first?'Save & start racing':'Save driver';
+function openProfile(first){const p=profile();$('profH').textContent=first?'Create your driver':'Your driver';$('pfCancel').classList.toggle('hide',!!first&&!p);$('pfSave').textContent=first?'Save and continue':'Save driver';$('pfStats').classList.toggle('hide',!p);
  const sel=$('pfCountry');if(!sel.options.length)sel.innerHTML=COUNTRIES.slice().sort((a,b)=>a[2].localeCompare(b[2])).map(c=>`<option value="${c[0]}">${c[2]} (${c[0]})</option>`).join('');
  let guess='GBR';try{const reg=(navigator.language||'').split('-')[1];const f=COUNTRIES.find(c=>c[1]&&c[1]===reg);if(f)guess=f[0]}catch(e){}
  $('pfName').value=p?p.name:(store.get('mpname')||'');sel.value=p?p.country:guess;$('pfNum').value=p?p.num:pickR(Array.from({length:40},(_,i)=>i+50).filter(n=>!Object.values(DRV).some(d=>d[2]===n)));$('pfErr').textContent='';
@@ -3834,7 +3839,8 @@ function prep(){applyTOD(S.tod);au.init();if(au.ctx&&au.ctx.state==='suspended')
  if(S.mode==='champ'){let ch=store.get('champ');if(ch&&ch.round>=NR){store.set('champ',null);ch=null}if(!ch){ch=champGet();ch.diff=S.diff;ch.laps=S.laps;store.set('champ',ch)}S.diff=ch.diff;S.laps=ch.laps;S.track=ch.round%NR}
  store.set('set',S);if(!T||T.def!==TRACKS[S.track])buildTrack(S.track)}
 function showHud(){$('menu').classList.add('hide');$('results').classList.add('hide');$('pause').classList.add('hide');$('rp').classList.add('hide');$('hud').classList.remove('hide');G.paused=false;if(document.body.classList.contains('touch'))$('touch').classList.remove('hide')}
-function rollConditions(){const w=Math.random(),t=Math.random();S.weather=w<0.58?'dry':w<0.8?'mixed':'rain';if(S.mode==='tt')S.weather='dry';S.tod=t<0.16?'morning':t<0.5?'day':t<0.74?'sunset':'night'}
+function rollConditions(){const w=Math.random(),t=Math.random();S.weather=w<0.58?'dry':w<0.8?'mixed':'rain';if(S.mode==='tt'||S.mode==='race'&&!MP.room&&!progGet().st.races)S.weather='dry'; // the very first race is always dry
+ S.tod=t<0.16?'morning':t<0.5?'day':t<0.74?'sunset':'night'}
 function startGame(){rollConditions();prep();if(S.mode!=='tt'&&S.quali)startQuali();else startRace(null)}
 function startQuali(){setupSession('tt');G.quali=true;G.laps=S.laps;if(ghostCar){scene.remove(ghostCar.g);ghostCar=null}G.ghost=null;showHud();toast('QUALIFYING',(TODS[S.tod]||TODS.day).n+' · '+WXN[S.weather]+' · one flying lap sets your grid',2.6)}
 function startRace(grid){setupSession(S.mode==='tt'?'tt':'race',grid);G.champ=S.mode==='champ';showHud();introStart();
@@ -4032,7 +4038,7 @@ const ACH=[
  ['streak7','🔥','Dedicated','Keep a 7-day login streak',(s,p)=>p.streak.best>=7],
  ['lvl10','⭐','Rising star','Reach level 10',(s,p)=>p.lvl>=10],
  ['lvl25','🌟','Veteran','Reach level 25',(s,p)=>p.lvl>=25],
- ['tour','🌍','World tour','Race at every destination',(s,p)=>TRACKS.every((t,i)=>p.dest[i])],
+ ['tour','🌍','World tour','Race at every destination',(s,p)=>TRACKS.slice(0,NTRK).every((t,i)=>p.dest[i])],
  ['career','🎖','Career champion','Win the title in career mode',(s,p)=>p.st.cTitles>=1],
  ['online','🌐','Online winner','Win an online race',(s,p)=>p.st.onlW>=1],
  
@@ -4063,8 +4069,8 @@ const dTpl=k=>DTPL.find(t=>t[0]===k);
 // login streak: a reward for each day in a row
 function streakCheck(){const p=progGet(),k=todayKey();if(p.streak.last===k)return null;const y=new Date();y.setDate(y.getDate()-1);
  p.streak.n=p.streak.last===todayKey(y)?p.streak.n+1:1;p.streak.last=k;p.streak.best=Math.max(p.streak.best,p.streak.n);
- const n=p.streak.n,cr=500*Math.min(n,7)+(n%7===0?5000:0),xp=50*Math.min(n,7);const g=garage();g.credits+=cr;store.set('garage',g);p.st.earned+=cr;const ups=addXP(p,xp);
- const ach=checkAch(p,null);progSet(p);return{n,cr,xp,ups,ach}}
+ const n=p.streak.n,cr=500*Math.min(n,7)+(n%7===0?5000:0),xp=50*Math.min(n,7);const g=garage();g.credits+=cr;store.set('garage',g);p.st.earned+=cr;const l0=p.lvl;addXP(p,xp);
+ const ach=checkAch(p,null),ups=[];let lc=0;for(let L=l0+1;L<=p.lvl;L++){ups.push(L);lc+=lvlCredits(L)}if(lc){const q=garage();q.credits+=lc;store.set('garage',q);p.st.earned+=lc}progSet(p);return{n,cr:cr+lc,xp,ups,ach}}
 
 function checkAch(p,s){const got=[];for(const [id,ic,nm,ds,f] of ACH){if(p.ach[id])continue;let ok=false;try{ok=f(s,p)}catch(e){}if(ok){p.ach[id]=Date.now();got.push(id);addXP(p,250);const g=garage();g.credits+=1500;store.set('garage',g);p.st.earned+=1500}}return got}
 
@@ -4956,7 +4962,7 @@ function xsInit(){if(S.ev==null)S.ev=0;if(S.mode==='champ'||!['race','rush','tt'
  $('bSkip').onclick=()=>{G.paused=false;$('pause').classList.add('hide');practiceEnd()};
  const _q=$('bQuit').onclick;$('bQuit').onclick=()=>{if(G.weekly&&G.lapList.length){G.paused=false;$('pause').classList.add('hide');showResults()}else if(G.practice){G.paused=false;$('pause').classList.add('hide');practiceEnd()}else _q()};
  let st=null;try{st=streakCheck()}catch(e){}
- const iv=setInterval(()=>{if(!$('menu').classList.contains('hide')){clearInterval(iv);streakPop(st);renderDriver()}},500);
+ const iv=setInterval(()=>{if(!$('menu').classList.contains('hide')&&!document.querySelector('.ov:not(.hide)')){clearInterval(iv);streakPop(st);renderDriver()}},500); // never on top of an open window
  setInterval(()=>{if(G.mode!=='demo')sessUpd()},250);
  setTimeout(()=>{lbSync().catch(()=>{})},4000)}
 
@@ -6292,7 +6298,7 @@ function hOnNow(){return !NOHILLS&&HM.ok&&HM.T===T&&!G.showcase&&!G.studio&&!G.r
 // one-time clean-up: personal bests, ghosts and race times from the old city tracks don't belong to the real circuits
 if(!store.get('realTrk')){for(let i=0;i<12;i++){store.set('pb-'+i,null);store.set('ghost-'+i,null)}store.set('rcpb',{});store.set('realTrk',1)}
 // the big circuit name on the menu poster: smaller for the long real names, and allowed to wrap
-setInterval(()=>{const e=$('psN');if(!e)return;const L=e.textContent.length,fs=L>30?42:L>24?54:L>17?68:96;if(e._fs!==fs){e._fs=fs;e.style.fontSize=fs+'px';e.style.whiteSpace='normal';e.style.lineHeight='0.95';e.style.maxWidth='calc(100vw - 470px)';e.style.display='inline-block'}},400);
+setInterval(()=>{const e=$('psN');if(!e)return;const L=e.textContent.length,fs=Math.round((L>30?42:L>24?54:L>17?68:96)*Math.min(1,Math.max(.6,(innerWidth-560)/900)));if(e._fs!==fs){e._fs=fs;e.style.fontSize=fs+'px';e.style.whiteSpace='normal';e.style.lineHeight='0.95';e.style.maxWidth='calc(100vw - 600px)'}},400);
 // hills on/off is decided right before every frame is drawn, whatever the mode
 {const _rr=R.render.bind(R);R.render=function(sc,c){HU.hOn.value=hOnNow()?1:0;HU.hView.value=c.matrixWorldInverse;return _rr(sc,c)}}
 
@@ -6688,7 +6694,7 @@ function muChip(){const c=$('muChip');if(!c)return;const show=G.mode==='demo'&&!
 $('muNext').onclick=()=>muSkip();$('muTog').onclick=()=>{MU.on=!MU.on;store.set('music',MU.on);if(!MU.on)muStop();muChip()};
 setInterval(muChip,700);
 document.head.insertAdjacentHTML('beforeend',`<style>
-#muChip{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:99px;background:rgba(14,15,20,.82);border:1px solid #2c2f3a;color:#e8eaf0;font-size:13px;backdrop-filter:blur(6px)}
+#muChip{position:fixed;right:14px;bottom:14px;z-index:29;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:99px;background:rgba(14,15,20,.82);border:1px solid #2c2f3a;color:#e8eaf0;font-size:13px;backdrop-filter:blur(6px)}
 #muChip span{color:var(--cyan);font-size:15px}#muChip b{font-weight:700;white-space:nowrap}
 #muChip button{width:32px;height:32px;border-radius:50%;border:0;background:#262833;color:#fff;font-size:14px;display:grid;place-items:center}#muChip button:disabled{opacity:.4}
 body.phone #muChip{right:8px;bottom:8px;transform:scale(.85);transform-origin:bottom right}
