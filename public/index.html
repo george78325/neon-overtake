@@ -2596,7 +2596,7 @@ function replayUpd(dt){const R=G.replay,F=R.clip.fr,last=F.length-1;R.eff=R.play
   c.idx=jump?fullIdx(c):nearIdx(c);c.vx=Math.sin(c.h)*c.v;c.vz=Math.cos(c.h)*c.v});
  R.i0=i;R.jump=false;if(jump){G.tvPt=null;G.camPos=null}
  // Auto picks the camera the way a TV director would
- {const k=R.clip,s=(R.t-(k.ev-k.a))/RP.hz;let v=R.cam?R.cam-1:k.k==='ovt'?(s<-2.6?1:s<1.6?3:0):k.k==='crash'?(s<-1?3:4):k.k==='fin'?(s<-1.6?1:4):k.k==='start'?(R.t<3.5*RP.hz?3:1):k.k==='fl'?(s<-3.5?2:0):k.k==='now'?1:[0,2,1,3][Math.floor(R.t/RP.hz/7)%4];
+ {const k=R.clip,s=(R.t-(k.ev-k.a))/RP.hz;let v=R.cam?R.cam-1:k.k==='ovt'?(s<-2.6?1:s<1.6?3:0):k.k==='crash'?(s<-1?3:4):k.k==='fin'?(s<-1.6?1:4):k.k==='start'?(R.t<5.5*RP.hz?1:3):k.k==='fl'?(s<-3.5?2:0):k.k==='now'?1:[0,2,1,3][Math.floor(R.t/RP.hz/7)%4];
   if((v===0||v===3)&&G.cars[R.focus]&&inTunnel(G.cars[R.focus]))v=1; // from outside you would only see the roof of the tunnel
   if(v!==R.view){R.view=v;G.tvPt=null;G.camPos=null;G.camYaw=G.cars[R.focus].h;G.camVf=G.camH=null;G.camAl=G.camRl=G.camSoft=G.shake=0;cam.up.set(0,1,0);cam.fov=60}}
  $('rpBar').value=Math.round(R.t/Math.max(1,last)*1000)}
