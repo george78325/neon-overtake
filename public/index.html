@@ -206,7 +206,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .drvchip small{margin-left:auto;color:var(--muted);font-size:12.5px;white-space:nowrap}
 .drvchip>div{display:flex;align-items:center;gap:8px;min-width:0}
 #prof{z-index:30}
-#prof .card{width:min(680px,100%);max-height:94vh;overflow-y:auto}
+#prof .card{width:min(680px,100%);max-height:94vh;overflow-y:auto}#prof .pbtns{position:sticky;bottom:-24px;margin:10px -4px -8px;padding:10px 4px 12px;background:#14151d;z-index:2}
+@media(max-height:480px){#prof .card{padding-top:14px}#prof h2{font-size:24px;margin:0 0 6px}#profP{display:none}#prof .pgrid>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;align-content:start}#prof .pgrid>div:first-child label:first-child,#pfErr{grid-column:1/-1}#prof .tn{margin:0}}
 .pgrid{display:grid;grid-template-columns:1fr 250px;gap:18px;align-items:start}
 .tn select{display:block;width:100%;margin-top:6px;min-height:44px;border-radius:8px;border:2px solid #2a2c36;background:#1b1c24;color:#fff;font:600 16px "Titillium Web",sans-serif;padding:0 8px}
 .dcard{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;padding:18px 16px 16px;min-height:220px;background:linear-gradient(150deg,var(--tc,#e10600) 0%,#14151c 62%);box-shadow:0 10px 30px rgba(0,0,0,.4)}
@@ -531,7 +532,7 @@ body.spec #dash,body.spec #touch,body.spec #sessT{display:none!important}
 #wcGo{width:100%;min-height:56px;font:italic 900 24px/1 "Titillium Web",sans-serif;border:0;border-radius:12px;background:linear-gradient(90deg,#ff2bd6,#8a3bff);box-shadow:0 0 22px rgba(255,43,214,.55)}
 @media(max-width:560px){.wcg{grid-template-columns:1fr}.wch{font-size:34px}}
 #wcAgain{margin-top:16px}
-#wcGo{position:sticky;bottom:0}
+#wcGo{position:sticky;bottom:0;z-index:2;box-shadow:0 0 22px rgba(255,43,214,.55),0 26px 0 8px #14151d}
 /* online rating */
 .rtp{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;border:1px solid var(--tc);color:#fff;font:italic 900 13px/1 "Titillium Web",sans-serif;background:color-mix(in srgb,var(--tc) 16%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--tc) 45%,transparent);white-space:nowrap;cursor:pointer;vertical-align:middle}
 .rtp em{font-style:normal;font-size:10px;letter-spacing:.1em;color:var(--tc)}
@@ -3866,7 +3867,7 @@ function openProfile(first){const p=profile();$('profH').textContent=first?'Crea
  $('pfName').value=p?p.name:(store.get('mpname')||'');sel.value=p?p.country:guess;$('pfNum').value=p?p.num:pickR(Array.from({length:40},(_,i)=>i+50).filter(n=>!Object.values(DRV).some(d=>d[2]===n)));$('pfErr').textContent='';
  const st=(p&&p.stats)||{races:0,wins:0,podiums:0,poles:0,best:0};$('pfStats').innerHTML=[[st.races,'Races'],[st.wins,'Wins'],[st.podiums,'Podiums'],[st.poles,'Poles'],[st.best?'P'+st.best:'—','Best finish']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
  profPreview();$('prof').classList.remove('hide');setTimeout(()=>$('pfName').focus(),50)}
-['pfName','pfCountry','pfNum'].forEach(id=>$(id).addEventListener('input',profPreview));
+['pfName','pfCountry','pfNum'].forEach(id=>['input','change'].forEach(v=>$(id).addEventListener(v,profPreview)));
 $('pfCancel').onclick=()=>$('prof').classList.add('hide');
 $('pfSave').onclick=()=>{const name=$('pfName').value.replace(/\s+/g,' ').trim(),num=parseInt($('pfNum').value,10),country=$('pfCountry').value;
  if(name.length<2){$('pfErr').textContent='Type a name of at least 2 letters.';return}
