@@ -4185,7 +4185,8 @@ function mpTick(dt){if(!MP.room)return;MP.uiAcc+=dt;const lobby=!G.mp;
   if(Array.isArray(s)&&s.length>=16&&s[14]===G.raceId&&MP.seen.get(x.peer)!==s){MP.seen.set(x.peer,s);const st=+s[15],L=c.buf[c.buf.length-1];if(L&&st<=L.st)continue;
    const smp=(x.rt||now)-st;if(c.off==null||smp<c.off)c.off=smp;c.jit=(c.jit||0)+((smp-c.off)-(c.jit||0))*0.06;const want=clamp(34+c.jit*2.2,40,230);c.dl=c.dl==null?want:c.dl+(want-c.dl)*0.03;
    c.buf.push({st,s});if(c.buf.length>60)c.buf.shift()}}
- for(const c of G.cars)if(c.remote){if(present.has(c.peer))MP.gone.delete(c.peer);else{const g=(MP.gone.get(c.peer)||0)+dt;MP.gone.set(c.peer,g);if(g>5&&!c.dnf&&!c.fin){c.dnf=true;toast(c.name+' DISCONNECTED','',1.4)}}}}
+ for(const c of G.cars)if(c.remote&&c.aiK==null){const here=present.has(c.peer),x=here&&c.buf.length?MP.room.peers().find(q=>q.peer===c.peer):null,quit=!!x&&!(x.p&&Array.isArray(x.p.s)&&x.p.s[14]===G.raceId); // quit: still in the party, but not in this race any more
+  if(here&&!quit)MP.gone.delete(c.peer);else{const g=(MP.gone.get(c.peer)||0)+dt;MP.gone.set(c.peer,g);if(g>(quit?1.5:5)&&!c.dnf&&!c.fin){c.dnf=true;c.v=c.vf=c.vx=c.vz=0;c.ghostT=1e9;setGhostLook(c,true);if(quit&&c.m)c.m.g.visible=false; /* nobody drives it now, so nobody should crash into it */if(G.state==='race')toast(c.name+(quit?' LEFT THE RACE':' DISCONNECTED'),'',1.4)}}}}
 // a best lap from another player's game counts for the fastest lap of the race too
 function mpBest(c,t){if(!(t>0)||t===c.best)return;c.best=t;if(!G.fastest||t<G.fastest.t-.006&&G.fastest.c!==c||G.fastest.c===c&&t<G.fastest.t){G.fastest={t,c};if(c.done>1&&G.state==='race')toast('FASTEST LAP',c.code+'  '+fmt(t),1)}}
 // smoothly replay a remote car ~120 ms behind real time
@@ -6906,21 +6907,37 @@ function mpAIPlan(grid){const n=+S.mpAI|0;if(!n)return null;const humans=Math.mi
  return{w:pool.slice(0,k),sl,hid:MP.room.myId(),sk:+d.skill.toFixed(3),gm:+d.gm.toFixed(3)}}
 // everyone: add the AI cars to the grid (real AI on the host, copies that follow the host's updates on everyone else's screen)
 function mpAddAI(cars,mp){const A=mp&&mp.ai;MP.pub&&(MP.pub.ai=null);MP.aiSeen=null;if(!A||!Array.isArray(A.w)||mp.game&&mp.game!=='race')return;
- const me=MP.room.myId(),host=me===A.hid,ai=A.w.slice(0,15).map(([ti,di],k)=>{const t=TEAMS[ti|0]||TEAMS[0],nm=DRIVERS[di|0]||('AI '+(k+1));
+ MP.aiD=(mpAIFeed(mp.id)||{}).peer||A.hid;MP.aiE=0;MP.aiLost=0;const me=MP.room.myId(),host=me===MP.aiD,ai=A.w.slice(0,15).map(([ti,di],k)=>{const t=TEAMS[ti|0]||TEAMS[0],nm=DRIVERS[di|0]||('AI '+(k+1));
   const c=newCar(t,nm,drvCode(nm),false);c.aiK=k;
-  if(host){c.ai=true;c.skill=+A.sk||0.945;c.gm=+A.gm||1.05;aiTalent(c)}else{c.remote=true;c.peer=A.hid;c.ai=false;c.buf=[]}return c});
+  if(host){c.ai=true;c.skill=+A.sk||0.945;c.gm=+A.gm||1.05;aiTalent(c)}else{c.remote=true;c.peer=MP.aiD;c.ai=false;c.buf=[]}return c});
  const hum=cars.slice(),N=Math.min(15,hum.length+ai.length),out=[];let a=0,h=0;
  for(let s=0;s<N;s++){if(A.sl.includes(s)&&a<ai.length)out.push(ai[a++]);else if(h<hum.length)out.push(hum[h++]);else if(a<ai.length)out.push(ai[a++])}
  while(h<hum.length&&out.length<15)out.push(hum[h++]);cars.length=0;cars.push(...out)}
 // sending (host) and receiving (everyone else)
 const r1=v=>Math.round(v*10)/10,r2=v=>Math.round(v*100)/100;
-function mpAITick(dt){if(!MP.room)return;if(!G.mp){if(MP.pub&&MP.pub.ai)MP.pub.ai=null;return}const A=G.mp.ai;if(!A)return;
- if(MP.room.myId()===A.hid){MP.aiAcc=(MP.aiAcc||0)+dt;if(MP.aiAcc<0.066)return;MP.aiAcc=0;
+// The AI cars are driven on one player's device (MP.aiD), the host's at first. If that player leaves, loses connection or puts the game away,
+// the next player still in the race takes the cars over where they are, so they never stop dead on the track.
+// MP.aiE counts the takeovers: the highest count is the one everybody follows
+function mpAIFeed(id){let b=null;for(const x of MP.room.peers()){const a=!x.me&&x.p&&x.p.ai;if(Array.isArray(a)&&a[0]===id&&Array.isArray(a[2])&&(!b||(a[3]|0)>(b.p.ai[3]|0)||(a[3]|0)===(b.p.ai[3]|0)&&x.peer<b.peer))b=x}return b}
+function mpAIFollow(x){MP.aiD=x.peer;MP.aiE=x.p.ai[3]|0;MP.aiLost=0;MP.aiSeen=null;if(MP.pub)MP.pub.ai=null;
+ for(const c of G.cars)if(c.aiK!=null){c.remote=true;c.ai=false;c.peer=x.peer;c.buf=[];c.off=c.dl=c.clk=c.tx=null;c.jit=0;c.ox=c.oz=0;c.pit=null;c.inLane=false}}
+function mpAITake(A){MP.aiD=MP.room.myId();MP.aiE=(MP.aiE|0)+1;MP.aiLost=0;
+ for(const c of G.cars)if(c.aiK!=null){c.remote=c.rGhost=false;c.ai=true;c.peer=null;c.buf=[];c.skill=+A.sk||0.945;c.gm=+A.gm||1.05;aiTalent(c);c.rAir=null;c.stuckT=0;c.idx=fullIdx(c);c.lapStart=G.time-Math.max(0,(c.pf-c.done*T.n)/T.n*85);setGhostLook(c,false)}}
+function mpAIWatch(dt,A){const me=MP.room.myId(),f=mpAIFeed(G.raceId);
+ if(f&&f.peer!==MP.aiD&&((f.p.ai[3]|0)>(MP.aiE|0)||(f.p.ai[3]|0)===(MP.aiE|0)&&me===MP.aiD&&f.peer<me))return mpAIFollow(f);
+ if(me===MP.aiD||G.spectator)return;if(G.state==='lights'){MP.aiLost=0;return}
+ const d=MP.room.peers().find(x=>x.peer===MP.aiD),a=d&&d.p&&d.p.ai,on=Array.isArray(a)&&a[0]===G.raceId;
+ if(on&&a[1]!==MP.aiT){MP.aiT=a[1];MP.aiLost=0;return}
+ MP.aiLost=(MP.aiLost||0)+dt;
+ const q=MP.room.peers().filter(x=>!x.me&&x.peer!==MP.aiD&&x.p&&Array.isArray(x.p.s)&&x.p.s[14]===G.raceId&&!x.p.s[12]).map(x=>x.peer),rank=P&&P.dnf?q.length:q.filter(id=>id<me).length;
+ const quit=!d||!(d.p&&Array.isArray(d.p.s)&&d.p.s[14]===G.raceId);if(MP.aiLost>(on?6:quit?0.5:3)+rank*2)mpAITake(A)}
+function mpAITick(dt){if(!MP.room)return;if(!G.mp){if(MP.pub&&MP.pub.ai)MP.pub.ai=null;return}const A=G.mp.ai;if(!A)return;mpAIWatch(dt,A);
+ if(MP.room.myId()===MP.aiD){MP.aiAcc=(MP.aiAcc||0)+dt;if(MP.aiAcc<0.066)return;MP.aiAcc=0;
   const cs=G.cars.filter(c=>c.aiK!=null).sort((a,b)=>a.aiK-b.aiK),arr=[];
   for(const c of cs)arr[c.aiK]=[r1(c.x),r1(c.z),Math.round(c.h*100)/100,r2(c.steer),r1(c.v),r2(c.pf),c.done,c.fin==null?null:r2(c.fin),c.best==null?null:r2(c.best),c.dnf?1:0,c.ty.c,c.in.brk>0.3?1:0];
-  MP.pub=MP.pub||{};MP.pub.ai=[G.raceId,Math.round(performance.now()),arr]; // goes out with the host's next car update
+  MP.pub=MP.pub||{};MP.pub.ai=[G.raceId,Math.round(performance.now()),arr,MP.aiE|0]; // goes out with the host's next car update
   return}
- const hp=MP.room.peers().find(x=>x.peer===A.hid),a=hp&&hp.p&&hp.p.ai;if(!Array.isArray(a)||a[0]!==G.raceId||a[1]===MP.aiSeen)return;MP.aiSeen=a[1];
+ const hp=MP.room.peers().find(x=>x.peer===MP.aiD),a=hp&&hp.p&&hp.p.ai;if(!Array.isArray(a)||a[0]!==G.raceId||a[1]===MP.aiSeen)return;MP.aiSeen=a[1];
  const st=+a[1],now=performance.now();
  for(const c of G.cars){if(c.aiK==null||!c.remote)continue;const e=a[2][c.aiK];if(!Array.isArray(e))continue;
   const s=[e[0],e[1],e[2],e[3],0,e[4],0,e[11],e[5],e[6],e[7],e[8],e[9],e[10],G.raceId,st,0,0],L=c.buf[c.buf.length-1];if(L&&st<=L.st)continue;
