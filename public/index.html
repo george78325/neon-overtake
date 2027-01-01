@@ -411,7 +411,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #sessT b{font:italic 900 14px/1 "Titillium Web",sans-serif;letter-spacing:.12em;color:#ffd21a}#sessT span{font:italic 900 20px/1 "Titillium Web",sans-serif}#sessT small{color:var(--muted);font-weight:700}
 body.cine #sessT{display:none}
 /* login streak pop-up */
-.spop{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:90vw;top:18px;z-index:60;padding:12px 18px;border-radius:14px;background:linear-gradient(90deg,#3a1a06,#1a1208);border:1px solid #a8541a;box-shadow:0 10px 40px #000a;text-align:center;animation:pop .5s both}
+.spop{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:90vw;top:18px;z-index:28;padding:12px 18px;border-radius:14px;background:linear-gradient(90deg,#3a1a06,#1a1208);border:1px solid #a8541a;box-shadow:0 10px 40px #000a;text-align:center;animation:pop .5s both}
 .spop b{display:block;font:italic 900 22px/1 "Titillium Web",sans-serif}.spop span{font-weight:700;color:#ffd9a8}.spop small{display:block;margin-top:4px;color:#ffd21a;font-weight:800}.spop.out{opacity:0;transition:opacity .7s}
 /* photo mode */
 body.photo #hud,body.photo #touch,body.photo #tv{display:none!important}
@@ -6839,7 +6839,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #shop #shopBack{position:sticky;bottom:0;margin:14px -22px 0;width:calc(100% + 44px);border-radius:0;min-height:54px;background:#1c1e27;border-top:1px solid #2c2f3a;z-index:4}
 @media(max-height:520px){#shop .pn{padding-top:10px!important}#shop h2{font-size:24px!important}#shop #credits{font-size:13px}#shop .tn{margin-top:4px;font-size:0}#shop .tn input{min-height:30px;padding:4px 10px;font-size:13px;margin:0}
  #shop .gtabs{top:-10px;margin:6px 0 6px!important;padding:3px}#shop .gp[data-g=cars]>h3,#upgPane>p{display:none}#stuHint{display:none!important}#shop .gtabs button{min-height:34px!important;font-size:13px!important}#shop #shopBack{min-height:40px}.cfil button{min-height:30px}}
-@media(max-width:700px){#shop #shopBack{margin:12px -14px 0;width:calc(100% + 28px)}#carList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#shop .pn{padding-bottom:0!important}#shop #shopBack{margin:12px -14px 0;width:calc(100% + 28px)}#carList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>`);
 
 // ===== s39: Ranked vs AI — race 20 rated AI drivers; your rating moves exactly like online (Elo) =====
@@ -6984,6 +6984,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #muChip{position:fixed;right:14px;bottom:14px;z-index:29;display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-radius:99px;background:rgba(14,15,20,.82);border:1px solid #2c2f3a;color:#e8eaf0;font-size:13px;backdrop-filter:blur(6px)}
 #muChip span{color:var(--cyan);font-size:15px}#muChip b{font-weight:700;white-space:nowrap}
 #muChip button{width:32px;height:32px;border-radius:50%;border:0;background:#262833;color:#fff;font-size:14px;display:grid;place-items:center}#muChip button:disabled{opacity:.4}
+@media(max-width:700px){#muChip{display:none}#menu .modes button b{white-space:normal;font-size:16px}} /* upright phones: the chip sat on the Online button (Settings has the sound switch) */
 body.phone #muChip{right:8px;bottom:8px;transform:scale(.85);transform-origin:bottom right}
 </style>`);
 
