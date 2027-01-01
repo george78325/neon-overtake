@@ -3449,7 +3449,7 @@ function profPreview(){$('pfErr').textContent='';const nm=$('pfName').value.trim
 function openProfile(first){const p=profile();$('profH').textContent=first?'Create your driver':'Your driver';$('pfCancel').classList.toggle('hide',!!first&&!p);$('pfSave').textContent=first?'Save & start racing':'Save driver';
  const sel=$('pfCountry');if(!sel.options.length)sel.innerHTML=COUNTRIES.slice().sort((a,b)=>a[2].localeCompare(b[2])).map(c=>`<option value="${c[0]}">${c[2]} (${c[0]})</option>`).join('');
  let guess='GBR';try{const reg=(navigator.language||'').split('-')[1];const f=COUNTRIES.find(c=>c[1]&&c[1]===reg);if(f)guess=f[0]}catch(e){}
- $('pfName').value=p?p.name:(store.get('mpname')||'');sel.value=p?p.country:guess;$('pfNum').value=p?p.num:(Math.random()*40+50|0);$('pfErr').textContent='';
+ $('pfName').value=p?p.name:(store.get('mpname')||'');sel.value=p?p.country:guess;$('pfNum').value=p?p.num:pickR(Array.from({length:40},(_,i)=>i+50).filter(n=>!Object.values(DRV).some(d=>d[2]===n)));$('pfErr').textContent='';
  const st=(p&&p.stats)||{races:0,wins:0,podiums:0,poles:0,best:0};$('pfStats').innerHTML=[[st.races,'Races'],[st.wins,'Wins'],[st.podiums,'Podiums'],[st.poles,'Poles'],[st.best?'P'+st.best:'—','Best finish']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('');
  profPreview();$('prof').classList.remove('hide');setTimeout(()=>$('pfName').focus(),50)}
 ['pfName','pfCountry','pfNum'].forEach(id=>$(id).addEventListener('input',profPreview));
