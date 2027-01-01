@@ -32,7 +32,7 @@ for(var k in d)if(typeof d[k]==='string'){if(k.indexOf(O)===0)localStorage.setIt
 <meta name="twitter:description" content="Race AI rivals or your friends online in your browser. Free, no download.">
 <meta name="twitter:image" content="https://neon-overtake.onrender.com/og.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Overtake","url":"https://neon-overtake.onrender.com/","image":"https://neon-overtake.onrender.com/og.jpg","description":"A free 3D open-wheel racing game played in the browser, with online multiplayer, 10 real-world circuit layouts, ranked races, career mode and leaderboards.","genre":["Racing"],"gamePlatform":["Web browser","Desktop","Mobile"],"applicationCategory":"Game","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"author":{"@type":"Person","name":"George Wang"},"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
-<meta name="claude:search" content="A 3D racing game in the style of 2026-rules Formula 1, played in the browser, with a PLAY GAME title screen. Race twenty AI drivers on ten real F1 circuits, Monaco, Silverstone, Spa-Francorchamps, Monza, Suzuka, Interlagos, Marina Bay, the Red Bull Ring, Barcelona-Catalunya and Montreal, with their real climbs and drops, each with a city skyline and landmark, in the morning, by day, at sunset or at night under floodlights. Earn credits for faster cars in a garage shop, and manage tyres, weather, active aero, ERS, damage and pit stops, with replays and a time trial. Races open and close with TV-style camera sequences and a podium. Twenty drivers of the 2026 season race for ten F1 teams, and the better teams have the faster cars. Big crashes throw sparks and debris, and the hardest hits can flip a car. Players create their own driver with a name, country and race number, and the game keeps their career stats. The garage is a showroom where you can spin round your car and driver. Driving assists and a coloured racing line help new players. A cockpit camera shows the halo and a live steering-wheel display. Race friends online in a room by entering a shared room code. Driver levels and XP unlock helmet designs, paint finishes and a special car; there are badges, three daily challenges, a login streak, a weekly event with medals, special events (reverse grid, elimination, wet race, one-lap sprint), full race weekends with practice and Q1/Q2/Q3, a multi-season career with contracts, teammate battles and team offers, car upgrades, a livery and helmet editor, rivals, online leaderboards with ghosts to race, an online rating and a photo mode with depth of field.">
+<meta name="claude:search" content="A 3D racing game in the style of 2026-rules Formula 1, played in the browser, with a PLAY GAME title screen. Race twenty AI drivers on ten real F1 circuits, Monaco, Silverstone, Spa-Francorchamps, Monza, Suzuka, Interlagos, Marina Bay, the Red Bull Ring, Barcelona-Catalunya and Montreal, with their real climbs and drops, each with a city skyline and landmark, in the morning, by day, at sunset or at night under floodlights. Earn credits for faster cars in a garage shop, and manage tyres, weather, active aero, ERS, damage and pit stops, with race highlights and a time trial. Races open and close with TV-style camera sequences and a podium. Twenty drivers of the 2026 season race for ten F1 teams, and the better teams have the faster cars. Big crashes throw sparks and debris, and the hardest hits can flip a car. Players create their own driver with a name, country and race number, and the game keeps their career stats. The garage is a showroom where you can spin round your car and driver. Driving assists and a coloured racing line help new players. A cockpit camera shows the halo and a live steering-wheel display. Race friends online in a room by entering a shared room code. Driver levels and XP unlock helmet designs, paint finishes and a special car; there are badges, three daily challenges, a login streak, a weekly event with medals, special events (reverse grid, elimination, wet race, one-lap sprint), full race weekends with practice and Q1/Q2/Q3, a multi-season career with contracts, teammate battles and team offers, car upgrades, a livery and helmet editor, rivals, online leaderboards with ghosts to race, an online rating and a photo mode with depth of field.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet">
 <style>
@@ -952,7 +952,7 @@ body.intro #lights,body.intro #msg{display:none}
  <div id="tvSkip"></div><div id="tvWait" class="hide"><small>LIGHTS OUT IN</small><b id="tvWaitN">5</b><span>Waiting for everyone's intro to finish</span></div><div id="tvFlash"></div></div>
 <div id="fin" class="hide"><div class="chq"></div><div class="finIn"><small>CHEQUERED FLAG</small><b id="finP"></b><span id="finS"></span></div></div>
 <div id="confetti"></div>
-<div id="pause" class="ov hide"><div class="card"><h2 id="pauseH">Paused</h2><p id="pauseInfo"></p><div class="btns"><button class="pri" id="bResume">Resume</button><button id="bReplay">Replay</button><button id="bPhoto">Photo mode</button><button id="bSkip" class="hide">End practice</button><button id="bRestart">Restart</button><button id="bQuit">Quit to lobby</button></div></div></div>
+<div id="pause" class="ov hide"><div class="card"><h2 id="pauseH">Paused</h2><p id="pauseInfo"></p><div class="btns"><button class="pri" id="bResume">Resume</button><button id="bReplay">Highlights</button><button id="bPhoto">Photo mode</button><button id="bSkip" class="hide">End practice</button><button id="bRestart">Restart</button><button id="bQuit">Quit to lobby</button></div></div></div>
 <div id="photo" class="hide"><div class="phbar"><b>PHOTO MODE</b><small>Drag to orbit · scroll or pinch to zoom · WASD to move · Q/E down/up · H hides this · P saves</small></div><div id="phCtl"></div>
  <div class="phbtns"><button id="phFocus">Auto focus</button><button id="phHide">Hide</button><button id="phExit">Exit</button><button id="phSave" class="pri">Save photo</button></div></div>
 <div id="welcome" class="ov hide"><div class="card">
@@ -1036,9 +1036,19 @@ body.phone #lsn{width:min(430px,calc(100vw - 190px));padding:6px 12px 8px;border
 #rp .top{display:flex;gap:12px;align-items:baseline;margin-bottom:6px}#rp .top b{font:italic 900 20px/1 "Titillium Web",sans-serif;color:var(--red)}#rp .top span{font-weight:700}
 #rpBar{width:100%;accent-color:#e10600;height:24px}
 #rp .rb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#rp .rb button{min-height:44px;padding:0 14px;border-radius:8px;border:0;background:#262833;font-weight:700;font-size:15px}#rp .rb button.pri{background:var(--red);margin-left:auto}
+#rp .top small{margin-left:auto;color:var(--muted);white-space:nowrap}#rp .rb button:disabled{opacity:.4}
+body.clip #crashBar,body.clip #msg,body.clip #fin,body.clip #tv,body.clip #confetti{display:none!important}
+#hl{z-index:31;background:rgba(6,6,10,.9)}#hl .card{width:min(820px,100%)}.hlh{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}.hlh p{margin:0}
+#hlAll{flex:none;min-height:50px;padding:0 22px;border-radius:10px;border:0;font-weight:700;font-size:17px;color:#fff;background:linear-gradient(90deg,#ff2bd6,#8a3bff);box-shadow:0 0 22px rgba(255,43,214,.45)}
+#hlL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:10px}
+#hlL button{display:flex;align-items:center;gap:12px;text-align:left;min-height:84px;padding:10px 14px 10px 10px;border:0;border-left:4px solid var(--k);border-radius:10px;background:#20222c;color:#fff}#hlL button:hover,#hlL button:focus-visible{background:#2b2e3b}
+#hlL svg{flex:none;width:104px;height:58px}#hlL span{min-width:0}#hlL em{display:block;font:700 12px/1.2 "Titillium Web",sans-serif;color:var(--k)}#hlL b{display:block;font-size:17px;line-height:1.2;margin:3px 0;overflow-wrap:anywhere}#hlL small{color:var(--muted);font-size:13px}
+@media(max-width:560px){.hlh h2{font-size:28px}#hlAll{padding:0 14px;font-size:15px}#hlL button{min-height:70px}#hlL svg{width:84px;height:46px}}
+@media(max-height:520px){#rp{padding:6px 12px 8px}#rpBar{height:18px}#rp .rb{margin-top:2px}#rp .rb button{min-height:38px;padding:0 10px;font-size:13px}#hl{padding:8px}#hl .card{padding:12px 16px}}
 </style>
-<div id="rp" class="hide"><div class="top"><b>REPLAY</b><span id="rpCar"></span></div><input type="range" id="rpBar" min="0" max="1000" value="0" aria-label="Replay position">
-<div class="rb"><button id="rpBack">−10s</button><button id="rpPlay">Pause</button><button id="rpFwd">+10s</button><button id="rpSpd">1×</button><button id="rpCam">TV</button><button id="rpPrev">◀ Car</button><button id="rpNext">Car ▶</button><button id="rpExit" class="pri">Exit replay</button></div></div></div>
+<div id="hl" class="ov hide"><div class="card"><div class="hlh"><div><h2>Highlights</h2><p id="hlS"></p></div><button id="hlAll">▶ Watch all</button></div><p id="hlE" class="hide"></p><div id="hlL"></div><div class="btns"><button id="hlX">Back</button></div></div></div>
+<div id="rp" class="hide"><div class="top"><b id="rpKind"></b><span id="rpCar"></span><small id="rpN"></small></div><input type="range" id="rpBar" min="0" max="1000" value="0" aria-label="Position in this clip">
+<div class="rb"><button id="rpPrev">◀ Previous</button><button id="rpPlay">Pause</button><button id="rpNext">Next ▶</button><button id="rpSpd">1×</button><button id="rpCam">Camera: Auto</button><button id="rpExit" class="pri">All highlights</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -2188,7 +2198,8 @@ function spawnDebris(obj,c,whl){obj.updateWorldMatrix(true,true);const d=obj.clo
  for(let i=0;i<14;i++)emit(d.position.x,d.position.y,d.position.z,c.vx*0.5+(Math.random()-.5)*10,Math.random()*5,c.vz*0.5+(Math.random()-.5)*10,0.9,0.12,-1,0.1,0.1,0.11,1)}
 // sparks, carbon shards, dust and smoke at an impact; k from 0 (a tap) to 1 (a huge hit)
 const shardGeos=[new THREE.BoxGeometry(0.28,0.02,0.16),new THREE.BoxGeometry(0.18,0.02,0.32),new THREE.BoxGeometry(0.4,0.025,0.1),new THREE.TetrahedronGeometry(0.12)];
-function crashFX(x,y,z,vx,vz,k,c){const n=Math.round(8+k*46);
+function crashFX(x,y,z,vx,vz,k,c){if(!G.replay&&G.state==='race'&&RP.fr.length){const f=RP.fr[RP.fr.length-1],L=f.fx||(f.fx=[]);if(L.length<8)L.push([x,y,z,vx,vz,k,c])}
+ const n=Math.round(8+k*46);
  for(let q=0;q<n;q++)emit(x,y+Math.random()*0.3,z,vx*0.55+(Math.random()-.5)*(6+16*k),0.8+Math.random()*(2+6*k),vz*0.55+(Math.random()-.5)*(6+16*k),0.25+Math.random()*0.45,0.13,-1,1,0.62+Math.random()*0.3,0.18,1);
  for(let q=0;q<n*0.45;q++)emit(x,y+0.2,z,vx*0.5+(Math.random()-.5)*12*k,1+Math.random()*5*k,vz*0.5+(Math.random()-.5)*12*k,0.9+Math.random()*0.6,0.1,-1,0.07,0.07,0.08,1);
  for(let q=0;q<2+k*12;q++)emit(x+(Math.random()-.5)*2,0.4+Math.random(),z+(Math.random()-.5)*2,vx*0.25+(Math.random()-.5)*3,0.6+Math.random()*1.5,vz*0.25+(Math.random()-.5)*3,1.8+Math.random()*1.6,1.4,3.5,0.55,0.53,0.5,0.32*Math.min(1,k+0.3));
@@ -2312,21 +2323,102 @@ function radioCoach(dt){
  // Overtake Mode is only given out within 1s at the detection point, so say so while there is still time to close up
  if(race&&P.done>=1&&G.time-RC.detT>120){const m=((T.det-P.idx+n)%n)*T.ds/v,g=gapAhead(P);if(m>4&&m<9&&g>1&&g<1.7){RC.detT=G.time;const o=aheadOnTrack(P,300)[0];if(!o.inLane&&!o.pitMode)radio('Get within 1s of '+o.name+' by the last corner to unlock Overtake.',true)}}}
 
-/* ---------- replay ---------- */
-const RP={fr:[],acc:0,hz:20};
-function recFrame(){const cs=G.cars,f=new Float32Array(cs.length*8);cs.forEach((c,i)=>{const o=i*8;f[o]=c.x;f[o+1]=c.z;f[o+2]=c.h;f[o+3]=c.steer;f[o+4]=c.spin;f[o+5]=c.m.aero;f[o+6]=c.v;f[o+7]=(c.in.brk>0.3?1:0)+(c.in.thr>0.5?2:0)});RP.fr.push(f);if(RP.fr.length>RP.hz*60*25)RP.fr.shift()}
+/* ---------- race highlights ---------- */
+// The last 30 seconds of the race are always being recorded, 20 times a second. When something worth seeing happens, the
+// frames around it are kept as a clip. The Highlights screen lists the best clips and plays them back on the real track.
+const RP={fr:[],acc:0,hz:20,n:0,cl:[],lap0:0},RF=11;
+// wing, suspension, puncture and lost-wheel state; a new copy is only made when something has changed
+function recDmg(c){const D=c.D,W=c.wOff,s=c.recD;if(s&&s.fw[0]===D.fw[0]&&s.fw[1]===D.fw[1]&&s.rw===D.rw&&s.floor===D.floor&&D.sus.every((v,i)=>v===s.sus[i])&&D.pun.every((v,i)=>v===s.pun[i])&&(W?W.every((v,i)=>!v===!(s.wOff&&s.wOff[i])):!s.wOff))return s;
+ return c.recD={fw:D.fw.slice(),rw:D.rw,floor:D.floor,sus:D.sus.slice(),pun:D.pun.slice(),wOff:W?[0,1,2,3].map(i=>W[i]?1:0):null}}
+function recFrame(){const cs=G.cars,f=new Float32Array(cs.length*RF);f.d=new Array(cs.length);
+ cs.forEach((c,i)=>{const o=i*RF,A=c.air||c.rAir,q=A||c.slide||c.pose;f[o]=c.x;f[o+1]=c.z;f[o+2]=c.h;f[o+3]=c.steer;f[o+4]=c.spin;f[o+5]=c.m.aero;f[o+6]=c.v;
+  f[o+7]=(c.in.brk>0.3?1:0)+(c.in.thr>0.5?2:0)+(A?4:0)+(q&&!A?8:0)+(c.m.g.visible?0:16)+(c.m.ghostOn?32:0);if(q){f[o+8]=q.y;f[o+9]=q.r;f[o+10]=q.p}f.d[i]=recDmg(c)});
+ RP.fr.push(f);RP.n++;if(RP.fr.length>RP.hz*(G.mode==='tt'?360:30))RP.fr.shift();
+ for(const k of RP.cl)if(!k.done&&RP.n>=k.b){hlCut(k);k.done=true}}
+// a and b: first and last frame of the clip, ev: the moment itself (all counted from the start of the session)
+function hlCut(k){const o=RP.n-RP.fr.length;k.a=Math.max(k.a,o);k.fr=RP.fr.slice(k.a-o,k.b-o+1);if(k.k==='start'&&!k.done){const p=standings().indexOf(P)+1,g=(G.startPos||p)-p;k.sub=g>0?'Up '+g+' place'+(g>1?'s':'')+' to P'+p:g<0?'Down to P'+p:'Held on to P'+p}}
+function hlAdd(k,c,title,sub,score,pre,post){if(!P||G.replay||G.lesson||G.state!=='race')return null;const e={k,c,title,sub,score,ev:RP.n,a:Math.max(0,RP.n-Math.round(pre*RP.hz)),b:RP.n+Math.round(post*RP.hz),lap:clamp(P.done+1,1,G.laps),x:c.x,z:c.z};RP.cl.push(e);
+ if(RP.cl.length>18){let w=null;for(const q of RP.cl)if(q!==e&&(!w||q.score<w.score))w=q;RP.cl.splice(RP.cl.indexOf(w),1)}return e}
+const hlDrop=e=>{const i=RP.cl.indexOf(e);if(i>=0)RP.cl.splice(i,1)},hlLast=(k,sec)=>{for(let i=RP.cl.length-1;i>=0;i--){const e=RP.cl[i];if(e.k===k&&RP.n-e.b0<=sec*RP.hz)return e}return null};
+function hlOvtText(e){const n=e.who.map(c=>c.name);e.title=n.length===1?'Past '+n[0]+' for P'+e.pos:n.length===2?'Past '+n[0]+' and '+n[1]:n.length+' cars in one go';e.sub=n.length===1?(e.pos===1?'Into the lead':''):'Up to P'+e.pos;
+ e.score=40+(e.pos===1?40:e.pos<=3?20:0)+14*(n.length-1)+(rivalNow()===n[0]?15:0)+(P.done+1>=G.laps?20:0)+10*clamp(P.done/G.laps,0,1)}
+// you passed c and are now in place pos. Passes within a few seconds of each other become one clip
+function hlPass(c,pos){if(G.time<10||c.slide||c.v<12||P.slide||P.air)return;let e=hlLast('ovt',4);
+ if(e&&!e.who.includes(c)&&RP.n-e.a<15*RP.hz){e.who.push(c);e.b=RP.n+3*RP.hz;e.done=false}else{e=hlAdd('ovt',P,'','',0,5.5,3.2);if(!e)return;e.who=[c];e.ev=Math.max(e.a,e.ev-3)}
+ e.b0=RP.n;e.pos=pos;hlOvtText(e)}
+// ...and c came straight back past, so it was not much of an overtake
+function hlLost(c,pos){const e=hlLast('ovt',3);if(!e||!e.who.includes(c))return;e.who=e.who.filter(x=>x!==c);if(!e.who.length)hlDrop(e);else{e.pos=pos;hlOvtText(e)}}
+// k: 0 to 1, how hard. Cars caught up in the same accident share a clip, which follows you if you were in it
+function hlCrash(c,k,flip){if(G.mode!=='race'||G.state!=='race'||!P||(P.fin&&c!==P))return;const me=c===P;if(!me&&k<0.25&&!flip)return;
+ const near=Math.hypot(c.x-P.x,c.z-P.z)<250,score=(me?72:near?42:26)+k*18+(flip?22:0),title=me?(flip?'You go flying':'Your crash'):(flip?fullName(c)+' flips':fullName(c)+' crashes'),q=hlLast('crash',5),e=q&&(q.cars.has(c)||Math.hypot(c.x-q.x,c.z-q.z)<90)?q:null;
+ if(e){e.cars.add(c);e.b0=RP.n;e.b=Math.min(RP.n+5*RP.hz,e.a+18*RP.hz);e.done=false;if(me&&e.c!==P||score>e.score&&(me||e.c!==P)){e.score=Math.max(score,e.score);if(e.c!==c||flip){e.ev=RP.n;e.c=c;e.x=c.x;e.z=c.z}e.title=title}if(e.cars.size>1)e.sub=e.cars.size+' cars involved'}
+ else{const n=hlAdd('crash',c,title,'',score,4,5);if(n){n.b0=RP.n;n.cars=new Set([c])}}}
+function hlRetire(c){if(c!==P||G.mode!=='race')return;const e=hlLast('crash',8);if(e&&e.c===P)e.sub='Out of the race';else hlAdd('crash',P,'Out of the race','Too much damage to go on',80,6,4)}
+function hlFinish(pos){const fl=G.fastest&&G.fastest.c===P;hlAdd('fin',P,pos===1?'You win the race':'You finish P'+pos,fl?'With the fastest lap':'',1e3,6,5)}
+function hlLap(c,prevBest){if(c!==P||P.ai&&!P.fin)return;
+ if(G.mode==='tt'){if(c.done>=1){const best=c.best===c.last&&c.best!==prevBest;if(best)RP.cl=RP.cl.filter(e=>e.k!=='lap');RP.cl=RP.cl.filter(e=>e.k!=='last');
+   const e=hlAdd(best?'lap':'last',P,best?'Your best lap':'Your last lap',fmt(c.last),best?90:50,0,1);if(e){e.a=RP.lap0;e.ev=Math.round((e.a+RP.n)/2);e.lap=0;if(!best)e.sub+=' · not your best'}}RP.lap0=RP.n}
+ else if(G.mode==='race'&&c.done>1&&!c.fin&&G.fastest&&G.fastest.c===P&&c.last===G.fastest.t){RP.cl=RP.cl.filter(e=>e.k!=='fl');const e=hlAdd('fl',P,'Fastest lap of the race',fmt(c.last),55,7,2);if(e)e.lap=c.done}}
+function hlReset(){RP.fr=[];RP.acc=0;RP.n=0;RP.cl=[];RP.lap0=0;const e=$('hl');if(e)e.classList.add('hide')}
+// the best clips, in the order they happened
+function hlList(){const fl=G.fastest&&G.fastest.c===P;for(const k of RP.cl)if(!k.done)hlCut(k);
+ const L=RP.cl.filter(k=>k.fr&&k.fr.length>20&&(k.k!=='fl'||fl)).sort((a,b)=>b.score-a.score).slice(0,10).sort((a,b)=>a.ev-b.ev);
+ if(G.state==='race'&&RP.fr.length>60){const fr=RP.fr.slice(-20*RP.hz),a=RP.n-fr.length;L.push({k:'now',c:P,title:'What just happened',sub:'The last '+Math.round(fr.length/RP.hz)+' seconds',ev:RP.n-1,a,b:RP.n-1,fr,lap:clamp(P.done+1,1,G.laps),x:P.x,z:P.z})}
+ return L}
+const HLK={start:['START','#2bd46f'],ovt:['OVERTAKE','#00e5ff'],crash:['CRASH','#ff5a3c'],fl:['FASTEST LAP','#c77dff'],fin:['FINISH','#ffd400'],lap:['BEST LAP','#c77dff'],last:['LAST LAP','#9aa3b5'],now:['JUST NOW','#9aa3b5']};
+// small map of the track with a dot where it happened
+function hlMap(k){let M=T.hlM;if(!M){let a=1e9,b=-1e9,d=1e9,e=-1e9;for(let i=0;i<T.n;i++){a=Math.min(a,T.px[i]);b=Math.max(b,T.px[i]);d=Math.min(d,T.pz[i]);e=Math.max(e,T.pz[i])}
+  const s=Math.min(104/(b-a),54/(e-d)),ox=(120-(b-a)*s)/2,oy=(66-(e-d)*s)/2,q=Math.max(1,Math.round(T.n/160));M=T.hlM={at:(x,z)=>[(ox+(x-a)*s).toFixed(1),(oy+(z-d)*s).toFixed(1)]};let p='';for(let i=0;i<T.n;i+=q)p+=(i?'L':'M')+M.at(T.px[i],T.pz[i]).join(' ');M.d=p+'Z'}
+ const [x,y]=M.at(k.x,k.z),dot=k.k==='lap'||k.k==='last'?'':`<circle cx="${x}" cy="${y}" r="9" fill="${HLK[k.k][1]}" opacity=".28"/><circle cx="${x}" cy="${y}" r="4.5" fill="${HLK[k.k][1]}"/>`;
+ return `<svg viewBox="0 0 120 66" aria-hidden="true"><path d="${M.d}" fill="none" stroke="#aeb6c8" stroke-width="2.5" stroke-linejoin="round"/>${dot}</svg>`}
+let HCL=[];
+function hlOpen(){if(!P||!T)return;HCL=hlList();const n=HCL.filter(k=>k.k!=='now').length;
+ $('hlS').textContent=TRACKS[S.track].name+(G.mode==='race'?G.state==='results'?' · '+(P.dnf?'Retired':'P'+(finalOrder().indexOf(P)+1)):' · the race so far':'')+(n?' · '+n+' clip'+(n>1?'s':''):'');
+ $('hlL').innerHTML=HCL.map((k,i)=>`<button data-i="${i}" style="--k:${HLK[k.k][1]}">${hlMap(k)}<span><em>${HLK[k.k][0]}</em><b>${esc(k.title)}</b><small>${[k.lap&&G.mode==='race'?'Lap '+k.lap:'',esc(k.sub||''),Math.round(k.fr.length/RP.hz)+'s'].filter(Boolean).join(' · ')}</small></span></button>`).join('');
+ $('hlE').classList.toggle('hide',n>0);$('hlE').textContent=G.mode==='race'?'Nothing yet. Your overtakes, crashes, fastest lap and finish are saved here as you race.':'Nothing yet. Finish a lap and you can watch it here.';
+ $('hlAll').classList.toggle('hide',n<2);$('hl').classList.remove('hide')}
+function hlClose(){if(G.replay)replayClose();$('hl').classList.add('hide')}
+const hlShown=()=>!$('hl').classList.contains('hide');
+/* playing a clip */
 function nearIdx(c){const n=T.n;let bi=c.idx,bd=1e18;for(let k=-15;k<=40;k++){const i=(c.idx+k+n)%n,dx=c.x-T.px[i],dz=c.z-T.pz[i],d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}return bd>900?fullIdx(c):bi}
-const RCAMS=['TV','Chase','Onboard','Helicopter'];
-function replayOpen(){if(RP.fr.length<10){toast('NO REPLAY YET','',1);return}
- G.replay={t:Math.max(0,RP.fr.length-RP.hz*30),spd:1,play:true,cam:0,focus:Math.max(0,G.cars.indexOf(P)),back:G.cars.map(c=>({x:c.x,z:c.z,h:c.h,steer:c.steer,spin:c.spin,v:c.v,idx:c.idx,brk:c.in.brk,thr:c.in.thr,aero:c.m.aero}))};
- $('hud').classList.add('hide');$('pause').classList.add('hide');$('results').classList.add('hide');$('touch').classList.add('hide');$('rp').classList.remove('hide');G.tvPt=null;G.camPos=null;rpLabels()}
-function replayClose(){const b=G.replay.back;G.cars.forEach((c,i)=>{Object.assign(c,{x:b[i].x,z:b[i].z,h:b[i].h,steer:b[i].steer,spin:b[i].spin,v:b[i].v,idx:b[i].idx});c.in.brk=b[i].brk;c.in.thr=b[i].thr;c.m.aero=b[i].aero});
- G.replay=null;G.camPos=null;$('rp').classList.add('hide');if(G.state==='results')$('results').classList.remove('hide');else{$('hud').classList.remove('hide');$('pause').classList.remove('hide');if(document.body.classList.contains('touch'))$('touch').classList.remove('hide')}}
-function replayUpd(dt){const R=G.replay,F=RP.fr,last=F.length-1;if(R.play){R.t+=dt*R.spd*RP.hz;if(R.t>=last){R.t=last;R.play=false;rpLabels()}}
- const i=Math.min(last-1,Math.floor(R.t)),f=Math.min(1,R.t-i),A=F[i],B=F[i+1]||A;
- G.cars.forEach((c,k)=>{const o=k*8;if(o+7>=A.length)return;const pv=c.v;c.x=A[o]+(B[o]-A[o])*f;c.z=A[o+1]+(B[o+1]-A[o+1])*f;c.h=A[o+2]+wrapA(B[o+2]-A[o+2])*f;c.steer=A[o+3]+(B[o+3]-A[o+3])*f;c.spin=A[o+4]+(B[o+4]-A[o+4])*f;c.m.aero=A[o+5];c.v=A[o+6]+(B[o+6]-A[o+6])*f;c.vf=c.v;c.in.brk=A[o+7]&1?1:0;c.in.thr=A[o+7]&2?1:0.2;c.slip=0;c.surf=0;c.idx=nearIdx(c);c.vx=Math.sin(c.h)*c.v;c.vz=Math.cos(c.h)*c.v});
+const RCAMS=['Auto','TV','Chase','Onboard','Helicopter'];
+function replayOpen(i,all){if(!HCL[i])return;if(au.ctx)au.ctx.resume();
+ G.replay={i,all,t:0,i0:0,spd:1,eff:0,play:true,cam:0,view:-1,focus:0,deb:DEB.splice(0),back:G.cars.map(c=>({s:{x:c.x,z:c.z,h:c.h,vx:c.vx,vz:c.vz,steer:c.steer,spin:c.spin,v:c.v,vf:c.vf,idx:c.idx,slip:c.slip,surf:c.surf,air:c.air,rAir:c.rAir,slide:c.slide,pose:c.pose,pit:c.pit},D:c.D,wOff:c.wOff,brk:c.in.brk,thr:c.in.thr,aero:c.m.aero,vis:c.m.g.visible,gh:!!c.m.ghostOn}))};
+ G.replay.deb.forEach(d=>d.o.visible=false);
+ for(const e of['hud','pause','results','touch','hl'])$(e).classList.add('hide');$('rp').classList.remove('hide');document.body.classList.add('clip');replayGo(i)}
+// puts a car in a recorded state of damage. jump: no bits fly off, because it happened before this moment
+function rpDmg(c,D,wOff,jump){const m=c.m;if(!m.fw)return;if(jump){for(let s=0;s<2;s++){m.fwOff[s]=D.fw[s]>=0.75;m.fw[s].visible=!m.fwOff[s]}m.rwOff=D.rw>=0.8;m.rwF.visible=!m.rwOff}
+ else if(wOff)for(let w=0;w<4;w++)if(wOff[w]&&m.wheels[w].visible)spawnDebris(m.wheels[w],c,true);
+ c.D=D;c.wOff=wOff;m.wheels.forEach((w,i)=>w.visible=!(wOff&&wOff[i]));dmgVisual(c)}
+function replayGo(i){const R=G.replay,k=HCL[i];R.i=i;R.clip=k;R.t=0;R.jump=true;R.play=true;R.fix=null;R.focus=Math.max(0,G.cars.indexOf(k.c));R.view=-1;clearDebris();rpLabels()}
+function replayClose(){const R=G.replay;clearDebris();DEB.push(...R.deb);R.deb.forEach(d=>d.o.visible=true);
+ G.cars.forEach((c,i)=>{const b=R.back[i];if(!b)return;Object.assign(c,b.s);c.in.brk=b.brk;c.in.thr=b.thr;c.m.aero=b.aero;c.m.g.visible=b.vis;setGhostLook(c,b.gh);rpDmg(c,b.D,b.wOff,true);c.dmgDirty=true});
+ G.replay=null;G.camPos=null;G.tvPt=null;G.camVf=G.camH=null;$('rp').classList.add('hide');document.body.classList.remove('clip');if(G.paused&&au.ctx)au.ctx.suspend();
+ if(G.state==='results')$('results').classList.remove('hide');else{$('hud').classList.remove('hide');$('pause').classList.remove('hide');if(document.body.classList.contains('touch'))$('touch').classList.remove('hide')}}
+const replayBack=()=>{replayClose();$('hl').classList.remove('hide')};
+// slow motion around the moment itself
+function rpSlow(R){const k=R.clip,s=(R.t-(k.ev-k.a))/RP.hz;return R.spd!==1||R.cam?1:k.k==='ovt'?(s>-0.8&&s<0.8?0.45:1):k.k==='crash'?(s>-0.3&&s<1.5?0.38:1):k.k==='fin'?(s>-0.4&&s<0.5?0.45:1):1}
+function replayUpd(dt){const R=G.replay,F=R.clip.fr,last=F.length-1;R.eff=R.play?R.spd*rpSlow(R):0;
+ if(R.play){R.t+=dt*R.eff*RP.hz;if(R.t>=last){if(R.all&&HCL[R.i+1]&&HCL[R.i+1].k!=='now')return replayGo(R.i+1),replayUpd(0);return replayBack()}}
+ const i=clamp(Math.floor(R.t),0,last-1),f=Math.min(1,R.t-i),A=F[i],B=F[i+1],jump=R.jump||i<R.i0||i>R.i0+12;
+ if(!jump)for(let q=R.i0+1;q<=i;q++)for(const e of F[q].fx||[])if(nearCam(e[0],e[2])){crashFX(...e);if(e[5]>0.2)au.hit(6+e[5]*26)}
+ G.cars.forEach((c,k)=>{const o=k*RF;if(o+RF>A.length)return;const fl=A[o+7],L=q=>A[o+q]+(B[o+q]-A[o+q])*f,near=Math.abs(B[o]-A[o])+Math.abs(B[o+1]-A[o+1])<25;
+  if(near){c.x=L(0);c.z=L(1)}else{c.x=A[o];c.z=A[o+1]}c.h=A[o+2]+wrapA(B[o+2]-A[o+2])*f;c.steer=L(3);c.spin=L(4);c.m.aero=A[o+5];c.v=L(6);c.vf=c.v;c.in.brk=fl&1?1:0;c.in.thr=fl&2?1:0.2;c.slip=0;c.surf=0;c.pit=null;c.rAir=null;c.pose=null;
+  const same=(fl&12)===(B[o+7]&12),q=fl&12?{y:same?L(8):A[o+8],r:same?L(9):A[o+9],p:same?L(10):A[o+10],rest:true,t:9,restAt:0}:null;c.air=fl&4?q:null;c.slide=fl&8?q:null;
+  c.m.g.visible=!(fl&16);setGhostLook(c,!!(fl&32));const D=A.d[k];if(jump||c.D!==D)rpDmg(c,D,D.wOff,jump);c.dmgDirty=false;
+  c.idx=jump?fullIdx(c):nearIdx(c);c.vx=Math.sin(c.h)*c.v;c.vz=Math.cos(c.h)*c.v});
+ R.i0=i;R.jump=false;if(jump){G.tvPt=null;G.camPos=null}
+ // Auto picks the camera the way a TV director would
+ {const k=R.clip,s=(R.t-(k.ev-k.a))/RP.hz,v=R.cam?R.cam-1:k.k==='ovt'?(s<-2.6?1:s<1.6?3:0):k.k==='crash'?(s<-1?3:4):k.k==='fin'?(s<-1.6?1:4):k.k==='start'?(R.t<3.5*RP.hz?3:1):k.k==='fl'?(s<-3.5?2:0):k.k==='now'?1:[0,2,1,3][Math.floor(R.t/RP.hz/7)%4];
+  if(v!==R.view){R.view=v;G.tvPt=null;G.camPos=null;G.camYaw=G.cars[R.focus].h;G.camVf=G.camH=null;G.camAl=G.camRl=G.camSoft=G.shake=0;cam.up.set(0,1,0);cam.fov=60}}
  $('rpBar').value=Math.round(R.t/Math.max(1,last)*1000)}
-function rpLabels(){const R=G.replay;if(!R)return;const c=G.cars[R.focus];$('rpCar').textContent=fullName(c)+' · '+(c.team.full||c.team.name);$('rpPlay').textContent=R.play?'Pause':'Play';$('rpSpd').textContent=R.spd+'×';$('rpCam').textContent=RCAMS[R.cam]}
+// fixed camera at the edge of the track, just past where it happens, on the side away from the car
+function rpFixCam(c){const R=G.replay,k=R.clip;if(!R.fix){const q=clamp(k.ev-k.a+(k.k==='crash'?RP.hz:0),0,k.fr.length-1),o=R.focus*RF,x=k.fr[q][o],z=k.fr[q][o+1],i0=fullIdx({x,z}),i=(i0+Math.round((k.k==='crash'?16:24)/T.ds))%T.n,
+   lat=(x-T.px[i0])*T.nx[i0]+(z-T.pz[i0])*T.nz[i0],sd=Math.abs(lat)>1?-Math.sign(lat):-(T.pitSide||1),w=sd*(k.k==='fin'?HW-2:Math.min(HW+2,WLs(i,sd>0?0:1)-1));R.fix={x:T.px[i]+T.nx[i]*w,z:T.pz[i]+T.nz[i]*w}}
+ const X=R.fix,d=Math.hypot(c.x-X.x,c.z-X.z);cam.position.set(X.x,2.7,X.z);cam.lookAt(c.x,0.7+(c.air?c.air.y*0.6:0),c.z);cam.fov=clamp(2*Math.atan(7/Math.max(d,1))*57.3,14,62);cam.updateProjectionMatrix();
+ sun.position.set(c.x+SUNDIR.x*200,SUNDIR.y*200,c.z+SUNDIR.z*200);sun.target.position.set(c.x,0,c.z)}
+function rpLabels(){const R=G.replay;if(!R)return;const k=R.clip,n=HCL.filter(x=>x.k!=='now').length;$('rpKind').textContent=HLK[k.k][0];$('rpKind').style.color=HLK[k.k][1];$('rpCar').textContent=k.title+(k.sub?' · '+k.sub:'');$('rpN').textContent=k.k==='now'?'':R.i+1+' of '+n;
+ $('rpPlay').textContent=R.play?'Pause':'Play';$('rpSpd').textContent=R.spd+'×';$('rpCam').textContent='Camera: '+RCAMS[R.cam];$('rpPrev').disabled=!HCL[R.i-1];$('rpNext').disabled=!HCL[R.i+1]}
 
 /* ---------- qualifying: one-lap shootout, AI times from a simulated reference lap ---------- */
 const simCache={};
@@ -2362,7 +2454,7 @@ function fullIdx(c){let b=1e18,bi=0;for(let i=0;i<T.n;i++){const dx=c.x-T.px[i],
 function placeAt(c,i,lat,back,v){c.idx=i;c.x=T.px[i]+T.nx[i]*lat;c.z=T.pz[i]+T.nz[i]*lat;c.h=Math.atan2(T.tx[i],T.tz[i]);c.vx=Math.sin(c.h)*v;c.vz=Math.cos(c.h)*v;c.prog=-Math.round(back/T.ds);c.pf=c.prog;c.done=-1;c.sk=Math.floor(c.prog/(T.n/NSEC))}
 
 function setupSession(mode,grid,mp){
- clearCars();skidClear();clearDebris();G.mode=mode;G.vsc=0;G.vscEnd=false;G.quali=false;G.qTime=null;G.resFn=null;RP.fr=[];RP.acc=0;radioT=0;radioReset();G.wxCall=0;G.replay=null;G.lastRadio={};G.newPB=false;refreshPlayerTeam();document.body.classList.remove('cine','intro','cockpit');G.intro=null;G.outro=null;G.earned=null;G.statsDone=false;$('tv').classList.add('hide');$('fin').classList.add('hide');$('confetti').innerHTML='';G.pitCam=null;G.boxBusy=TEAMS.map(()=>null);G.time=0;G.flag=false;G.order=[];G.fastest=null;G.rec=[];G.recT=0;G.lapList=[];G.resT=null;G.wrongT=0;
+ clearCars();skidClear();clearDebris();G.mode=mode;G.vsc=0;G.vscEnd=false;G.quali=false;G.qTime=null;G.resFn=null;hlReset();radioT=0;radioReset();G.wxCall=0;G.replay=null;G.lastRadio={};G.newPB=false;refreshPlayerTeam();document.body.classList.remove('cine','intro','cockpit');G.intro=null;G.outro=null;G.earned=null;G.statsDone=false;$('tv').classList.add('hide');$('fin').classList.add('hide');$('confetti').innerHTML='';G.pitCam=null;G.boxBusy=TEAMS.map(()=>null);G.time=0;G.flag=false;G.order=[];G.fastest=null;G.rec=[];G.recT=0;G.lapList=[];G.resT=null;G.wrongT=0;
  rngS=(Date.now()%100000)+1;G.mp=mp||null;G.raceId=mp?mp.id:null;if(mp)rngS=(Math.abs(mp.seed|0)%2147483646)+1;
  if(mode==='tt'){
   applyProfile();P=newCar(TEAMS[PT],'You',profCode(),true);G.cars.push(P);placeAt(P,(T.n-Math.round(180/T.ds))%T.n,0,180,62);P.lapStart=0;P.soc=4;
@@ -2408,7 +2500,8 @@ let rngS=1;const rnd=()=>{rngS=(rngS*16807)%2147483647;return (rngS-1)/214748364
 const K={};
 const playing=()=>P&&!P.ai&&G.mode!=='demo'&&G.state==='race'&&!G.paused;
 addEventListener('keydown',e=>{if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;if(G.intro&&!G.paused&&!G.intro.camOff&&['Space','Enter','NumpadEnter'].includes(e.code)){e.preventDefault();introSkip();return}if(e.repeat&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;K[e.code]=true;
- if(G.replay){if(e.code==='Escape')replayClose();else if(e.code==='Space'){e.preventDefault();$('rpPlay').click()}else if(e.code==='KeyC')$('rpCam').click();else if(e.code==='ArrowRight')$('rpNext').click();else if(e.code==='ArrowLeft')$('rpPrev').click();return}
+ if(!G.replay&&hlShown()){if(e.code==='Escape')hlClose();return}
+ if(G.replay){if(e.code==='Escape')replayBack();else if(e.code==='Space'){e.preventDefault();$('rpPlay').click()}else if(e.code==='KeyC')$('rpCam').click();else if(e.code==='ArrowRight')$('rpNext').click();else if(e.code==='ArrowLeft')$('rpPrev').click();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&G.mode!=='demo')e.preventDefault();
  if(G.mode==='demo')return;
  if(e.code==='KeyC')cycleCam();
@@ -2653,7 +2746,7 @@ function ai(c,dt){
  c.boost=c.in.thr>0.9&&v>35&&((gap<0.8&&c.soc>1.2)||(b&&bd/Math.max(v,20)<0.5&&c.soc>1.6));
  if(c.ersSmart&&!c.boost&&c.in.thr>0.9&&v>30&&Math.abs(c.in.steer)<0.25&&c.soc>0.5&&!(G.vsc>0)&&!c.pitMode)c.boost=true; // fast drivers deploy on every straight
 }
-function launch(c,vy,wr,wp,wh){if(c.air||c.remote)return;if(c===P&&G.tk)G.tk.flipped=true;c.air={y:0,vy:Math.min(vy,10),r:0,p:0,wr,wp,wh,t:0,rest:false,hits:0};c.err=null;c.in.thr=0;c.in.brk=0;
+function launch(c,vy,wr,wp,wh){if(c.air||c.remote)return;if(c===P&&G.tk)G.tk.flipped=true;c.air={y:0,vy:Math.min(vy,10),r:0,p:0,wr,wp,wh,t:0,rest:false,hits:0};hlCrash(c,1,true);c.err=null;c.in.thr=0;c.in.brk=0;
  crashFX(c.x,0.4,c.z,c.vx,c.vz,1,c);
  if(S.dmg&&G.mode!=='demo'){hurt(c,'fw',0,1);hurt(c,'fw',1,1);hurt(c,'rw',0,1);const w=2+(Math.random()*2|0);hurt(c,'sus',w,1);
   if(c.m&&c.m.wheels[w]&&c.m.wheels[w].visible){spawnDebris(c.m.wheels[w],c,true);c.wOff=c.wOff||[];c.wOff[w]=1;c.m.wheels[w].visible=false}}
@@ -2686,7 +2779,7 @@ function hurt(c,part,i,amt){if(!S.dmg||c.sim||c.remote||amt<=0||c.pit||c.dnf||G.
  if(c===P&&msg&&!c.ai)toast(msg,'Press B to box for repairs',1.8);
  const tot=D.fw[0]+D.fw[1]+D.rw+D.floor+D.sus.reduce((a,b)=>a+b,0);
  if(Math.max(...D.sus)>=1||tot>=3.4)retire(c)}
-function retire(c){if(c.dnf)return;c.dnf=true;c.ai=true;c.box=false;c.sm=false;c.ovtOn=false;c.boost=false;
+function retire(c){if(c.dnf)return;hlRetire(c);c.dnf=true;c.ai=true;c.box=false;c.sm=false;c.ovtOn=false;c.boost=false;
  if(c===P){if(G.state!=='results'){toast('RETIRED','Too much damage to continue',2.5);G.resT=6}}else if(G.mode==='race'&&P)radio(c.name+' has retired.');vscStart()}
 function wallHit(c,vn,s,bi,hx,hz){if(c===P&&vn>3&&G.tk)G.tk.lapContact=true;if(vn>4&&!c.remote&&nearCam(c.x,c.z))crashFX(hx!=null?hx:c.x+T.nx[bi]*s*0.9,0.35,hz!=null?hz:c.z+T.nz[bi]*s*0.9,c.vx,c.vz,clamp((vn-4)/30,0,1),c);
  if(vn>SL_VN&&!c.air&&!c.slide&&!c.remote&&G.mode==='race'&&G.state==='race'){if(vn>52&&Math.random()<0.3)launch(c,2+Math.random()*2.5,-s*(4+Math.random()*3),(Math.random()-.5)*1.5,(Math.random()-.5)*3);else slideStart(c,vn,-s)}
@@ -2735,7 +2828,8 @@ function pitServe(c,dt){const p=c.pit;p.t-=dt;const w=Math.pow(Math.max(0,1-(p.s
 function pitTarget(c,d){let p=pitPath(d);if(p==null)return null;if(inLaneZone(d)){const t=teamIdx(c),bd=PIT.BOXES[t];
   if(!c.served){const stopD=boxTaken(c)?bd-PIT.QUEUE:bd;p=PIT.LANE+(PIT.BOX-PIT.LANE)*smt((d-(stopD-26))/20)}else p=PIT.BOX+(PIT.LANE-PIT.BOX)*smt((d-bd-2)/20)}
  return p*T.pitSide}
-function lapEvent(c){
+function lapEvent(c){const b=c.best;lapDone(c);if(!c.sim)hlLap(c,b)}
+function lapDone(c){
  c.lapHarv=0;
  if(c.sim){c.last=G.time-c.lapStart;c.lapStart=G.time;return}
  if(c.done===0){if(G.mode==='tt'){c.lapStart=G.time;c.valid=true;G.rec=[];G.recT=0}else if(G.mode!=='race')c.lapStart=G.time;return}
@@ -2755,7 +2849,7 @@ function lapEvent(c){
    else if(ruleActive()&&c.used.size<2&&c.done===Math.ceil(G.laps/2))radio('Reminder: you must run two different dry compounds. Make a stop.');
    else{const st=standings(),i=st.indexOf(c),a=st[i-1];radio('P'+(i+1)+'.'+(a&&!a.pit?' Gap to '+a.name+' '+(((a.pf-c.pf)*T.ds)/Math.max(c.v,30)).toFixed(1)+'s.':''))}}}
  if(G.mode==='race'&&!c.fin&&!c.dnf&&(c.done>=G.laps||G.flag)){c.fin=G.time;if(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)){c.pen+=20;c.rulePen=true}G.flag=true;G.order.push(c);c.ai=true;c.skill=0.72;c.box=false;
-  if(c===P){outroStart();G.resT=8.5;P.sm=false}}
+  if(c===P){outroStart();hlFinish(G.order.length);G.resT=8.5;P.sm=false}}
 }
 function resetPlayer(){if(!P||G.state!=='race'||P.ai||P.pit||P.air)return;const i=fullIdx(P);P.x=T.px[i];P.z=T.pz[i];P.h=Math.atan2(T.tx[i],T.tz[i]);P.vx=P.vz=0;P.steer=0;P.valid=false;trackUpd(P);ghostStart(P)}
 function ghostStart(c){c.ghostT=3;setGhostLook(c,true)}
@@ -2779,7 +2873,7 @@ function step(dt){G.sdt=dt;
  G.time+=dt;
  weatherUpd(dt);
  if(G.vsc>0){G.vsc-=dt;if(G.vsc<=4&&!G.vscEnd){G.vscEnd=true;toast('VSC ENDING','Get ready',1.5)}if(G.vsc<=0){G.vsc=0;toast('GREEN FLAG','Racing resumes',1.2)}}
- RP.acc+=dt;if(RP.acc>=1/RP.hz){RP.acc-=1/RP.hz;recFrame()}
+ if(G.state==='race'&&!RP.n&&!RP.cl.length&&G.mode==='race'&&P)hlAdd('start',P,'Race start','',999,0,9);if(G.state==='race')RP.acc+=dt;if(RP.acc>=1/RP.hz){RP.acc-=1/RP.hz;recFrame()}
  slipstream();
  for(const c of G.cars){if(c.remote){remoteUpd(c,dt);continue}if(c.air){airUpd(c,dt);continue}if(c.slide){slideUpd(c,dt);continue}slideCheck(c);if(c.slide||c.air)continue;if(c.ghostT)ghostUpd(c,dt);if(c.pit){pitServe(c,dt);continue}if(c.ai)ai(c,dt);else{readInput(dt);assistInput(c,dt)}physics(c,dt)}
  collide();
@@ -2962,7 +3056,7 @@ const SL_I=1.9,SL_WH=[[0.78,FZ],[-0.78,FZ],[0.76,RZ],[-0.76,RZ]],SL_CO=[[0.95,2.
 // distance from the centre line to the face of the barrier on side dir (+1/-1) at track point i
 function wallFace(c,i,dir){const ps=T.pitSide;if(ps){const d=relD(i),hi=pitHi(d);if(hi!=null)return dir!==ps?WALL:byPitWall(d)?(c.sideLane?(inLaneZone(d)?PIT.OUT:Math.max(WALL,hi+0.6)):pitWallAt(d)):Math.max(WALL,hi+0.6)}return WLs(i,dir>0?0:1)}
 function slideStart(c,vn,dir,wall){if(c.slide||c.air||c.pit||c.remote)return;const k=clamp((vn-SL_VN)/31,0,1);
- c.slide={t:0,w:wall?0:(dir||(Math.random()<0.5?-1:1))*(1.4+k*3+Math.random()),stopT:0,hitT:0,k,bw:Math.random()*4|0,r:0,p:0,y:0,vr:0,vp:0,vy:0};c.err=null;c.in.thr=0;c.in.brk=0;c.in.steer=0;c.sm=false;c.boost=false;
+ c.slide={t:0,w:wall?0:(dir||(Math.random()<0.5?-1:1))*(1.4+k*3+Math.random()),stopT:0,hitT:0,k,bw:Math.random()*4|0,r:0,p:0,y:0,vr:0,vp:0,vy:0};hlCrash(c,k,false);c.err=null;c.in.thr=0;c.in.brk=0;c.in.steer=0;c.sm=false;c.boost=false;
  if(!wall){slideKick(c,(Math.random()-.5)*8*k,-vn*0.35);crashFX(c.x,0.4,c.z,c.vx,c.vz,0.5+0.4*k,c)}
  if(S.dmg&&G.mode!=='demo'){const f=Math.random()<0.5?0:1;hurt(c,'fw',f,0.5+0.5*k);if(k>0.45)hurt(c,'rw',0,0.3+0.4*k);const w=Math.random()*4|0;hurt(c,'sus',w,0.25+0.6*k);
   if(k>0.6&&c.m&&c.m.wheels[w]&&c.m.wheels[w].visible&&!c.dnf){spawnDebris(c.m.wheels[w],c,true);c.wOff=c.wOff||[];c.wOff[w]=1;c.m.wheels[w].visible=false;hurt(c,'sus',w,1)}}
@@ -3019,20 +3113,21 @@ function slideEnd(c){c.pose={r:c.slide.r,p:c.slide.p,y:c.slide.y};c.slide=null;c
 function camera(dt){
  if(G.studio&&G.showcase){studioCam(dt);return}
  if(G.showcase){showcaseCam(dt);return}
+ if(G.replay){if(P&&P.m)P.m.helmet.visible=P.m.helmet.userData.visor.visible=true;document.body.classList.remove('cockpit');if(G.replay.view===4&&G.cars[G.replay.focus]){rpFixCam(G.cars[G.replay.focus]);return}}
  if(!G.replay&&P&&G.intro&&!G.intro.camOff){introCam(dt);return}
  if(!G.replay&&P&&G.outro){outroCam(dt);return}
  if(!G.replay&&P&&!G.specC&&P.air&&!(P.air.rest&&P.air.t-P.air.restAt>2.2&&!P.dnf)){crashCam(dt);return}
  let c=(G.specC&&!G.replay&&G.cars.includes(G.specC))?G.specC:P;const RPc=G.replay;
  if(P&&P.autoPit&&!RPc){pitCam(P,dt);return}
- if(RPc){c=G.cars[RPc.focus];if(RPc.cam===0){G.demoView=1}}
+ if(RPc){c=G.cars[RPc.focus];if(RPc.view===0){G.demoView=1}}
  else if(G.mode==='demo'){G.demoT+=dt;if(G.demoT>9){G.demoT=0;G.demoI=(G.demoI+1)%G.cars.length;G.tvPt=null;G.camPos=null;G.demoView=(G.demoView+1)%3}c=G.cars[G.demoI]}
  if(!c)return;
  const sh=Math.sin(c.h),ch=Math.cos(c.h);
- if((G.mode==='demo'&&!RPc&&G.demoView===1)||(RPc&&RPc.cam===0)){
+ if((G.mode==='demo'&&!RPc&&G.demoView===1)||(RPc&&RPc.view===0)){
   if(!G.tvPt||((G.tvPt.i-c.idx+T.n)%T.n)>T.n/2||Math.hypot(G.tvPt.x-c.x,G.tvPt.z-c.z)>320){const i=(c.idx+Math.round(170/T.ds))%T.n,s=T.ks[i]>0?-1:1;G.tvPt={i,x:T.px[i]+T.nx[i]*s*(WALL+4),z:T.pz[i]+T.nz[i]*s*(WALL+4)}}
   cam.position.set(G.tvPt.x,5,G.tvPt.z);cam.lookAt(c.x,0.8,c.z);const dd=Math.hypot(c.x-G.tvPt.x,c.z-G.tvPt.z);cam.fov=clamp(2*Math.atan(9/dd)*57.3,8,60);cam.updateProjectionMatrix();
  }else{
-  const mode=RPc?[0,0,3,4][RPc.cam]:G.mode==='demo'?(G.demoView===2?3:0):(c!==P&&G.camMode===2?0:G.camMode);
+  const mode=RPc?[0,0,3,4][RPc.view]:G.mode==='demo'?(G.demoView===2?3:0):(c!==P&&G.camMode===2?0:G.camMode);
   // in a crash the chase camera keeps looking the way the car is travelling, instead of whipping round with every spin
   const sl=mode<2&&!RPc?c.slide:null;let yt=c.h;if(sl){G.camSoft=1;if(sl.cy==null)sl.cy=G.camYaw;if(c.v>4)sl.cy+=wrapA(Math.atan2(c.vx,c.vz)-sl.cy)*(1-Math.exp(-dt*1.6));yt=sl.cy}else if(G.camSoft>0)G.camSoft=mode<2?Math.max(0,G.camSoft-dt/1.1):0;
   const soft=G.camSoft||0,k=1-Math.exp(-dt*(mode>=2?30:6-3.5*soft));
@@ -3176,7 +3271,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(ra
  if(MP.room)mpTick(dt);
  tvTick(dt);brakeWarn(dt);rlUpd();
  if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T){acc+=dt;let n=0;while(acc>=STEP&&n<14){step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
- if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay;drawCars(fz?0:dt);camera(dt);if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(fz?0:dt);wxVisual(fz?0:dt);au.update();R.render(scene,cam);gfxWatch()}}
+ if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay,pd=G.replay?dt*G.replay.eff:fz?0:dt;drawCars(pd);camera(dt);if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(pd);wxVisual(fz?0:dt);au.update();R.render(scene,cam);gfxWatch()}}
 // If most of the picture is blown out (white, or yellow: red and green both at full) the graphics card is drawing something
 // wrong, so switch to simpler graphics, one step at a time. Good looks only slowly forgive bad ones, because the fault can flicker.
 const GW={n:0,bad:0,c:null};
@@ -3387,7 +3482,7 @@ function setBtns(list){$('resBtns').innerHTML=list.map(([a,l,p])=>`<button data-
 $('resBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
  if(a==='lobby'){$('results').classList.add('hide');setupSession('demo');mpOpen();return}
  if(a==='mprestart'){mpRestart();return}
- if(a==='again'||a==='next')startGame();else if(a==='menu')toMenu();else if(a==='replay')replayOpen();else if(a==='race'){prep();startRace(G.grid)}else if(a==='newseason'){store.set('champ',null);toMenu()}});
+ if(a==='again'||a==='next')startGame();else if(a==='menu')toMenu();else if(a==='highlights')hlOpen();else if(a==='race'){prep();startRace(G.grid)}else if(a==='newseason'){store.set('champ',null);toMenu()}});
 function finalOrder(){return G.cars.slice().sort((a,b)=>{if(a.dnf!==b.dnf)return a.dnf?1:-1;if(a.fin&&b.fin)return(a.fin+a.pen)-(b.fin+b.pen);if(a.fin)return -1;if(b.fin)return 1;return b.pf-a.pf})}
 function showResults(refresh){
  G.state='results';$('hud').classList.add('hide');$('touch').classList.add('hide');document.body.classList.remove('cine');$('fin').classList.add('hide');
@@ -3406,10 +3501,10 @@ function showResults(refresh){
    if(ch.round>=NR){const me=ds.findIndex(d=>d[0]==='You')+1;$('resT').textContent=me===1?'World Champion!':'Season complete — P'+me+' overall'}}
   if(!refresh&&!G.statsDone&&P&&G.mode==='race'){G.statsDone=true;const pf=profile();if(pf){const S2=pf.stats||(pf.stats={races:0,wins:0,podiums:0,poles:0,best:0});const pos=P.dnf?0:st.indexOf(P)+1;S2.races++;if(pos===1)S2.wins++;if(pos&&pos<=3)S2.podiums++;if(pos&&(!S2.best||pos<S2.best))S2.best=pos;store.set('profile',pf);renderDriver()}}
   $('resTbl').innerHTML=html;$('resTbl').classList.toggle('anim',!refresh);if(refresh)$('resTbl').querySelectorAll('.pod').forEach(e=>e.style.animation='none');
-  if(G.mp)setBtns(MP.host?[['mprestart','Restart race',1],['lobby','Back to lobby'],['replay','Watch replay']]:[['lobby','Back to lobby',1],['replay','Watch replay']]);else setBtns(champ?(champ[0].round>=NR?[['newseason','New season',1],['replay','Watch replay'],['menu','Lobby']]:[['next','Next round: '+TRACKS[champ[0].round%NR].name,1],['replay','Watch replay'],['menu','Lobby']]):[['again','Race again',1],['replay','Watch replay'],['menu','Lobby']]);
+  if(G.mp)setBtns(MP.host?[['mprestart','Restart race',1],['lobby','Back to lobby'],['highlights','Watch highlights']]:[['lobby','Back to lobby',1],['highlights','Watch highlights']]);else setBtns(champ?(champ[0].round>=NR?[['newseason','New season',1],['highlights','Watch highlights'],['menu','Lobby']]:[['next','Next round: '+TRACKS[champ[0].round%NR].name,1],['highlights','Watch highlights'],['menu','Lobby']]):[['again','Race again',1],['highlights','Watch highlights'],['menu','Lobby']]);
  }else{$('resT').textContent='Session complete';$('resS').textContent=TRACKS[S.track].name+' · personal best '+fmt(store.get('pb-'+S.track))+' · +'+earned.toLocaleString()+' credits';
   $('resTbl').innerHTML=G.lapList.length?'<table><thead><tr><th>Lap</th><th>Time</th><th></th></tr></thead><tbody>'+G.lapList.map((l,i)=>`<tr><td>${i+1}</td><td>${fmt(l.t)}</td><td>${l.valid?'':'Deleted'}</td></tr>`).join('')+'</tbody></table>':'<p>No completed laps.</p>';
-  setBtns([['again','Go again',1],['replay','Watch replay'],['menu','Lobby']])}
+  setBtns([['again','Go again',1],['highlights','Watch highlights'],['menu','Lobby']])}
  $('results').classList.remove('hide');
 }
 // ---------- TV cinematics ----------
@@ -3535,31 +3630,30 @@ function startGame(){rollConditions();prep();if(S.mode!=='tt'&&S.quali)startQual
 function startQuali(){setupSession('tt');G.quali=true;G.laps=S.laps;if(ghostCar){scene.remove(ghostCar.g);ghostCar=null}G.ghost=null;showHud();toast('QUALIFYING',(TODS[S.tod]||TODS.day).n+' · '+WXN[S.weather]+' · one flying lap sets your grid',2.6)}
 function startRace(grid){setupSession(S.mode==='tt'?'tt':'race',grid);G.champ=S.mode==='champ';showHud();introStart();
  if(S.mode==='tt')toast('TIME TRIAL',(TODS[S.tod]||TODS.day).n+' · '+(G.ghost?'beat your ghost':'set a lap time'),2);else if(S.weather!=='dry')radio(S.weather==='rain'?'Wet race. Careful on the throttle, spray is heavy.':'Changing conditions today. Rain is possible.')}
-function toMenu(){if(G.replay)replayClose();G.paused=false;['pause','results','hud','touch','rp'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');
+function toMenu(){hlClose();G.paused=false;['pause','results','hud','touch','rp'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');
  if(!T||T.def!==TRACKS[S.track])buildTrack(S.track);setupSession('demo');renderMenu()}
 function togglePause(){if(G.mode==='demo'||G.state==='results'||G.replay)return;setPause(!G.paused,null);if(G.mp)mpPauseSend(G.paused)}
 // by: null when you did it yourself, otherwise the name of the player who paused or resumed online
-function setPause(on,by){if(on===G.paused)return;if(!on&&G.replay)replayClose();G.paused=on;$('pause').classList.toggle('hide',!on);
+function setPause(on,by){if(on===G.paused)return;if(!on)hlClose();G.paused=on;$('pause').classList.toggle('hide',!on);
  $('bRestart').classList.toggle('hide',!!G.mp&&!MP.host);$('bRestart').textContent=G.mp?'Restart race for everyone':'Restart';
  $('bResume').textContent=G.mp?'Resume for everyone':'Resume';$('bQuit').textContent=G.mp?'Leave the race':'Quit to lobby';
  $('pauseH').textContent=G.mp?(by?'Paused by '+by:'You paused the race'):'Paused';
  if(on){$('pauseInfo').textContent=(G.mp?'The race is paused for everyone. Anyone can resume it. ':'')+TRACKS[S.track].name+' · camera: '+CAMS[G.camMode]+' · '+WXN[S.weather];if(au.ctx)au.ctx.suspend()}
  else{if(au.ctx)au.ctx.resume();if(G.mp)toast('RACE RESUMED',by?'by '+by:'',1.2)}}
 function mpPauseSend(on){MP.pz=(MP.pz||0)+1;mpPub({pz:[MP.pz,on?1:0,G.raceId]})}
-$('bResume').onclick=togglePause;$('bRestart').onclick=()=>{if(G.mp){G.paused=false;$('pause').classList.add('hide');if(au.ctx)au.ctx.resume();mpRestart()}else startGame()};$('bReplay').onclick=()=>{if(au.ctx)au.ctx.resume();replayOpen()};
+$('bResume').onclick=togglePause;$('bRestart').onclick=()=>{if(G.mp){G.paused=false;$('pause').classList.add('hide');if(au.ctx)au.ctx.resume();mpRestart()}else startGame()};$('bReplay').onclick=hlOpen;
 $('bQuit').onclick=()=>{if(G.mode==='tt'&&G.lapList.length&&!G.quali){G.paused=false;$('pause').classList.add('hide');showResults()}else toMenu()};
 $('go').onclick=startGame;$('bCam').onclick=cycleCam;$('bPause').onclick=togglePause;
 $('pitT').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();pickTyre(b.dataset.k)}});
 // replay controls
-$('rpPlay').onclick=()=>{const r=G.replay;if(r.t>=RP.fr.length-1)r.t=0;r.play=!r.play;rpLabels()};
-$('rpBack').onclick=()=>{G.replay.t=Math.max(0,G.replay.t-10*RP.hz);G.tvPt=null};
-$('rpFwd').onclick=()=>{G.replay.t=Math.min(RP.fr.length-1,G.replay.t+10*RP.hz);G.tvPt=null};
+$('rpPlay').onclick=()=>{const r=G.replay;r.play=!r.play;rpLabels()};
+$('rpPrev').onclick=()=>{const r=G.replay;if(HCL[r.i-1])replayGo(r.i-1)};$('rpNext').onclick=()=>{const r=G.replay;if(HCL[r.i+1])replayGo(r.i+1)};
 $('rpSpd').onclick=()=>{const L=[0.25,0.5,1,2],r=G.replay;r.spd=L[(L.indexOf(r.spd)+1)%4];rpLabels()};
-$('rpCam').onclick=()=>{G.replay.cam=(G.replay.cam+1)%4;G.tvPt=null;G.camPos=null;rpLabels()};
-const rpFocus=d=>{const r=G.replay;r.focus=(r.focus+G.cars.length+d)%G.cars.length;G.tvPt=null;G.camPos=null;rpLabels()};
-$('rpPrev').onclick=()=>rpFocus(-1);$('rpNext').onclick=()=>rpFocus(1);
-$('rpBar').addEventListener('input',e=>{G.replay.t=(+e.target.value/1000)*(RP.fr.length-1);G.tvPt=null});
-$('rpExit').onclick=()=>replayClose();
+$('rpCam').onclick=()=>{const r=G.replay;r.cam=(r.cam+1)%5;rpLabels()};
+$('rpBar').addEventListener('input',e=>{const r=G.replay;r.t=Math.min(0.995,+e.target.value/1000)*(r.clip.fr.length-1);r.jump=true;clearDebris()});
+$('rpExit').onclick=replayBack;
+$('hlAll').onclick=()=>replayOpen(0,true);$('hlX').onclick=hlClose;
+$('hlL').addEventListener('click',e=>{const b=e.target.closest('button');if(b)replayOpen(+b.dataset.i,false)});
 
 /* ---------- online multiplayer ----------
    One protocol, two transports: the Claude page's live room, or this game's own WebSocket server (server.js).
@@ -3616,7 +3710,7 @@ function mpPub(patch){if(!MP.room)return;MP.pub=Object.assign(MP.pub||{},patch);
 function mpStart(){if(!MP.room||!MP.host)return;rollConditions();const ps=MP.room.peers().filter(x=>x.p&&x.p.v),grid=ps.map(x=>x.peer).sort(()=>Math.random()-0.5);
  const race={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),tr:S.track,tod:S.tod,wx:S.weather,laps:S.laps,kind:S.mpKind==='casual'?'casual':'proper',game:'race',out:5.2+Math.random()*1.6,seed:(Math.random()*1e9)|0,grid,at:Date.now(),ai:mpAIPlan(grid)};
  mpPub({race});mpRace(race)}
-function mpRace(race){MP.pzSeen.clear();if(G.replay){G.replay=null;$('rp').classList.add('hide')}MP.raceId=race.id;S.track=race.tr;S.tod=race.tod;S.weather=race.wx;S.laps=race.laps;
+function mpRace(race){MP.pzSeen.clear();hlClose();MP.raceId=race.id;S.track=race.tr;S.tod=race.tod;S.weather=race.wx;S.laps=race.laps;
  au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();applyTOD(S.tod);if(!T||T.def!==TRACKS[S.track])buildTrack(S.track);
  setupSession('race',null,race);G.champ=false;$('mp').classList.add('hide');showHud();introStart();toast('ONLINE RACE',G.cars.length+' drivers · '+TRACKS[S.track].name,2)}
 function mpPeerInfo(id){const x=MP.room&&MP.room.peers().find(q=>q.peer===id);return x?x.p:null}
@@ -3776,8 +3870,8 @@ function tkReset(){G.tk={ovt:0,lost:0,clean:0,flipped:false,lapContact:false,lap
 function tkUpd(dt){const k=G.tk;if(!k||!P||G.mode!=='race'||G.state!=='race'||P.fin||P.dnf||P.ai)return;k.wetMax=Math.max(k.wetMax,G.wet||0);if(P.surf>=2)k.lapOff=true;
  k.acc+=dt;if(k.acc<0.25)return;k.acc=0;const st=standings(),me=st.indexOf(P),cur=new Map();st.forEach((c,i)=>cur.set(c,i));
  if(k.prev){const pm=k.prev.get(P);for(const [c,pi] of k.prev){if(c===P||!cur.has(c))continue;const ni=cur.get(c);const ok=!c.pit&&!c.inLane&&!c.dnf&&!c.air&&!(c.err&&c.err.k==='spin');
-   if(pi<pm&&ni>me&&ok){k.ovt++;if(rivalNow()===c.name)radio('You are ahead of your rival, '+fullName(c)+'!')}
-   else if(pi>pm&&ni<me&&!P.pit&&!P.inLane){k.lost++;if(rivalNow()===c.name)radio('Your rival '+fullName(c)+' has got past.')}}}
+   if(pi<pm&&ni>me&&ok){k.ovt++;hlPass(c,me+1);if(rivalNow()===c.name)radio('You are ahead of your rival, '+fullName(c)+'!')}
+   else if(pi>pm&&ni<me&&!P.pit&&!P.inLane){k.lost++;hlLost(c,me+1);if(rivalNow()===c.name)radio('Your rival '+fullName(c)+' has got past.')}}}
  k.prev=cur}
 function tkLap(valid){const k=G.tk;if(!k)return;if(valid&&!k.lapContact&&!k.lapOff)k.clean++;k.lapContact=false;k.lapOff=false}
 const dmgTot=c=>{const D=c.D;return D.fw[0]+D.fw[1]+D.rw+D.floor+D.sus.reduce((a,b)=>a+b,0)+D.pun.reduce((a,b)=>a+b,0)};
@@ -4011,7 +4105,7 @@ showResults=function(refresh){_showResults(refresh);if(refresh&&G.prog){placeRew
    s.bonusXP=G.event.id==='elim'?(s.pos===1?300:150):s.pos===1?250:120;s.bonusTxt=G.event.n+' event';
    if(G.event.id==='elim'){s.elim=!!P.elim;s.dnf=false;$('resT').textContent=s.pos===1?'Last car standing!':P.elim?'Eliminated — P'+s.pos:'Finished P'+s.pos;
     const st=finalOrder();$('resTbl').querySelectorAll('tbody tr').forEach((tr,i)=>{const c=st[i];if(c&&c.elim){const b=tr.querySelector('b.ps');if(b)b.textContent=i+1;const td=tr.children[2];if(td)td.innerHTML='Knocked out'}})}
-   $('resS').textContent=G.event.n+' · '+$('resS').textContent;setBtns([['again','Go again',1],['replay','Watch replay'],['menu','Lobby']])}
+   $('resS').textContent=G.event.n+' · '+$('resS').textContent;setBtns([['again','Go again',1],['highlights','Watch highlights'],['menu','Lobby']])}
   if(G.mp)s.ratingD=onlineRating(s);
   if(!G.prog)G.prog=progSession(s);
   if(G.career)careerAfterRace(s)}
@@ -4248,7 +4342,7 @@ function careerAfterRace(s){const c=careerGet();if(!c||c.round>=NR||G.careerDone
  $('resTbl').insertAdjacentHTML('beforeend',`<div class="crres">${lines.map(l=>`<div>${esc(l)}</div>`).join('')}</div><h3 class="sub">${seasonEnd?'Final standings — season '+c.season:'Drivers’ championship'}${mv?` · you are ${mv>0?'up':'down'} ${Math.abs(mv)}`:''}</h3><div class="two"><table><thead><tr><th>#</th><th>Driver</th><th>Pts</th></tr></thead><tbody>${ds.slice(0,10).map(([n,p],i)=>`<tr class="${n==='You'?'me':''}"><td>${i+1}</td><td>${esc(cName(n))}</td><td>${p}</td></tr>`).join('')}</tbody></table><table><thead><tr><th>#</th><th>Team</th><th>Pts</th></tr></thead><tbody>${ts.map(([n,p],i)=>`<tr class="${n===TEAMS[c.team].name?'me':''}"><td>${i+1}</td><td>${esc(n)}</td><td>${p}</td></tr>`).join('')}</tbody></table></div>
   <div class="cbat"><div><small>TEAMMATE BATTLE vs ${esc(cName(tm))}</small><b>Races ${c.h2h.r[0]}–${c.h2h.r[1]} · Qualifying ${c.h2h.q[0]}–${c.h2h.q[1]}</b></div><div><small>REPUTATION ${dRep>=0?'+':''}${dRep}</small><div class="xpbar sm"><i style="width:${c.rep}%"></i></div></div></div>${msgs.map(m=>`<div class="rwriv">${esc(m)} Open the career hub to answer.</div>`).join('')}`);
  if(seasonEnd)$('resT').textContent=seasonEnd.pos===1?'World champion!':'Season '+c.season+' complete — P'+seasonEnd.pos;
- const un=cUnread(c);setBtns([['chub','Career hub'+(un?' · '+un+' new message'+(un>1?'s':''):''),1]].concat(end?[]:[['cnext','Straight to '+trkS(c.cal[c.round%NR])]],[['replay','Watch replay']]))}
+ const un=cUnread(c);setBtns([['chub','Career hub'+(un?' · '+un+' new message'+(un>1?'s':''):''),1]].concat(end?[]:[['cnext','Straight to '+trkS(c.cal[c.round%NR])]],[['highlights','Watch highlights']]))}
 // your rival: whoever is closest to you on points and not in your team
 function cRival(c){const ds=cStand(c),y=ds.find(d=>d[0]==='You')[1],mate=cMate(c),l=ds.filter(d=>d[0]!=='You'&&d[0]!==mate).sort((a,b)=>Math.abs(a[1]-y)-Math.abs(b[1]-y)||(TALENT[b[0]]-TALENT[a[0]]));if(!l.length)return;c.riv={n:l[0][0],w:0,l:0,h:1};cNews(c,`One to watch: ${profName()} and ${cName(c.riv.n)} are close on points`)}
 // one more message between races, picked to fit how things are going
@@ -4890,7 +4984,7 @@ const _togglePauseS=togglePause;togglePause=function(){if(G.spectator){toast('WA
 function mpSpecWire(){$('mpLateWatch').onclick=mpWatch;$('specRoom').onclick=mpSpecLeave;$('specJoin').onclick=()=>{lateJoin();$('specJoin').textContent='Joining…';setTimeout(()=>{$('specJoin').textContent='Join race'},6000)};setInterval(mpSpecTick,600)}
 
 /* ===================== EVERYONE IN THE ROOM STARTS THE RACE, WHATEVER SCREEN THEY ARE ON ===================== */
-function mpPrepScreen(){try{if(G.photo)photoOff()}catch(e){}try{if(G.replay)replayClose()}catch(e){}
+function mpPrepScreen(){try{if(G.photo)photoOff()}catch(e){}try{hlClose()}catch(e){}
  try{if(!$('shop').classList.contains('hide'))closeShop()}catch(e){}
  ['setPg','hub','modeInfo','prof','results','pause','crashBar','menu'].forEach(id=>{const el=$(id);if(el)el.classList.add('hide')});
  if(!$('welcome').classList.contains('hide')){$('welcome').classList.add('hide');store.set('welcomed',1)}
@@ -5003,7 +5097,7 @@ function arenaSpot(avoid,minD){for(let k=0;k<80;k++){const a=Math.random()*Math.
   if(ARENA.obs.some(([ox,oz,or])=>Math.hypot(x-ox,z-oz)<or+5))continue;if(avoid&&Math.hypot(x-avoid.x,z-avoid.z)<(minD||45)&&k<70)continue;return{x,z,h:Math.atan2(-x,-z)}}return{x:30,z:30,h:0}}
 function carPlace(c,p){c.x=p.x;c.z=p.z;c.h=p.h;c.vx=c.vz=0;c.v=c.vf=0;c.steer=0;c.surf=0;c.sm=false;c.boost=false;c.air=null;c.pit=null;c.inLane=false;c.inCx=false}
 // ---- start ----
-function tagStart(cfg){const solo=!cfg.mp;if(G.replay)try{replayClose()}catch(e){}
+function tagStart(cfg){const solo=!cfg.mp;try{hlClose()}catch(e){}
  S.weather='dry';S.tod='night';applyTOD('night');au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();
  const keepLaps=S.laps;S.laps=99;setupSession('race',null,cfg.mp||undefined);S.laps=keepLaps;
  if(solo){const keep=[P].concat(G.cars.filter(c=>c!==P).slice(0,cfg.bots|0));G.cars.filter(c=>!keep.includes(c)).forEach(c=>{if(c.m&&c.m.g)scene.remove(c.m.g)});G.cars=keep}
@@ -6038,7 +6132,7 @@ function hAtRaw(x,z){const was=HU.hOn.value;HU.hOn.value=1;const h=hAt(x,z);HU.h
 // cars on the bridge deck ride at deck height (the hills shader would put them on the ground under it)
 function bridgeLift(c){if(!HU.hOn.value||!T.bridge||!c||c.idx==null)return 0;const i=((c.idx|0)%T.n+T.n)%T.n;return BRi(i)?Math.max(0,T.py[i]-hAt(c.x,c.z)):0}
 {const _dc=drawCars;drawCars=function(dt){_dc(dt);if(!T.bridge||!HU.hOn.value)return;for(const c of G.cars){if(!c.m)continue;const l=bridgeLift(c);if(l)c.m.g.position.y+=l}}}
-{const _cm2=camera;camera=function(dt){_cm2(dt);if(!T.bridge||!HU.hOn.value)return;const f=(G.spec&&G.specC)||P,l=bridgeLift(f);if(!l){bridgeCamUnder(f);return}const p=cam.position;if(Math.hypot(p.x-f.x,p.z-f.z)>70)return;
+{const _cm2=camera;camera=function(dt){_cm2(dt);if(!T.bridge||!HU.hOn.value)return;const f=G.replay?G.cars[G.replay.focus]:(G.spec&&G.specC)||P,l=bridgeLift(f);if(!l){bridgeCamUnder(f);return}const p=cam.position;if(Math.hypot(p.x-f.x,p.z-f.z)>70)return;
   const v=new THREE.Vector3();cam.getWorldDirection(v);const t=20;p.y+=l;cam.lookAt(p.x+v.x*t,p.y+v.y*t,p.z+v.z*t)}}
 function bridgeCamUnder(f){if(!f||f.idx==null)return;const B=T.bridge,n=T.n;let d=Math.abs((f.idx|0)-B.lo);d=Math.min(d,n-d);if(d>40)return;
  const p=cam.position;let best=-1,bd=1e9;for(let k=-B.span;k<=B.span;k++){const i=(B.up+k+n)%n,e=Math.hypot(p.x-T.px[i],p.z-T.pz[i]);if(e<bd){bd=e;best=i}}
@@ -6055,7 +6149,7 @@ if(NOHILLS)addEventListener('load',()=>{const d=document.createElement('div');d.
 // Held sideways in portrait, a message asks to turn the phone.
 function isPhone(){return document.body.classList.contains('touch')&&Math.min(innerWidth,innerHeight)<=520}
 function phoneTick(){const on=isPhone(),b=document.body;if(b.classList.contains('phone')!==on)b.classList.toggle('phone',on);
- const racing=!$('hud').classList.contains('hide')&&!G.replay,port=on&&innerHeight>innerWidth&&racing;let r=$('rotHint');
+ const racing=!$('hud').classList.contains('hide')&&!G.replay&&!hlShown(),port=on&&innerHeight>innerWidth&&racing;let r=$('rotHint');
  if(port&&!r){r=document.createElement('div');r.id='rotHint';r.innerHTML='<b>📱↻</b><span>Turn your phone sideways to race</span>';document.body.appendChild(r)}
  if(r)r.classList.toggle('hide',!port)}
 {const _hl=hudLayout;hudLayout=function(){phoneTick();_hl()}}
@@ -6510,7 +6604,8 @@ function cbFill(cm){if(T&&T.tyreP)for(const e of T.tyreP){const b=e.hi.boundingS
 // the shadow shapes only exist while the shadows are being drawn
 {const sm=R.shadowMap,_sr=sm.render;sm.render=function(l,s,c){if(s!==scene||!sun.castShadow)return _sr.call(this,l,s,c);const far=AQ.sc&&T&&T.group&&T.group.visible;for(const b of CB.sh.values())b.m.visible=b.n>0;if(far)T.group.visible=false;
   try{return _sr.call(this,l,s,c)}finally{for(const b of CB.sh.values())b.m.visible=false;if(far)T.group.visible=true}}}
-{const _rr=R.render.bind(R);R.render=function(sc,c){if(sc!==scene)return _rr(sc,c);try{cbFill(c);sc.autoUpdate=false}catch(e){if(!CB.err){CB.err=e;console.warn('batch',e)}}try{return _rr(sc,c)}finally{sc.autoUpdate=true}}}
+{const _rr=R.render.bind(R);R.render=function(sc,c){if(sc!==scene)return _rr(sc,c);try{cbFill(c);sc.autoUpdate=false}catch(e){if(!CB.err){CB.err=e;console.warn('batch',e)}}// a car that is skipped has parts still standing where it was last seen, so its lights would float there
+ const H=CB.list.filter(x=>x.m.g.off&&x.m.g.visible);for(const x of H)x.m.g.visible=false;try{return _rr(sc,c)}finally{sc.autoUpdate=true;for(const x of H)x.m.g.visible=true}}}
 
 // ---- 3. FPS counter (Settings) ----
 const FPSC={n:0,t:0,worst:0};
