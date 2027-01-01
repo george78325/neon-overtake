@@ -73,6 +73,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #playBtn{position:relative;min-height:68px;padding:0 46px;border:0;border-radius:3px;background:var(--red);font:700 28px/1 "Titillium Web",sans-serif;letter-spacing:.02em;box-shadow:0 0 0 0 rgba(225,6,0,.6);animation:pulse 1.8s infinite}
 #playBtn:hover{filter:brightness(1.12)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(225,6,0,.55)}70%{box-shadow:0 0 0 22px rgba(225,6,0,0)}100%{box-shadow:0 0 0 0 rgba(225,6,0,0)}}
+@media (hover:none) and (pointer:coarse){.sp-hint .kb{display:none}}
 .sp-hint{margin-top:14px;color:var(--muted);font-size:14px}
 .sp-dest{position:absolute;right:5vw;bottom:5vh;text-align:right;font-weight:700;color:#fff;text-shadow:0 2px 12px #000}
 .sp-dest small{display:block;color:#ffb020;font-size:13px}
@@ -82,7 +83,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <h1 class="sp-title">OVER<span>TAKE</span></h1>
  <p class="sp-tag">Race 20 rivals on ten real circuits, from Monaco to Suzuka.</p>
  <button id="playBtn">Play</button><button id="instBtn" class="inst hide" title="Install Overtake as an app">Install app</button>
- <div class="sp-hint">Press Enter to start</div>
+ <div class="sp-hint"><span class="kb">Press Enter to start</span></div>
 </div><div class="sp-dest"><span id="spDest"></span></div></div>
 <div id="load"><div style="text-align:center"><b>OVER<span>TAKE</span></b><div id="loadTxt" style="color:var(--muted);margin-top:10px">Loading the 3D engine…</div></div></div>
 
@@ -3585,6 +3586,21 @@ function slideUpd(c,dt){const s=c.slide;s.t+=dt;s.hitT-=dt;const ox=c.x,oz=c.z,s
  if(s.t>8)slideEnd(c)}
 function slideEnd(c){c.pose={r:c.slide.r,p:c.slide.p,y:c.slide.y};c.slide=null;c.slip=0;if(c===P&&!G.outro&&!G.pitCam)document.body.classList.remove('cine')}
 const camLag=k=>1/60/(Math.exp(k/60)-1); // how far behind, in seconds, the camera trails at 60 pictures a second
+// Lobby: aim at the middle of the part of the screen the panel leaves free, so the cars aren't hidden behind it
+let lobOff=0;
+function lobbyView(){if(G.studio||G.showcase){lobOff=0;return}const W=innerWidth,H=innerHeight,on=G.mode==='demo'&&!G.replay&&!$('menu').classList.contains('hide'),el=on&&$('menu').querySelector('.pn'),pw=el?el.offsetWidth:0,want=pw&&pw<W*0.85?pw:0;
+ if(want)cam.setViewOffset(W,H,-want/2,0,W,H);else if(lobOff)cam.clearViewOffset();lobOff=want}
+// point the camera at something and remember where that is: on a hilly track both ends get lifted by different amounts afterwards
+// Trackside TV camera: of a few places ahead of the car, on both sides, the one that sees most of its run without a barrier, a building or a hill in between
+function tvSpot(c){const n=T.n,hill=typeof hOnNow==='function'&&hOnNow(),H=(x,z)=>hill?hAt(x,z):0;let best=null,bs=-1;
+ for(const far of[170,130,95])for(const sd of[1,-1]){const fn=Math.round(far/T.ds),i=(c.idx+fn)%n,s=(T.ks[i]>0?-1:1)*sd,x=T.px[i]+T.nx[i]*s*(WALL+4),z=T.pz[i]+T.nz[i]*s*(WALL+4),y=H(x,z)+7.5;let sc=far/1000+(sd>0?.05:0);
+  for(let a=0;a<7;a++){const j=(c.idx+Math.round(fn*a/7))%n,tx=T.px[j],tz=T.pz[j],ty=H(tx,tz)+1;let ok=true;
+   for(let u=1;u<10&&ok;u++){const f=u/10,qx=x+(tx-x)*f,qz=z+(tz-z)*f;let d=1e9;for(let k=-20;k<=fn+20;k+=2){const m=(c.idx+k+n)%n,e=(T.px[m]-qx)**2+(T.pz[m]-qz)**2;if(e<d)d=e}
+    if(d>(WALL+4.5)**2||H(qx,qz)+.6>y+(ty-y)*f)ok=false}
+   if(ok)sc++}
+  if(sc>bs){bs=sc;best={i,x,z}}}
+ return best}
+let camAim=null;function aimCam(x,y,z){cam.lookAt(x,y,z);camAim=[x,y,z]}
 function camera(dt){
  if(G.studio&&G.showcase){studioCam(dt);return}
  if(G.showcase){showcaseCam(dt);return}
@@ -3599,8 +3615,8 @@ function camera(dt){
  if(!c)return;
  const sh=Math.sin(c.h),ch=Math.cos(c.h);
  if((G.mode==='demo'&&!RPc&&G.demoView===1&&!inTunnel(c))||(RPc&&RPc.view===0)){
-  if(!G.tvPt||((G.tvPt.i-c.idx+T.n)%T.n)>T.n/2||Math.hypot(G.tvPt.x-c.x,G.tvPt.z-c.z)>320){const i=(c.idx+Math.round(170/T.ds))%T.n,s=T.ks[i]>0?-1:1;G.tvPt={i,x:T.px[i]+T.nx[i]*s*(WALL+4),z:T.pz[i]+T.nz[i]*s*(WALL+4)}}
-  cam.position.set(G.tvPt.x,5,G.tvPt.z);cam.lookAt(c.x,0.8,c.z);const dd=Math.hypot(c.x-G.tvPt.x,c.z-G.tvPt.z);cam.fov=clamp(2*Math.atan(9/dd)*57.3,8,60);cam.updateProjectionMatrix();
+  if(!G.tvPt||((G.tvPt.i-c.idx+T.n)%T.n)>T.n/2||Math.hypot(G.tvPt.x-c.x,G.tvPt.z-c.z)>320){G.tvPt=tvSpot(c)}
+  cam.position.set(G.tvPt.x,7.5,G.tvPt.z);aimCam(c.x,0.8,c.z);const dd=Math.hypot(c.x-G.tvPt.x,c.z-G.tvPt.z);cam.fov=clamp(2*Math.atan(9/dd)*57.3,8,60);cam.updateProjectionMatrix();
  }else{
   const mode=RPc?[0,0,3,4][RPc.view]:G.mode==='demo'?(G.demoView===2&&!inTunnel(c)?3:0):(c!==P&&G.camMode===2?0:G.camMode);
   // in a crash the chase camera keeps looking the way the car is travelling, instead of whipping round with every spin
@@ -3633,12 +3649,12 @@ function camera(dt){
 
 // TV-style pit cameras: trackside shots along the pit lane, then a slow orbit while the crew works
 function pitCam(c,dt){const ps=T.pitSide,sh=Math.sin(c.h),ch=Math.cos(c.h);let fov;
- if(c.pit){G.pitCam=null;const a=(G.pitOrbit=(G.pitOrbit||0)+dt*0.35);cam.position.set(c.x+Math.cos(a)*7.5,2.6+Math.sin(a*0.7)*0.6,c.z+Math.sin(a)*7.5);cam.lookAt(c.x,0.55,c.z);fov=48}
+ if(c.pit){G.pitCam=null;const a=(G.pitOrbit=(G.pitOrbit||0)+dt*0.35);cam.position.set(c.x+Math.cos(a)*7.5,2.6+Math.sin(a*0.7)*0.6,c.z+Math.sin(a)*7.5);aimCam(c.x,0.55,c.z);fov=48}
  else{const d=relD(c.idx);let k=G.pitCam;
   if(!k||((k.d-d)<-12)||((k.d-d)>140)){const nd=d+Math.min(70,10+c.v*2.6),i=(Math.round(nd/T.ds)+T.n)%T.n,pp=pitPath(nd);let lat,hgt=4.5;
    if(pp==null)lat=WALL+4;else if(inLaneZone(nd)){const alt=(G.pitShot=(G.pitShot||0)+1)%2;lat=alt?PIT.OUT-0.6:PIT.WALLP-2.5;hgt=alt?3.2:5.5}else lat=pitHi(nd)+5;
    k=G.pitCam={d:nd,x:T.px[i]+T.nx[i]*lat*ps,z:T.pz[i]+T.nz[i]*lat*ps,y:hgt}}
-  cam.position.set(k.x,k.y,k.z);cam.lookAt(c.x+sh*2,0.6,c.z+ch*2);const dd=Math.hypot(c.x-k.x,c.z-k.z);fov=clamp(2*Math.atan(6/dd)*57.3,10,55)}
+  cam.position.set(k.x,k.y,k.z);aimCam(c.x+sh*2,0.6,c.z+ch*2);const dd=Math.hypot(c.x-k.x,c.z-k.z);fov=clamp(2*Math.atan(6/dd)*57.3,10,55)}
  cam.fov+=(fov-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();if(P&&P.m)(P.m.helmet.visible=true,P.m.helmet.userData.visor.visible=true);
  sun.position.set(c.x+SUNDIR.x*200,SUNDIR.y*200,c.z+SUNDIR.z*200);sun.target.position.set(c.x,0,c.z)}
 // pit crew choreography: walk out when their car is coming, jack up, wheels off and on, jack down, release
@@ -3782,7 +3798,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(ra
  if(MP.room)mpTick(dt);
  tvTick(dt);brakeWarn(dt);rlUpd();
  if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T){acc+=dt;let n=0;while(acc>=STEP&&n<14){if(acc<STEP*2||n===13)ipSnap();step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
- if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay,pd=G.replay?dt*G.replay.eff:fz?0:dt;if(!G.replay)ipOn(acc/STEP);drawCars(pd);camera(dt);if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(pd);wxVisual(fz?0:dt);au.update();R.render(scene,cam);ipOff();gfxWatch()}}
+ if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay,pd=G.replay?dt*G.replay.eff:fz?0:dt;if(!G.replay)ipOn(acc/STEP);drawCars(pd);camera(dt);lobbyView();if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(pd);wxVisual(fz?0:dt);au.update();R.render(scene,cam);ipOff();gfxWatch()}}
 // If most of the picture is blown out (white, or yellow: red and green both at full) the graphics card is drawing something
 // wrong, so switch to simpler graphics, one step at a time. Good looks only slowly forgive bad ones, because the fault can flicker.
 const GW={n:0,bad:0,c:null};
@@ -4041,12 +4057,12 @@ function introCam(dt){const I=G.intro;if(I.ct==null||Math.abs(I.ct-I.t)>0.2)I.ct
  if(shot!==I.shot){I.shot=shot;if(shot>0)tvFlash();$('tvTitle').classList.toggle('hide',shot!==0);if(shot===0||shot===3)$('tvL3').classList.add('hide');I.l3=-1}
  const g0=gridPos(0),gN=gridPos(N-1);let fov=50;
  if(shot===0){const u=t/3.6,e=u*u*(3-2*u),cx=(g0.x+gN.x)/2,cz=(g0.z+gN.z)/2,a=Math.atan2(T.nx[g0.i],T.nz[g0.i])+1.1-e*1.2,rr=170-e*60;
-  cam.position.set(cx+Math.sin(a)*rr,80-e*42,cz+Math.cos(a)*rr);cam.lookAt(cx,0,cz);fov=46}
+  cam.position.set(cx+Math.sin(a)*rr,80-e*42,cz+Math.cos(a)*rr);aimCam(cx,0,cz);fov=46}
  else if(shot===1){const u=clamp((t-3.6)/3.2,0,1),e=u*(0.85+0.15*u),len=(N-1)*8+8,back=10+len-e*(len+2),q=trackAt(-back),lat=-7.4,a=trackAt(-back+8);
-  cam.position.set(q.x+q.nx*lat,1.15,q.z+q.nz*lat);cam.lookAt(a.x+a.nx*0.5,0.75,a.z+a.nz*0.5);fov=55;
+  cam.position.set(q.x+q.nx*lat,1.15,q.z+q.nz*lat);aimCam(a.x+a.nx*0.5,0.75,a.z+a.nz*0.5);fov=55;
   let best=0,bd=1e9;G.cars.forEach((c,k)=>{const dx=c.x-cam.position.x,dz=c.z-cam.position.z,fwd=dx*q.tx+dz*q.tz,d=Math.hypot(dx,dz);if(fwd>-1&&d<bd){bd=d;best=k}});tvL3(best)}
  else if(shot===2){const u=clamp((t-6.8)/2.1,0,1),q=trackAt(36-u*8),j=gridPos(Math.min(N-1,6)).i;
-  cam.position.set(q.x+q.nx*1.2,0.75,q.z+q.nz*1.2);cam.lookAt(T.px[j],0.6,T.pz[j]);fov=20-u*3;tvL3(G.cars.indexOf(P),fullName(P))}
+  cam.position.set(q.x+q.nx*1.2,0.75,q.z+q.nz*1.2);aimCam(T.px[j],0.6,T.pz[j]);fov=20-u*3;tvL3(G.cars.indexOf(P),fullName(P))}
  else{const u=clamp((t-8.9)/(I.dur-8.9),0,1),e=u*u*(3-2*u),sh=Math.sin(P.h),ch=Math.cos(P.h),bk=28-e*21.4,hg=12-e*10;
   cam.position.set(P.x-sh*bk,hg,P.z-ch*bk);cam.lookAt(P.x+sh*4*e,0.9*e,P.z+ch*4*e);fov=60;G.camYaw=P.h}
  cam.fov=fov;cam.updateProjectionMatrix();if(P.m)(P.m.helmet.visible=true,P.m.helmet.userData.visor.visible=true);
@@ -4095,7 +4111,7 @@ function wheelDisplay(c){const now=performance.now();if(now-wdT<70||!c.m.scr)ret
  const oa=c.ovtOK&&c.ovtE>0;if(c.ovtOn)box(202,128,118,32,'#ffb020');tx(c.ovtOn?'OVERTAKE '+c.ovtE.toFixed(1):'OVERTAKE',261,149,c.ovtOn?14:17,c.ovtOn?'#2a1a00':oa?'#ffb020':'#80858f');
  wdTex.needsUpdate=true}
 function crashCam(dt){const A=P.air;if(!A.cam){const sh=Math.sin(P.h),ch=Math.cos(P.h),sd=Math.random()<.5?-1:1;A.cam={x:P.x+P.vx*0.9+ch*14*sd,z:P.z+P.vz*0.9-sh*14*sd}}
- cam.position.set(A.cam.x,2.6,A.cam.z);cam.lookAt(P.x,0.6+A.y*0.7,P.z);const dd=Math.hypot(P.x-A.cam.x,P.z-A.cam.z);cam.fov=clamp(2*Math.atan(9/dd)*57.3,18,60);cam.updateProjectionMatrix();
+ cam.position.set(A.cam.x,2.6,A.cam.z);aimCam(P.x,0.6+A.y*0.7,P.z);const dd=Math.hypot(P.x-A.cam.x,P.z-A.cam.z);cam.fov=clamp(2*Math.atan(9/dd)*57.3,18,60);cam.updateProjectionMatrix();
  if(P.m)(P.m.helmet.visible=true,P.m.helmet.userData.visor.visible=true);sun.position.set(P.x+SUNDIR.x*200,SUNDIR.y*200,P.z+SUNDIR.z*200);sun.target.position.set(P.x,0,P.z)}
 function outroStart(){const pos=G.order.length;G.outro={t:0,shot:-1,pos};document.body.classList.add('cine');
  const b=$('finP');b.textContent=pos===1?'WINNER':'P'+pos;b.className=pos===1?'gold':'';
@@ -4106,9 +4122,9 @@ function outroStart(){const pos=G.order.length;G.outro={t:0,shot:-1,pos};documen
 function outroCam(dt){const O=G.outro,t=O.t,c=P,shot=t<2.8?0:t<6?1:2;
  if(shot!==O.shot){O.shot=shot;if(shot>0)tvFlash();if(shot===0){const i=(c.idx+Math.round(60/T.ds))%T.n,sd=T.ks[i]>0?-1:1;O.pt={x:T.px[i]+T.nx[i]*sd*(HW+5),z:T.pz[i]+T.nz[i]*sd*(HW+5)}}}
  let fov=50;const sh=Math.sin(c.h),ch=Math.cos(c.h);
- if(shot===0){cam.position.set(O.pt.x,1.7,O.pt.z);cam.lookAt(c.x,0.7,c.z);const dd=Math.hypot(c.x-O.pt.x,c.z-O.pt.z);fov=clamp(2*Math.atan(7/dd)*57.3,10,55)}
- else if(shot===1){const a=c.h+2.2+(t-2.8)*0.5;cam.position.set(c.x+Math.sin(a)*8.5,1.8,c.z+Math.cos(a)*8.5);cam.lookAt(c.x,0.6,c.z);fov=46}
- else{const u=Math.min(1,(t-6)/7),e=u*u*(3-2*u);cam.position.set(c.x-sh*(14+e*22)+ch*7,6+e*26,c.z-ch*(14+e*22)-sh*7);cam.lookAt(c.x+sh*10,0,c.z+ch*10);fov=50}
+ if(shot===0){cam.position.set(O.pt.x,1.7,O.pt.z);aimCam(c.x,0.7,c.z);const dd=Math.hypot(c.x-O.pt.x,c.z-O.pt.z);fov=clamp(2*Math.atan(7/dd)*57.3,10,55)}
+ else if(shot===1){const a=c.h+2.2+(t-2.8)*0.5;cam.position.set(c.x+Math.sin(a)*8.5,1.8,c.z+Math.cos(a)*8.5);aimCam(c.x,0.6,c.z);fov=46}
+ else{const u=Math.min(1,(t-6)/7),e=u*u*(3-2*u);cam.position.set(c.x-sh*(14+e*22)+ch*7,6+e*26,c.z-ch*(14+e*22)-sh*7);aimCam(c.x+sh*10,0,c.z+ch*10);fov=50}
  cam.fov+=(fov-cam.fov)*(O.shot===shot&&t>0.05?Math.min(1,dt*8):1);cam.updateProjectionMatrix();if(P.m)(P.m.helmet.visible=true,P.m.helmet.userData.visor.visible=true);
  sun.position.set(c.x+SUNDIR.x*200,SUNDIR.y*200,c.z+SUNDIR.z*200);sun.target.position.set(c.x,0,c.z)}
 let tvAcc=0;
@@ -5254,7 +5270,7 @@ function lobbyTick(){if(!lobbyAlive())return;const me=LOB.r.myId(),now=Date.now(
  frMatch();for(const x of lobbyPeers()){if(!isFriend(x.p.pid))continue;const inv=Array.isArray(x.p.inv)?x.p.inv:[];for(const i of inv){if(!i||i.to!==me||!/^[a-z0-9]{3,6}$/.test(String(i.code)))continue;const key=x.peer+':'+String(i.id).slice(0,8);
    if(!LOB.seen.has(key)){LOB.seen.set(key,now);if(!G.mp&&MP.code!==i.code)invitePop(x.p.nm||'A friend',i.code,key)}}}
  for(const [k,t] of LOB.seen)if(now-t>180000)LOB.seen.delete(k);
- const n=lobbyPeers().filter(x=>isFriend(x.p.pid)).length,b=$('mpOpen');if(b){const t='● Online'+(n?' · '+n:'');if(b.textContent!==t)b.textContent=t}
+ const n=lobbyPeers().filter(x=>isFriend(x.p.pid)).length,b=$('mpOpen');if(b){const t='Online'+(n?' · '+n:'');if(b.textContent!==t)b.textContent=t}
  if(!$('mp').classList.contains('hide'))onlineRender()}
 function lobbyWire(){$('mpOnline').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.oinv)invitePeer(b.dataset.oinv);else if(b.dataset.ojoin)acceptInvite(b.dataset.ojoin);else if(b.dataset.frdel){if(b.dataset.sure){friendRemove(b.dataset.frdel)}else{b.dataset.sure=1;b.textContent='Remove?';b.classList.add('warn');setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='✕';b.classList.remove('warn')}},3000)}}});
  frWire();
@@ -6686,8 +6702,8 @@ function tunnelTex(){if(tunnelTex.t)return tunnelTex.t;const w=ctex(512,512,(g,W
  c=ctex(512,256,(g,W,H)=>{const d=g.createLinearGradient(0,0,W,0);d.addColorStop(0,'#3b352b');d.addColorStop(.5,'#8e7f62');d.addColorStop(1,'#3b352b');g.fillStyle=d;g.fillRect(0,0,W,H);g.fillStyle='rgba(18,15,11,.5)';for(let y=0;y<H;y+=64)g.fillRect(0,y,W,12);g.fillStyle='rgba(14,12,9,.6)';for(const x of[96,404])g.fillRect(x,0,12,H);speck(g,W,H,1500,['rgba(10,8,5,.2)','rgba(255,240,210,.07)'],3)},true);
  w.shared=c.shared=true;return tunnelTex.t=[w,c]}
 // camera, sun: ride the hills. The camera is lifted by the ground under it, and re-aimed at the lifted target.
-{const _cm=camera,v=new THREE.Vector3();camera=function(dt){_cm(dt);HU.hOn.value=hOnNow()?1:0;if(!HU.hOn.value)return;
-  const c=cam,p=c.position;c.getWorldDirection(v);const t=v.y<-0.02?Math.min(500,Math.max(2,(p.y-0.8)/-v.y)):30,ax=p.x+v.x*t,ay=p.y+v.y*t,az=p.z+v.z*t,Ha=hAt(ax,az);
+{const _cm=camera,v=new THREE.Vector3();camera=function(dt){camAim=null;_cm(dt);HU.hOn.value=hOnNow()?1:0;if(!HU.hOn.value)return;
+  const c=cam,p=c.position;c.getWorldDirection(v);const t=v.y<-0.02?Math.min(500,Math.max(2,(p.y-0.8)/-v.y)):30,[ax,ay,az]=camAim||[p.x+v.x*t,p.y+v.y*t,p.z+v.z*t],Ha=hAt(ax,az);
   p.y+=hAt(p.x,p.z);const floor=hAt(p.x,p.z)+(G.camMode===2?0.6:0.9);if(p.y<floor)p.y=floor;c.lookAt(ax,ay+Ha,az);
   if(sun&&sun.target){const hs=hAt(sun.target.position.x,sun.target.position.z);sun.position.y+=hs;sun.target.position.y+=hs;sun.target.updateMatrixWorld()}}}
 {const _cl=camera;camera=function(dt){_cl(dt);if(G.camRl&&!G.replay&&!G.spec&&!G.intro&&!G.outro&&!G.pitCam&&!G.studio&&G.mode!=='demo'&&G.state==='race')cam.rotateZ(G.camRl*(G.camMode===2?0.035:0.022))}}
