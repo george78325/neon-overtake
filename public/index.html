@@ -1254,7 +1254,7 @@ const texNoise=(()=>{const hash2=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imu
  fb=(x,y,p,o,sd)=>{let s=0,a=.5,t=0;for(let i=0;i<o;i++){s+=a*pn(x*p/n,y*p/n,p,sd+i);t+=a;p*=2;a*=.55}return s/t};
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,st=v=>Math.max(0,Math.min(255,((v-.5)*1.7+.5)*255));d[k]=st(fb(x,y,4,5,1));d[k+1]=st(fb(x,y,12,4,11));d[k+2]=hash2(x+991,y+17)*255;d[k+3]=255}
  const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;t.shared=true;return t})();
-const NU={uNt:{value:0},uCam:{value:new THREE.Vector3()},uT:{value:0},uHQ:{value:1},tN:{value:texNoise},uWet:{value:0},uSpd:{value:0},uSkyR:{value:new THREE.Color()}};
+const NU={uNt:{value:0},uCam:{value:new THREE.Vector3()},uT:{value:0},uHQ:{value:1},tN:{value:texNoise},uWet:{value:0},uDry:{value:0},uSpd:{value:0},uSkyR:{value:new THREE.Color()}};
 // Ground surfaces are shaded by where they are in the world, not by stretched texture strips, so they never streak or visibly repeat
 const NATG={
  road:`vec2 w=vWp.xz;vec3 a=NT(w*.31),b=a;if(uHQ>.5&&uSpd<.3)b=NT(w.yx*.87+.3);float m=N(w*.021).r,k=N(w*.13).g,u=vUv.x;c=mix(a,b,.45);
@@ -1263,7 +1263,8 @@ const NATG={
   float sy=vUv.y*.045+.5,sf=fract(sy),sh_=fract(sin(floor(sy)*78.23)*437.5);c*=.9+.2*sh_;c*=1.-.3*(1.-smoothstep(.0,.0016,min(sf,1.-sf)))*(1.-smoothstep(20.,110.,vD));
   float g_=(u-.5)/.27;g_=exp(-g_*g_);c*=1.12-.27*g_;c=mix(c,c*vec3(1.12,1.06,.94)*1.1,smoothstep(.40,.5,abs(u-.5)));
   float far=(1.-smoothstep(30.,170.,vD));c*=1.-.42*far*(1.-smoothstep(.0009,.0024,abs(u-.5)))-.25*far*(1.-smoothstep(.0007,.002,abs(abs(u-.5)-.25)));
-  float pd=0.;if(uWet>.3)pd=smoothstep(.40,.80,N(w*.034+.2).r*.6+N(w*.11).g*.4+.06*g_)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(.87,.36,uWet);rg=mix(rg,.07,pd);`,
+  float uw=uWet,pd=0.;if(uDry>.01&&vOf>.001){float d_=(u-vOf)*19.+(k-.5)*.9;uw*=1.-uDry*.85*exp(-d_*d_*.33);}
+  if(uw>.3)pd=smoothstep(.40,.80,N(w*.034+.2).r*.6+N(w*.11).g*.4+.06*g_)*smoothstep(.35,.85,uw);c*=mix(1.,.5,uw);rg=mix(.87,.36,uw);rg=mix(rg,.07,pd);`,
  tar:`vec2 w=vWp.xz;c=NT(w*.31);if(uSpd<.3)c=mix(c,NT(w.yx*.87),.45); if(uHQ>.5&&uSpd>.02){float sb=uSpd*(1.-smoothstep(18.,85.,vD)),st=N(vec2(vUv.x*1.3,vUv.y*.011)).b*.5+N(vec2(vUv.x*.7,vUv.y*.017+.4)).g*.5;c=mix(c,vec3(.0685,.0672,.0665)*(.74+.5*st)*1.,sb);}c*=(.95+.4*N(w*.021).r)*(.9+.3*N(w*.13).g)*vec3(1.08,1.05,1.);float pd=0.;if(uWet>.3)pd=smoothstep(.5,.62,N(w*.034+.2).r*.6+N(w*.11).g*.4)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(mix(.92,.5,uWet),.08,pd);
   #ifdef VERGE
   if(uHQ>.5){float e_=min(vUv.x,1.-vUv.x),n_=N(w*.9).g,q_=n_*.11+N(w*.23).g*.07-.045,f_=smoothstep(q_-.012,q_+.02,e_);c=mix(vec3(.062,.07,.026)*(.6+.8*fract(n_*3.7))*mix(1.,.66,uWet),c,f_);rg=mix(1.,rg,f_);}
@@ -1280,8 +1281,8 @@ const NATG={
  sand:`vec2 w=vWp.xz;c=mix(NT(w*.09),NT(w.yx*.43),.5)*(.7+.4*N(w*.011).r);c*=mix(1.,.6,uWet);rg=1.;`,
  hill:`vec2 w=vWp.xz;float a=N(w*.0021).g,b=N(w*.0113).g,d=N(w*.041).b;c=vec3((.42+.40*a)*(.62+.56*b)*(.84+.32*d));c=mix(c,vec3(.55+.35*b),smoothstep(.5,.95,vColor.g));rg=1.;`};
 function natural(m,kind,verge){m.userData.nat=kind;m.customProgramCacheKey=function(){return 'nat-'+kind+(verge?'v':'')+(this.userData.noh?'-noh':'')};m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);Object.assign(sh.uniforms,NU);
-  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader=(verge?'#define VERGE\n':'')+sh.fragmentShader.replace('#include <map_pars_fragment>',`#include <map_pars_fragment>\nuniform sampler2D tN;uniform float uWet,uHQ,uNt,uSpd;uniform vec3 uSkyR;varying vec3 vWp;\n#define N(p) texture2D(tN,p)\n#define NT(p) mapTexelToLinear(texture2D(map,p)).rgb`)
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;attribute float aOf;varying float vOf;').replace('#include <project_vertex>','#include <project_vertex>\nvOf=aOf;vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
+  sh.fragmentShader=(verge?'#define VERGE\n':'')+sh.fragmentShader.replace('#include <map_pars_fragment>',`#include <map_pars_fragment>\nuniform sampler2D tN;uniform float uWet,uHQ,uNt,uSpd,uDry;uniform vec3 uSkyR;varying vec3 vWp;varying float vOf;\n#define N(p) texture2D(tN,p)\n#define NT(p) mapTexelToLinear(texture2D(map,p)).rgb`)
    .replace('#include <map_fragment>',`vec3 c=vec3(1.);float rg=1.,vD=length(vViewPosition);{${NATG[kind]}}diffuseColor.rgb*=c;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=rg;').replace('#include <aomap_fragment>',kind==='road'||kind==='tar'||kind==='pave'?'reflectedLight.directSpecular*=.35+.65*uWet;':'reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.25;')
    // a wet track mirrors the bright sky at low angles
    .replace('#include <emissivemap_fragment>',kind==='road'||kind==='tar'||kind==='pave'?'#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uSkyR*uWet*(1.05-rg)*(.05+pow(1.-saturate(dot(normal,normalize(vViewPosition))),4.));':'#include <emissivemap_fragment>')};return m}
@@ -1426,13 +1427,13 @@ const byPitWall=d=>d>=pitGate()&&d<=PIT.X0;
 function pitHi(d){const p=pitPath(d);return p==null?null:inLaneZone(d)?PIT.OUT:p+3.8}
 function boxPoint(t){const ps=T.pitSide,i=(Math.round(PIT.BOXES[t]/T.ds)+T.n)%T.n,lat=ps*PIT.BOX;return{i,x:T.px[i]+T.nx[i]*lat,z:T.pz[i]+T.nz[i]*lat,h:Math.atan2(T.tx[i],T.tz[i])}}
 function ribbon(o){
- const fa=typeof o.a==='function'?o.a:()=>o.a,fb=typeof o.b==='function'?o.b:()=>o.b,ya=o.ya==null?0.02:o.ya,yb=o.yb==null?ya:o.yb,us=o.uv||8,pos=[],uv=[],col=[],n=T.n,SG=o.seg||1;
+ const fa=typeof o.a==='function'?o.a:()=>o.a,fb=typeof o.b==='function'?o.b:()=>o.b,ya=o.ya==null?0.02:o.ya,yb=o.yb==null?ya:o.yb,us=o.uv||8,pos=[],uv=[],col=[],of=[],n=T.n,SG=o.seg||1;
  // seg: split the width into strips, so a wide road follows a sideways slope instead of cutting through the lines painted on it
  for(let i=0;i<n;i++){if(o.filter&&!o.filter(i))continue;const j=(i+1)%n,A0=fa(i),B0=fb(i),A1=fa(j),B1=fb(j);for(let k=0;k<SG;k++){const u0=k/SG,u1=(k+1)/SG,a0=A0+(B0-A0)*u0,b0=A0+(B0-A0)*u1,a1=A1+(B1-A1)*u0,b1=A1+(B1-A1)*u1;
   const A=[T.px[i]+T.nx[i]*a0,ya,T.pz[i]+T.nz[i]*a0],B=[T.px[i]+T.nx[i]*b0,yb,T.pz[i]+T.nz[i]*b0],C=[T.px[j]+T.nx[j]*a1,ya,T.pz[j]+T.nz[j]*a1],D=[T.px[j]+T.nx[j]*b1,yb,T.pz[j]+T.nz[j]*b1];
-  pos.push(...A,...C,...B,...B,...C,...D);const v0=i*T.ds/us,v1=(i+1)*T.ds/us;uv.push(u0,v0,u0,v1,u1,v0,u1,v0,u0,v1,u1,v1);
+  pos.push(...A,...C,...B,...B,...C,...D);const v0=i*T.ds/us,v1=(i+1)*T.ds/us;uv.push(u0,v0,u0,v1,u1,v0,u1,v0,u0,v1,u1,v1);if(o.line){const p=.5+T.off[i]/(B0-A0),q=.5+T.off[j]/(B1-A1);of.push(p,q,p,p,q,q)}
   if(o.col){const c=o.col(i);for(let q=0;q<6;q++)col.push(c[0],c[1],c[2])}}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));if(of.length)g.setAttribute('aOf',new THREE.Float32BufferAttribute(of,1));
  if(o.col)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
  const m=new THREE.Mesh(g,o.mat);m.receiveShadow=true;T.group.add(m);return m}
 function wall(off,y0,y1,mat,flip,us,filter){const pos=[],uv=[],n=T.n,fo=typeof off==='function'?off:()=>off;us=us||12;for(let i=0;i<n;i++){if(filter&&!filter(i))continue;const j=(i+1)%n,o0=fo(i),o1=fo(j);const ax=T.px[i]+T.nx[i]*o0,az=T.pz[i]+T.nz[i]*o0,bx=T.px[j]+T.nx[j]*o1,bz=T.pz[j]+T.nz[j]*o1;
@@ -1492,7 +1493,7 @@ function buildTrackMesh(){
  texGrass.repeat.set(160,160);
  const grassM=new THREE.MeshStandardMaterial({map:texGrass,roughness:1}),gm=new THREE.Mesh(groundGeo(cx,cz,TH),grassM);natural(grassM,TH.paved?'pave':TH.sand?'sand':'grass');if(TH.paved)grassM.map=texAsph;grassM.vertexColors=true;grassM.side=THREE.DoubleSide;if(TH.sand){grassM.map=texSand;texSand.repeat.set(160,160)}gm.rotation.x=-Math.PI/2;gm.position.set(cx,-0.02,cz);gm.receiveShadow=true;G.add(gm);
  const asph=natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.86,metalness:0}),'road'),tarM=natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.9}),'tar',!TH.paved&&!TH.sand);
- ribbon({a:-HW-0.4,b:HW+0.4,ya:0.02,mat:asph,uv:6,seg:6});T.wetMats=[];
+ ribbon({a:-HW-0.4,b:HW+0.4,ya:0.02,mat:asph,uv:6,seg:6,line:1});T.wetMats=[];
  ribbon({a:i=>Math.max(-HW,T.off[i]-1.4),b:i=>Math.min(HW,T.off[i]+1.4),ya:0.024,uv:6,mat:new THREE.MeshBasicMaterial({map:texRubber,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})});
  {const tex=ctex(64,256,(g,w,h)=>{for(let k=0;k<14;k++){const x=6+Math.random()*52,a=0.08+Math.random()*0.22;g.fillStyle=`rgba(12,12,14,${a})`;g.fillRect(x,Math.random()*60,1.5+Math.random()*2.5,h)}},true);
   const bz=new Uint8Array(n);for(let i=0;i<n;i++){const a=T.vt[i],b=T.vt[(i+18)%n];bz[i]=a-b>10?1:0}
@@ -2379,11 +2380,18 @@ const TYRE_HEX={S:'#e8202a',M:'#ffd21a',H:'#f2f2f2',I:'#2bc24a',W:'#2a7bff'};
 const isWetTyre=k=>k==='I'||k==='W';
 const wearLaps=()=>G.mode==='race'?G.laps:Math.max(3,S.laps);
 function wetF(k,w,v){if(k==='I')return 1-0.25*Math.abs(w-0.45);if(k==='W')return 0.93+0.07*w;return (1-0.55*w)*(1-w*0.15*clamp((v-50)/40,0,1))}
-function tyreGrip(c){const t=c.ty,d=TYRES[t.c],wf=1-0.08*t.wear-(t.wear>0.72?(t.wear-0.72)*1.1:0),tf=1-0.18*clamp(Math.abs(t.temp-1)-0.08,0,1);return GRIP()*d.g*wetF(t.c,G.wet,c.v)*wf*tf}
+// once the rain stops, the cars dry out the racing line first (G.line, 0 to 1), while the rest of the road stays wet
+const lineWet=()=>G.wet*(1-0.55*(G.line||0));
+function wetAt(c){const L=G.line||0;return L>0.01&&G.wet>0.01?G.wet*(1-0.55*L*clamp(2-Math.abs(c.lat-T.off[c.idx])/1.3,0,1)):G.wet}
+// standing water, in the same places the road is drawn with puddles: 0 none, 1 deep. Rain tyres clear it, slicks float on it
+function puddle(x,z){const w=smooth01((G.wet-0.35)/0.5);if(w<=0)return 0;const D=texNoise.image.data,t=(u,v,k)=>D[(((v*256|0)%256+256)%256*256+((u*256|0)%256+256)%256)*4+k]/255;
+ return smooth01((t(x*0.034+0.2,z*0.034+0.2,0)*0.6+t(x*0.11,z*0.11,1)*0.4-0.58)/0.2)*w}
+const smooth01=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},AQK={S:0.3,M:0.3,H:0.32,I:0.16,W:0.08};
+function tyreGrip(c){const t=c.ty,d=TYRES[t.c],wf=1-0.08*t.wear-(t.wear>0.72?(t.wear-0.72)*1.1:0),tf=1-0.18*clamp(Math.abs(t.temp-1)-0.08,0,1);return GRIP()*d.g*wetF(t.c,wetAt(c),c.v)*wf*tf}
 // a tyre only has so much grip to share out. The harder the car is cornering (u, 0 to 1), the less is left for braking (KBR) and for putting the power down (KTR).
 // GRIP makes up the lap time this costs, so times set before it was added are still fair
 const GRIPK=[1.063,1.041,1.041,1.038,1.050,1.063,1.065,1.054,1.046,1.056],GRIP=()=>GRIPK[TRACKS.indexOf(T.def)]||1.05,KBR=0.45,KTR=0.5,shareB=u=>1-KBR*u*u*u,shareT=u=>1-KTR*u*u*u;
-function tyreUpd(c,dt){const t=c.ty,d=TYRES[t.c],load=clamp(c.latA/22+c.slip/4+c.in.brk*0.3,0,1.6),dry=isWetTyre(t.c)?1+3*Math.max(0,0.3-G.wet)/0.3:1;
+function tyreUpd(c,dt){const t=c.ty,d=TYRES[t.c],load=clamp(c.latA/22+c.slip/4+c.in.brk*0.3,0,1.6),dry=isWetTyre(t.c)?1+3*Math.max(0,0.3-lineWet())/0.3:1;
  t.wear=Math.min(1,t.wear+dt*0.7*(0.45+0.55*load)*(c.v/55)*dry*c.spec.wear/(d.life*wearLaps()*T.lapEst));
  const target=0.52+0.06*c.dirty+0.5*Math.min(load,1.2)+0.12*c.v/90-0.35*G.wet*(isWetTyre(t.c)?0.25:1)+(dry>1?0.18:0);
  t.temp+=(target-t.temp)*Math.min(1,dt*d.heat);
@@ -2391,8 +2399,8 @@ function tyreUpd(c,dt){const t=c.ty,d=TYRES[t.c],load=clamp(c.latA/22+c.slip/4+c
 function setCompound(c,k,temp){c.ty={c:k,wear:0,temp:temp==null?0.85:temp};c.used.add(k);if(c.m&&c.m.bands)c.m.bands.forEach(b=>b.material=matBand[k])}
 const ruleActive=()=>G.mode==='race'&&G.laps>=5&&S.weather==='dry';
 function chooseTyre(c,rem){
- if(G.wet>0.62||(G.rain>0.6&&G.wet>0.45))return 'W';
- if(G.wet>0.28||(G.rain>0.35&&G.wet>0.15))return 'I';
+ if(lineWet()>0.62||(G.rain>0.6&&G.wet>0.45))return 'W';
+ if(lineWet()>0.28||(G.rain>0.35&&G.wet>0.15))return 'I';
  const L=wearLaps(),need=ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)?[...c.used][0]:null;
  for(const k of['S','M','H'])if(k!==need&&TYRES[k].life*L*0.85>=rem)return k;
  return need==='H'?'M':'H'}
@@ -2403,13 +2411,14 @@ function vtFor(g){const key=Math.round(g*40);T.vtc=T.vtc||{};if(T.vtc[key])retur
 
 /* ---------- weather ---------- */
 
-function weatherInit(){const w=G.mode==='demo'?'dry':S.weather;G.rain=w==='rain'?0.8:0;G.wet=w==='rain'?0.75:0;G.wxPlan=null;
+function weatherInit(){const w=G.mode==='demo'?'dry':S.weather;G.rain=w==='rain'?0.8:0;G.wet=w==='rain'?0.75:0;G.wxPlan=null;G.line=0;
  if(w==='mixed'){const est=(G.mode==='race'?G.laps:3)*T.lapEst;G.wxPlan={start:est*(0.25+rnd()*0.2),stop:est*(0.72+rnd()*0.4)}}}
 function weatherUpd(dt){const p=G.wxPlan;if(p){const t=G.time,tgt=t>p.start&&t<p.stop?0.8:0;G.rain+=clamp(tgt-G.rain,-dt*0.02,dt*0.015);
   if(!p.w1&&t>p.start-25){p.w1=true;radio('Rain expected in about 25 seconds.',false,'rainsoon')}
   if(!p.w2&&t>p.stop){p.w2=true;radio('Rain is stopping. The track will start to dry.',false,'rainstop')}}
  const tw=G.rain>0.05?Math.min(1,G.rain*1.1):0;G.wet+=clamp(tw-G.wet,-dt*0.006,dt*0.012*Math.max(G.rain,0.2));
- if(P&&!P.ai&&G.mode==='race'&&!P.box&&!P.pit){const k=P.ty.c;if((G.wet>0.34&&!isWetTyre(k))||(G.wet<0.18&&isWetTyre(k))){if(!G.wxCall||G.time-G.wxCall>40){G.wxCall=G.time;radio(isWetTyre(k)?'Track is drying. Box for slicks? Press B.':'Track is wet now. Box for intermediates? Press B.',false,isWetTyre(k)?'drying':'wet')}}}}
+ G.line=clamp((G.line||0)+(G.rain<0.15&&G.wet>0.02?dt*0.016:-dt*0.05*Math.max(G.rain,0.2)),0,1);
+ if(P&&!P.ai&&G.mode==='race'&&!P.box&&!P.pit){const k=P.ty.c;if((lineWet()>0.34&&!isWetTyre(k))||(lineWet()<0.18&&isWetTyre(k))){if(!G.wxCall||G.time-G.wxCall>40){G.wxCall=G.time;radio(isWetTyre(k)?'Track is drying. Box for slicks? Press B.':'Track is wet now. Box for intermediates? Press B.',false,isWetTyre(k)?'drying':'wet')}}}}
 const RN=2600,rPos=new Float32Array(RN*6),rGeo=new THREE.BufferGeometry();rGeo.setAttribute('position',new THREE.BufferAttribute(rPos,3));
 const rCol=new Float32Array(RN*6);for(let i=0;i<RN;i++){const b=0.75+Math.random()*0.25;rCol.set([0.55,0.6,0.65,b,b+0.02,b+0.05],i*6)}rGeo.setAttribute('color',new THREE.BufferAttribute(rCol,3));
 const rainMat=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0,depthWrite:false}),rainL=new THREE.LineSegments(rGeo,rainMat);rainL.frustumCulled=false;scene.add(rainL);
@@ -2430,7 +2439,7 @@ function lensUpd(dt){const r=G.mode==='demo'?0:G.rain,on=r>0.03&&$('menu').class
 const RBL={x:0,z:0,vx:0,vz:0};
 function roadBlur(dt){const p=cam.position,d=Math.hypot(p.x-RBL.x,p.z-RBL.z);const ox=p.x-RBL.x,oz=p.z-RBL.z;RBL.x=p.x;RBL.z=p.z;if(dt<=0)return;const v=d/dt,u=NU.uSpd;RBL.vx=v<150?ox/dt:0;RBL.vz=v<150?oz/dt:0;if(v<150)u.value+=(clamp((v-14)/62,0,.85)-u.value)*(1-Math.exp(-dt*6));if(G.studio||v>=150)u.value=0}
 function wxVisual(dt){roadBlur(dt);NU.uCam.value.copy(cam.position);if(T&&T.streak){T.streak.visible=!!TODV.night&&G.wet>.2;T.streak.material.color.setScalar(clamp((G.wet-.2)*1.2,0,.62))}NU.uT.value=(NU.uT.value+dt)%3600;if(G.studio){if(lensC.style.display!=='none')lensC.style.display='none';rainCloud.visible=false;return}lensUpd(dt);if(window.__sun){skyMesh.position.copy(cam.position);SKYU.rain.value=G.rain;if(Math.abs(G.rain-envRain)>0.4||(G.rain<0.02&&envRain>0.02))buildEnv();window.__sun.position.copy(cam.position).addScaledVector(SPRDIR,4200);window.__stars.position.copy(cam.position);window.__stars.material.opacity=1-G.rain;window.__sun.material.opacity=1-G.rain}const r=G.rain,w=G.wet;
- _wc.copy(FOG_D).lerp(FOG_W,r);scene.fog.color.copy(_wc);scene.background.copy(_wc);scene.fog.near=140-120*r;scene.fog.far=TODV.night?2600-1900*r:(TODV.far||5000)*(1-r)+900*r;NU.uWet.value=w;NU.uSkyR.value.copy(scene.fog.color).convertSRGBToLinear().multiplyScalar(TODV.night?1.6:.72);
+ _wc.copy(FOG_D).lerp(FOG_W,r);scene.fog.color.copy(_wc);scene.background.copy(_wc);scene.fog.near=140-120*r;scene.fog.far=TODV.night?2600-1900*r:(TODV.far||5000)*(1-r)+900*r;NU.uWet.value=w;NU.uDry.value=G.line||0;NU.uSkyR.value.copy(scene.fog.color).convertSRGBToLinear().multiplyScalar(TODV.night?1.6:.72);
  sun.intensity=TODV.sunInt*(1-(TODV.night?0.3:0.85)*Math.min(1,r*1.25));R.toneMappingExposure=TODV.exp+0.12*r;rainCloud.opacity=r*0.95;rainCloud.visible=r>0.02;
  if(r>0.05&&dt>0&&T){const n=Math.min(40,r*S.gfx*900*dt+r*200*dt);for(let k=0;k<n;k++){const a=Math.random()*6.283,dd=2+Math.random()*28;emit(cam.position.x+Math.cos(a)*dd,0.05,cam.position.z+Math.sin(a)*dd,0,1.2,0,0.22,0.08,0.6,0.85,0.88,0.92,0.55*r)}}hemi.intensity=(TODV.hInt+0.55*r*(1-TODV.night))*(SAFE>1?SAFEK:1)+(SAFE>1?SAFEB:0);cloudMat.color.copy(cloudBase).multiplyScalar(1-0.45*r);
  if(T&&T.wetMats)for(const [m,r0,c0] of T.wetMats){m.roughness=r0-(r0-0.16)*w*0.9;m.color.copy(c0).multiplyScalar(1-0.38*w)}
@@ -2779,7 +2788,7 @@ function assistInput(c,dt){const A=S.assist|0;c.aBrk=false;if(A===2||G.state!=='
 // the controller shakes with the kerbs, the grass, sliding and locked or spinning wheels, and hard when you hit something
 let rumT=0;
 function padRumble(gp,dt){rumT-=dt;if(rumT>0)return;rumT=0.07;const a=gp.vibrationActuator;if(!a||!a.playEffect||S.rum===0)return;const c=P,f=clamp(c.v/35,0,1);
- const st=clamp(Math.max(G.shake||0,c.surf>=2?0.45*f:c.surf===1?0.3*f:0,c.slip>2?clamp(c.slip/12,0,0.5):0),0,1),wk=clamp(Math.max(c.surf===1?0.5*f:0,c.lock?0.7:0,(c.wspin||0)*0.9,c.v>75?(c.v-75)*0.005:0),0,1);
+ const st=clamp(Math.max(G.shake||0,c.surf>=2?0.45*f:c.surf===1?0.3*f:0,c.slip>2?clamp(c.slip/12,0,0.5):0),0,1),wk=clamp(Math.max(c.surf===1?0.5*f:0,c.lock?0.7:0,(c.wspin||0)*0.9,(c.aq||0)*0.6,c.v>75?(c.v-75)*0.005:0),0,1);
  if(st>0.02||wk>0.02)try{const p=a.playEffect('dual-rumble',{duration:110,strongMagnitude:st,weakMagnitude:wk});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function readInput(dt){
  let thr=(K.ArrowUp||K.KeyW||TB.G)?1:0,brk=(K.ArrowDown||K.KeyS||TB.B)?1:0,st=((K.ArrowLeft||K.KeyA||TB.L)?1:0)-((K.ArrowRight||K.KeyD||TB.R)?1:0),boost=!!(K.ShiftLeft||K.ShiftRight||TB.E);
@@ -2811,7 +2820,9 @@ function physics(c,dt){
  const gm=c.surf>=2?(c.surf===3?0.45:0.6):c.surf===1?0.9:1; // painted kerbs are slippery
  const fwD=(D.fw[0]+D.fw[1])/2,pun=Math.max(...D.pun),sus=Math.max(...D.sus);
  if(c.sm&&(I.brk>0.3||!T.drs[c.idx]||G.vsc>0))c.sm=false;
- const tg=tyreGrip(c);let thr=I.thr;
+ let tg=tyreGrip(c),thr=I.thr;
+ // aquaplaning: at speed the tyres ride up on standing water, and the water drags at the car
+ if(G.wet>0.45&&c.surf<2&&v>30&&!c.sim){c.aq=puddle(c.x,c.z)*clamp((v-30)/40,0,1)*(1-0.55*(G.line||0));const q=c.aq*AQK[c.ty.c]*(c.isP&&!c.ai?1:0.6);tg*=1-q;vf-=q*9*dt}else c.aq=0;
  if(G.vsc>0&&!c.sim){const lim=vscLim(c.idx);if(v>lim)thr=0;else if(v>lim-3)thr=Math.min(thr,0.35)}
  if(c.inLane){if(v>PIT.LIM)thr=0;else if(v>PIT.LIM-2)thr=Math.min(thr,0.3);c.sm=false;c.boost=false}
  c.m.aero+=((c.sm?1:0)-c.m.aero)*Math.min(1,dt*6);
@@ -2842,7 +2853,7 @@ function physics(c,dt){
  let a=0;
  if(thr>0){const want=Math.min(trac*(0.35+0.65*thr),pw/Math.max(v,1)),has=trac*shareT(use);over=v>5?Math.max(0,want-has)/trac:0;a+=Math.min(want,has)*(1-0.3*over*[0,0.3,1][help]*hk)}
  c.wspin=over*[0,0.3,1][help]*hk;
- {const lk=help===2&&I.brk>0.9&&Math.abs(I.steer)>0.5&&use>0.45&&vf>10&&vf<75&&c.surf<2;c.lockT=lk?(c.lockT||0)+dt:0;c.lock=c.lockT>0.15/hk;if(help)lat*=1-[0,0.08,0.24][help]*hk*I.brk*I.brk-(c.lock?0.12*hk:0);if(c.lock)c.ty.wear=Math.min(1,c.ty.wear+dt*0.006)}
+ {const lk=help===2&&I.brk>0.9&&(Math.abs(I.steer)>0.5&&use>0.45||!isWetTyre(c.ty.c)&&wetAt(c)>0.25)&&vf>10&&vf<75&&c.surf<2;c.lockT=lk?(c.lockT||0)+dt:0;c.lock=c.lockT>0.15/hk;if(help)lat*=1-[0,0.08,0.24][help]*hk*I.brk*I.brk-(c.lock?0.12*hk:0);if(c.lock)c.ty.wear=Math.min(1,c.ty.wear+dt*0.006)}
  if(thr<=0.15&&I.brk<=0.05&&harv>0)a-=harv/Math.max(v,8);
  if(G.vsc>0&&!c.sim&&v>vscLim(c.idx)+2)a-=4;
  if(c.inLane&&v>PIT.LIM+0.5)a-=Math.min(24,(v-PIT.LIM)*3);
@@ -2858,6 +2869,7 @@ function physics(c,dt){
  c.steer+=clamp((I.steer+pull)*ms-c.steer,-dt*2.2,dt*2.2);
  let yaw=vf*Math.tan(c.steer)/WB;
  const ym=lat*1.17*(1-0.35*fwD)/Math.max(v,4);yaw=clamp(yaw,-ym,ym);
+ if(c.aq>0.25&&me&&help)yaw+=(Math.random()-.5)*c.aq*AQK[c.ty.c]*0.9;
  if(D.rw>0.3&&v>40)yaw+=(Math.random()-.5)*D.rw*0.25;
  if(c.err&&c.err.k==='spin'&&v>6)yaw+=c.err.dir*3.4;
  c.latA=Math.abs(vf*yaw);const hold=c.wspin>0?clamp(1-(Math.abs(vl)/Math.max(v,5)-(hk<1?0.1:0.3))*4,0,1):1; // on keys the slide stops growing before it becomes a spin
@@ -2994,7 +3006,7 @@ function ai(c,dt){
  if(G.state==='race'&&!c.pit&&!c.fin&&!c.sim&&!c.pitMode){c.stk=c.v<1?(c.stk||0)+dt:0;if(c.stk>6){c.stk=0;ghostStart(c);const i=(c.idx+2)%n;c.x=T.px[i]+T.nx[i]*T.off[i];c.z=T.pz[i]+T.nz[i]*T.off[i];c.h=Math.atan2(T.tx[i],T.tz[i]);c.vx=Math.sin(c.h)*6;c.vz=Math.cos(c.h)*6;c.lane=c.laneT=0}}
  if(!c.box&&!c.fin&&(Math.max(...D.pun)>0||(D.fw[0]+D.fw[1])/2>0.4||D.rw>0.5))c.box=true;
  if(!c.box&&!c.fin&&G.mode==='race'){const rem=G.laps-(c.done+1),k=c.ty.c,wt=isWetTyre(k);
-  if(rem>=1&&((c.ty.wear>0.74-0.05*(c.sty?c.sty.atk:0)&&rem>1)||(G.vsc>4&&c.ty.wear>0.42&&rem>2&&!c.stops)||(G.wet>0.32&&!wt)||(G.wet>0.68&&k==='I'&&rem>2)||(G.wet<0.2&&wt&&rem>1)||(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)&&(rem<=1||c.done+1>=(c.plan||99)||(G.vsc>4&&c.done>=1)))))c.box=true}
+  if(rem>=1&&((c.ty.wear>0.74-0.05*(c.sty?c.sty.atk:0)&&rem>1)||(G.vsc>4&&c.ty.wear>0.42&&rem>2&&!c.stops)||(lineWet()>0.32+(c.sty?(c.sty.lq-0.88)*0.7:0)&&!wt)||(G.wet>0.68&&k==='I'&&rem>2)||(lineWet()<0.2+(c.sty?(c.sty.lq-0.88)*0.6:0)&&wt&&rem>1)||(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)&&(rem<=1||c.done+1>=(c.plan||99)||(G.vsc>4&&c.done>=1)))))c.box=true}
  if(c.box&&!c.pitMode&&T.pitSide){const dd=relD(c.idx);if(dd>PIT.E0-90&&dd<PIT.E0-5&&!mateInPit(c))c.pitMode=true}
  if(c.pitMode){const dd=relD(c.idx);if((dd>PIT.X1+5)||(dd<PIT.E0-120)){c.pitMode=false}}
  const race0=G.mode==='race'&&G.state==='race'&&!c.fin&&!c.sim&&c!==P&&ruleActive();const L=aiLook(c),sty=c.sty||aiStyle(c);let o=L.o,d=L.d;const fo=o,fd=d;if(d>70)o=null;bendMap();if(race0&&!c.pitMode&&!c.inCx)pitThink(c,o,d,L);
@@ -3390,7 +3402,7 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   S(this.gr.g.gain,near1*(surf>=2&&v>2?clamp(v/25,.2,1)*(surf===3?.60:.85):0),.05);// sand and gravel: heavier and brighter the faster you go, with an extra burst as you plough in
   if(surf===3&&v>2){if(!this.inS)this.sT=t;this.inS=1}else this.inS=0;const dig=surf===3&&v>2?1+.7*Math.exp(-(t-(this.sT||0))/.3)*clamp(v/45,0,1):0;S(lp.gv.g.gain,near1*dig*Math.pow(clamp(v/45,.06,1),.75)*(.92+Math.random()*.16)*1.05,dig>1.3?.015:.05);S(this.gvF.frequency,3200+clamp(v,0,65)*90,.06);
   const scr=run&&v>5&&F===P&&G.time-(this.wallT==null?-9:this.wallT)<.09&&G.time>=this.wallT?clamp(v/40,.25,1):0;S(lp.sc.g.gain,scr*.40,scr?.02:.07);if(lp.sc.s)S(lp.sc.s.playbackRate,.75+v*.007,.05);
-  S(this.sp.g.gain,near1*wet*Math.pow(clamp(v/70,0,1),1.3)*.15,.1);S(this.sp.b.frequency,2000+v*26,.1);
+  S(this.sp.g.gain,near1*(wet*Math.pow(clamp(v/70,0,1),1.3)*.15+(F.aq||0)*.16),(F.aq||0)>.2?.03:.1);S(this.sp.b.frequency,2000+v*26,.1);
   const gu=this.gu=(this.gu||0)+((Math.random()*2-1)-(this.gu||0))*(1-Math.exp(-dt/.25));S(this.wn.g.gain,near1*Math.pow(clamp(v/95,0,1),1.7)*(ckp?.21:.12)*(1+gu*.5)*(1-.5*clamp(F.tow||0,0,1)),.08);S(this.wn.b.frequency,360+v*6.5,.1);
   // the quick whoomp of air when you drive under a footbridge
   if(run&&T.fbr&&G.mode!=='tag'){const u=T.fbr.find(i=>idxNear(i,F.idx,3));if(u==null)this.br=null;else if(this.br!==u){this.br=u;if(same&&v>25)this.sweep(260,900,.22,.55*near1*clamp(v/80,.3,1))}}
@@ -3774,6 +3786,7 @@ function drawCars(dt){lodPx();const lp=LOD.p||(LOD.p=new THREE.Vector3(1e9,0,0))
    for(let w=0;w<2;w++){const s=w?1:-1,wx=rx+ch*0.76*s,wz=rz-sh*0.76*s;if(mark&&L[w])skid(L[w][0],L[w][1],wx,wz);L[w]=mark?[wx,wz]:null}}
   if(c.surf>=2&&c.v>5&&Math.random()<0.9){const col=c.surf===3?[0.78,0.68,0.5]:[0.45,0.38,0.25];for(const s of[-1,1])emit(rx+ch*0.76*s,0.3,rz-sh*0.76*s,(Math.random()-.5)*3-c.vx*0.1,1+Math.random()*2,(Math.random()-.5)*3-c.vz*0.1,1.2,1.2,2.5,...col,0.6)}
   if((c.lock||c.err&&c.err.k==='lock'&&c.in.brk>0.5&&c.v>15)&&c.surf<2){const s=c.steer>0?1:-1,fx=c.x+sh*1.75+ch*0.8*s,fz=c.z+ch*1.75-sh*0.8*s;if(Math.random()<0.8)emit(fx,0.25,fz,c.vx*0.25+(Math.random()-.5)*2,0.5+Math.random(),c.vz*0.25+(Math.random()-.5)*2,1.1,0.7,2.8,0.9,0.9,0.92,0.5*(1-0.7*G.wet));const L=c.sk3;if(L)skid(L[0],L[1],fx,fz);c.sk3=[fx,fz]}else c.sk3=null;
+  if(c.aq>0.35&&Math.random()<c.aq){for(const s of[-1,1])emit(c.x+sh*1.5+ch*0.95*s,0.15,c.z+ch*1.5-sh*0.95*s,c.vx*0.55+ch*s*(3+Math.random()*4),1.6+Math.random()*2,c.vz*0.55-sh*s*(3+Math.random()*4),0.45,0.3,2.2,0.82,0.86,0.9,0.4)}
   if(c.wspin>0.2&&c.surf<2&&c.v<60&&Math.random()<c.wspin*1.4){const s=Math.random()<.5?1:-1;emit(rx+ch*0.76*s,0.25,rz-sh*0.76*s,(Math.random()-.5)*2,0.5+Math.random()*.8,(Math.random()-.5)*2,1,0.7,2.4,0.86,0.86,0.89,0.32*(1-0.7*G.wet))}
   if(c.slip>2.8&&c.surf<2&&Math.random()<0.6){for(const s of[-1,1])emit(rx+ch*0.76*s,0.3,rz-sh*0.76*s,(Math.random()-.5)*2,0.6+Math.random(),(Math.random()-.5)*2,1.6,1,3,0.85,0.85,0.88,0.5)}
   if(c.spk>0&&(c.spk-=emD,c.v>60)){for(let q=0;q<5;q++)emit(c.x-sh*0.6+(Math.random()-.5)*0.8,0.08,c.z-ch*0.6,c.vx*0.85+(Math.random()-.5)*6,1+Math.random()*3,c.vz*0.85+(Math.random()-.5)*6,0.3,0.18,-1,1,0.62,0.15,1)}
