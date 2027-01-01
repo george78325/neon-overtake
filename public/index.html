@@ -34,6 +34,8 @@ for(var k in d)if(typeof d[k]==='string'){if(k.indexOf(O)===0)localStorage.setIt
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Overtake","url":"https://neon-overtake.onrender.com/","image":"https://neon-overtake.onrender.com/og.jpg","description":"A free 3D open-wheel racing game played in the browser, with online multiplayer, 10 real-world circuit layouts, ranked races, career mode and leaderboards.","genre":["Racing"],"gamePlatform":["Web browser","Desktop","Mobile"],"applicationCategory":"Game","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"author":{"@type":"Person","name":"George Wang"},"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
 <meta name="claude:search" content="A 3D racing game in the style of 2026-rules Formula 1, played in the browser, with a PLAY GAME title screen. Race twenty AI drivers on ten real F1 circuits, Monaco, Silverstone, Spa-Francorchamps, Monza, Suzuka, Interlagos, Marina Bay, the Red Bull Ring, Barcelona-Catalunya and Montreal, with their real climbs and drops, each with a city skyline and landmark, in the morning, by day, at sunset or at night under floodlights. Earn credits for faster cars in a garage shop, and manage tyres, weather, active aero, ERS, damage and pit stops, with race highlights and a time trial. Races open and close with TV-style camera sequences and a podium. Twenty drivers of the 2026 season race for ten F1 teams, and the better teams have the faster cars. Big crashes throw sparks and debris, and the hardest hits can flip a car. Players create their own driver with a name, country and race number, and the game keeps their career stats. The garage is a showroom where you can spin round your car and driver. Driving assists and a coloured racing line help new players. A cockpit camera shows the halo and a live steering-wheel display. Race friends online in a room by entering a shared room code. Driver levels and XP unlock helmet designs, paint finishes and a special car; there are badges, three daily challenges, a login streak, a weekly event with medals, special events (reverse grid, elimination, wet race, one-lap sprint), full race weekends with practice and Q1/Q2/Q3, a multi-season career with contracts, teammate battles and team offers, car upgrades, a livery and helmet editor, rivals, online leaderboards with ghosts to race, an online rating and a photo mode with depth of field.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet">
 <style>
 :root{--red:#e10600;--ink:#fff;--panel:rgba(14,14,20,.86);--line:rgba(255,255,255,.14);--muted:#a9adb8;--green:#22d36b;--purple:#b14bff}
@@ -1154,7 +1156,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 9';
+const VERSION='1 Jan, version 10';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3810,7 +3812,7 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(ra
  if(G.slowT>0&&!G.paused&&!G.replay){G.slowT-=dt;dt*=0.3}
  if(MP.room)mpTick(dt);
  tvTick(dt);brakeWarn(dt);rlUpd();
- if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T){acc+=dt;let n=0;while(acc>=STEP&&n<14){if(acc<STEP*2||n===13)ipSnap();step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
+ if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T&&!SHW.p){acc+=dt;let n=0;while(acc>=STEP&&n<14){if(acc<STEP*2||n===13)ipSnap();step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
  if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay,pd=G.replay?dt*G.replay.eff:fz?0:dt;if(!G.replay)ipOn(acc/STEP);drawCars(pd);camera(dt);lobbyView();if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(pd);wxVisual(fz?0:dt);au.update();R.render(scene,cam);ipOff();gfxWatch()}}
 // If most of the picture is blown out (white, or yellow: red and green both at full) the graphics card is drawing something
 // wrong, so switch to simpler graphics, one step at a time. Good looks only slowly forgive bad ones, because the fault can flicker.
@@ -7276,7 +7278,24 @@ function kbFill(cm){if(KB.off)return;if(KB.T!==T){kbDrop();KB.T=T}for(const b of
   // the exact place on the hill, because the ordinary check is widened by the height of the whole circuit; beyond 260 m people are only a few dots
   const x=g.position.x,z=g.position.z,y=1+hAt(x,z);let see=Math.hypot(x-cm.position.x,z-cm.position.z)*(cm.fov/62)<260;for(let k=0;see&&k<6;k++){const p=CB.fr.planes[k];if(p.normal.x*x+p.normal.y*y+p.normal.z*z+p.constant<-1.6)see=false}u.bt=true;for(const o of[u.a,u.b,u.c])o.layers.mask=see&&o.visible&&!kbPut(o,o===u.b)?1:2}
  for(const [k,b] of KB.g){const m=b.m;m.visible=b.n>0;if(b.n){b.idle=0;m.count=b.n;m.instanceMatrix.updateRange.count=b.n*16;m.instanceMatrix.needsUpdate=true;if(b.own){m.instanceColor.updateRange.count=b.n*3;m.instanceColor.needsUpdate=true}}else if(++b.idle>900){scene.remove(m);m.dispose();if(b.own)m.material.dispose();KB.g.delete(k)}}}
-{const _rr=R.render.bind(R);R.render=function(sc,c){if(sc!==scene)return _rr(sc,c);try{cbFill(c);try{kbFill(c)}catch(e){KB.off=true;kbDrop();if(T&&T.crew)for(const r of T.crew)for(const m of r.members)m.g.traverse(o=>{o.layers.mask=1});console.warn('crew batch',e)}sc.autoUpdate=false}catch(e){if(!CB.err){CB.err=e;console.warn('batch',e)}}// a car that is skipped has parts still standing where it was last seen, so its lights would float there
+// ---- the graphics card's programs are all prepared together in the background, before they are needed ----
+// A new track, time of day or weather needs dozens of small graphics programs. They used to be made one after another in the middle of drawing,
+// and the game stood still for each. Now they are all ordered at once, the graphics driver makes them side by side, and drawing goes on when they are ready.
+const SHW={want:true,p:null,t:0,x:undefined,C:null};
+R.debug.checkShaderErrors=false; // asking after every program whether it worked means waiting for it
+function shStart(sc,c){const gl=R.getContext();SHW.want=false;if(SHW.x===undefined)SHW.x=gl.getExtension('KHR_parallel_shader_compile');if(!SHW.x||!R.properties)return false;
+ const old=new Set(R.info.programs),own=hasOwn(gl,'getProgramParameter'),gp=gl.getProgramParameter,tr=sc.traverse,M=new Set();
+ const walk=(o,f)=>{if(o===studio&&!G.studio)return;f(o);for(const k of o.children)walk(k,f)};
+ try{sc.traverse=f=>walk(sc,o=>{if(o.material)[].concat(o.material).forEach(m=>M.add(m));f(o)});gl.getProgramParameter=function(p,k){return k===gl.ACTIVE_UNIFORMS?0:gp.call(gl,p,k)};R.compile(sc,c)}
+ finally{if(own)gl.getProgramParameter=gp;else delete gl.getProgramParameter;delete sc.traverse;
+  const L=R.info.programs.filter(p=>!old.has(p));if(L.length){SHW.p={L,M};SHW.t=performance.now()}}
+ return !!SHW.p}
+function shDone(){const{L,M}=SHW.p,gl=R.getContext();SHW.p=null;for(const q of L){if(!q.program)continue;const u=q.getUniforms(),n=new u.constructor(gl,q.program);u.seq=n.seq;u.map=n.map}
+ const S_=new Set(L);for(const m of M){const k=R.properties.get(m);if(k&&S_.has(k.currentProgram))k.uniformsList=k.currentProgram.getUniforms().constructor.seqWithValue(k.currentProgram.getUniforms().seq,k.uniforms)}}
+// true: not ready yet, keep the last picture a moment longer
+function shHold(sc,c){try{if(!SHW.p&&!(SHW.want&&shStart(sc,c)))return false;const gl=R.getContext();if(performance.now()-SHW.t<8000&&!gl.isContextLost())for(const q of SHW.p.L)if(q.program&&!gl.getProgramParameter(q.program,SHW.x.COMPLETION_STATUS_KHR))return true;shDone()}catch(e){console.warn('shaders',e);if(SHW.p)try{shDone()}catch(x){SHW.p=null}}return false}
+{const a=buildTrack,b=setupSession,d=applyTOD,e=applyGfx;buildTrack=function(){const r=a.apply(this,arguments);SHW.want=true;return r};setupSession=function(){const r=b.apply(this,arguments);SHW.want=true;return r};applyTOD=function(){const r=d.apply(this,arguments);SHW.want=true;return r};applyGfx=function(){const r=e.apply(this,arguments);SHW.want=true;return r}}
+{const _rr=R.render.bind(R);R.render=function(sc,c){if(sc!==scene)return _rr(sc,c);try{cbFill(c);try{kbFill(c)}catch(e){KB.off=true;kbDrop();if(T&&T.crew)for(const r of T.crew)for(const m of r.members)m.g.traverse(o=>{o.layers.mask=1});console.warn('crew batch',e)}sc.autoUpdate=false}catch(e){if(!CB.err){CB.err=e;console.warn('batch',e)}}if(shHold(sc,c)){sc.autoUpdate=true;return}// a car that is skipped has parts still standing where it was last seen, so its lights would float there
  const H=CB.list.filter(x=>x.m.g.off&&x.m.g.visible);for(const x of H)x.m.g.visible=false;try{return _rr(sc,c)}finally{sc.autoUpdate=true;for(const x of H)x.m.g.visible=true}}}
 
 // ---- 3. FPS counter (Settings) ----

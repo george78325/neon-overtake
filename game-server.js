@@ -3,6 +3,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
@@ -325,6 +326,39 @@ async function shutdown() { if (stopping) return; stopping = true; flushLive();
 process.on('SIGTERM', shutdown); process.on('SIGINT', shutdown);
 
 // --- website: static files from ./public ---
+// Text files (the game itself is over a megabyte) are kept in memory squeezed to about a third, and carry a fingerprint (ETag),
+// so a browser that already has this version gets a tiny 'not changed' answer instead of downloading the whole game again.
+const PACK = new Set(['.html', '.js', '.css', '.svg', '.json', '.webmanifest']);
+const files = new Map(); // path -> { key, tag, data, gz, br }
+function squeeze(f) {
+  zlib.gzip(f.data, { level: 9 }, (e, b) => { if (!e) f.gz = b; });
+  const q = { [zlib.constants.BROTLI_PARAM_QUALITY]: 11, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: f.data.length };
+  zlib.brotliCompress(f.data, { params: q }, (e, b) => { if (!e) f.br = b; }); // smaller still, takes a couple of seconds in the background
+}
+function loadFile(file, done) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return done(null);
+    const key = st.mtimeMs + '-' + st.size, old = files.get(file); if (old && old.key === key) return done(old);
+    fs.readFile(file, (e, data) => {
+      if (e) return done(null);
+      const f = { key, data, tag: 'W/"' + require('crypto').createHash('sha1').update(data).digest('base64url').slice(0, 20) + '"' };
+      if (PACK.has(path.extname(file))) { files.set(file, f); if (data.length > 1000) squeeze(f); }
+      done(f);
+    });
+  });
+}
+function sendFile(req, res, file, pathname) {
+  loadFile(file, f => {
+    if (!f) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+    const h = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': pathname.startsWith('/voice/') ? 'public, max-age=31536000, immutable' : 'no-cache', 'ETag': f.tag };
+    if (PACK.has(path.extname(file))) h.Vary = 'Accept-Encoding';
+    if (String(req.headers['if-none-match'] || '').split(',').some(t => t.trim().replace(/^W\//, '') === f.tag.slice(2))) { res.writeHead(304, h); return res.end(); }
+    const ok = String(req.headers['accept-encoding'] || ''), br = f.br && /\bbr\b(?!;q=0(\.0*)?(,|$))/.test(ok), gz = !br && f.gz && /\bgzip\b(?!;q=0(\.0*)?(,|$))/.test(ok);
+    const body = br ? f.br : gz ? f.gz : f.data; if (br || gz) h['Content-Encoding'] = br ? 'br' : 'gzip';
+    h['Content-Length'] = body.length; res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : body);
+  });
+}
+for (const n of ['index.html', 'people.js', 'sw.js']) loadFile(path.join(PUBLIC, n), () => {}); // ready before the first visitor
 const server = http.createServer((req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400); return res.end(); }
@@ -343,11 +377,7 @@ const server = http.createServer((req, res) => {
   if (pathname === '/sitemap.xml') { const h = 'https://' + (req.headers.host || 'neon-overtake.onrender.com'); res.writeHead(200, { 'Content-Type': 'application/xml' }); return res.end('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' + h + '/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n'); }
   const file = path.resolve(PUBLIC, '.' + pathname);
   if (!file.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
-  fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': pathname.startsWith('/voice/') ? 'public, max-age=31536000, immutable' : 'no-cache' });
-    res.end(data);
-  });
+  sendFile(req, res, file, pathname);
 });
 
 // --- multiplayer: rooms of up to 16 players (the shared 'who is online' lobby takes 300); each player shares one small state object ---
