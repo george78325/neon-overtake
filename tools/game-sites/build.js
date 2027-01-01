@@ -53,6 +53,7 @@ old.forEach((n, i) => swap('badge of team ' + (i + 1), new RegExp(`^ '${n}':'<[^
 // ---- drivers ----
 const oldDrv = /const DRIVERS=\[([^\]]*)\]/.exec(h)[1].split(',').map(s => s.trim().slice(1, -1));
 if (oldDrv.length !== 20) throw new Error('expected 20 drivers, found ' + oldDrv.length);
+if (new Set(DRIVERS.map(d => d[3])).size !== 20 || DRIVERS.some(d => d[3] >= 50 && d[3] < 90)) throw new Error('driver numbers must be different, and not 50 to 89, which the game suggests to new players');
 swap('drivers', /const DRIVERS=\[[^\]]*\];/g, `const DRIVERS=[${DRIVERS.map(d => q(d[0])).join(',')}];`);
 swap('driver details', /const DRV=\{[\s\S]*?\]\};/g, `const DRV={${DRIVERS.map(d => `${d[0]}:[${q(d[1])},${q(d[2])},${d[3]}]`).join(',')}};`);
 swap('old driver names', /const DRVOLD=\{[\s\S]*?\]\};/g, 'const DRVOLD={};');

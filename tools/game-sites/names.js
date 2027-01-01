@@ -12,11 +12,11 @@ exports.TEAMS = [ // id of the car in the game, then the made-up team. c, a, k =
   { id: 't_fe', name: 'Ostermark',   full: 'Ostermark Motorsport',   car: 'Ostermark OM1',   c: 0xffd000, a: 0x2436c8, k: 0x14160f, n: [0x5f7bff, 0xffffff] },
   { id: 't_me', name: 'Halden',      full: 'Halden Works Team',      car: 'Halden H-One',    c: 0x6a1fd6, a: 0xff5ccf, k: 0x160630, n: [0xff5ccf, 0xff5ccf] },
 ];
-exports.DRIVERS = [ // two per team: surname, first name, country, race number
-  ['Valen', 'Luca', 'ITA', 21], ['Moreau', 'Théo', 'FRA', 34], ['Kruger', 'Jonas', 'GER', 8], ['Desai', 'Arjun', 'IND', 52], ['Castell', 'Nico', 'ESP', 29],
-  ['Virtanen', 'Aleksi', 'FIN', 71], ['Okafor', 'Daniel', 'NGR', 36], ['Lindqvist', 'Erik', 'SWE', 48], ['Whitaker', 'James', 'GBR', 62], ['Romero', 'Diego', 'ARG', 17],
-  ['Braga', 'Rafael', 'BRA', 74], ['Hale', 'Oliver', 'GBR', 39], ['Novak', 'Tomas', 'CZE', 11], ['Morikawa', 'Kenji', 'JPN', 58], ['Bauer', 'Felix', 'AUT', 9],
-  ['Fraser', 'Callum', 'NZL', 26], ['Ferro', 'Mateo', 'ITA', 47], ['Ishikawa', 'Ren', 'JPN', 65], ['Dlamini', 'Sipho', 'RSA', 19], ['Larsen', 'Anders', 'DEN', 2],
+exports.DRIVERS = [ // two per team: surname, first name, country, race number (not 50 to 89: the game suggests those to new players)
+  ['Valen', 'Luca', 'ITA', 21], ['Moreau', 'Théo', 'FRA', 34], ['Kruger', 'Jonas', 'GER', 8], ['Desai', 'Arjun', 'IND', 28], ['Castell', 'Nico', 'ESP', 29],
+  ['Virtanen', 'Aleksi', 'FIN', 41], ['Okafor', 'Daniel', 'NGR', 36], ['Lindqvist', 'Erik', 'SWE', 48], ['Whitaker', 'James', 'GBR', 15], ['Romero', 'Diego', 'ARG', 17],
+  ['Braga', 'Rafael', 'BRA', 93], ['Hale', 'Oliver', 'GBR', 39], ['Novak', 'Tomas', 'CZE', 11], ['Morikawa', 'Kenji', 'JPN', 97], ['Bauer', 'Felix', 'AUT', 9],
+  ['Fraser', 'Callum', 'NZL', 26], ['Ferro', 'Mateo', 'ITA', 47], ['Ishikawa', 'Ren', 'JPN', 5], ['Dlamini', 'Sipho', 'RSA', 19], ['Larsen', 'Anders', 'DEN', 2],
 ];
 exports.TRACKS = [ // full name, short name, line underneath, name of the race
   ['Port Azure Street Circuit', 'Port Azure', 'Seaside · tight streets and a tunnel', 'Port Azure Grand Prix'],
