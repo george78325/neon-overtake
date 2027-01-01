@@ -3034,7 +3034,7 @@ function hud(dt){
 const CAMS=['Chase','TV','Cockpit','T-cam'];
 function cycleCam(){G.camMode=(G.camMode+1)%4;G.camPos=null;toast(CAMS[G.camMode].toUpperCase(),'',0.7)}
 const v3=new THREE.Vector3(),look=new THREE.Vector3();
-var CHASE={d:7.2,h:4.8,la:16,ly:-1.0}; // raised chase camera; the lower aim point (ly) keeps the car clear of the dashboard at low speed
+var CHASE={d:7.2,h:4.2,la:16,ly:-0.3}; // raised chase camera; the lower aim point (ly) keeps the car clear of the dashboard at low speed
 function tcamTop(c){const m=c.m,g=m&&m.g;if(!g)return 1;if(g.userData.tcamTop!=null)return g.userData.tcamTop;
  g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),M=new THREE.Matrix4(),v=new THREE.Vector3();let top=0;
  g.traverse(o=>{if(!o.isMesh||o.isGlow||!o.geometry||o===m.helmet||o.parent===m.helmet)return;const pa=o.geometry.attributes&&o.geometry.attributes.position;if(!pa)return;M.multiplyMatrices(inv,o.matrixWorld);
