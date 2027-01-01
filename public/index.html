@@ -2955,12 +2955,12 @@ function ai(c,dt){
   const brakeD=Math.max(0,(v*v-900)/(2*(14+0.0035*v*v))),beside=g<(A.in?6.2:4.8);if(beside)A.in=1;
   // it's on only while there's room; a move that isn't alongside by the braking point is called off, and the driver slots back in behind
   if(!A.dive&&!beside&&g<9.5&&dc<brakeD*0.95&&dc>brakeD*0.7&&!A.asked){A.asked=1;if(Math.random()<(q.team===c.team?0.2:0.55)+0.3*sty.atk+0.3*Math.max(0,paceGap(c,q))-0.25*G.wet)A.dive=true}
-  if(g<-7||g>55||q.pit||q.dnf||q.inCx||c.pitMode||G.vsc>0||A.t<0||(!beside&&dc<brakeD*(A.dive?(g<7?0.15:0.4):0.75)&&dc>4)||(!beside&&Math.abs(T.ks[c.idx])>0.007)){c.atk=null;c.noAtk=g<0?0.4:1.2+Math.random()*1.5;c.laneHold=0;c.laneT=0}
+  if(g<-7||g>55||q.pit||q.dnf||q.inCx||c.pitMode||G.vsc>0||A.t<0||(!beside&&dc<brakeD*(A.dive?(g<7?0.15:0.4):0.75)&&dc>4)||(!beside&&Math.abs(T.ks[c.idx])>0.007)){c.atk=null;c.noAtk=g<0?0.4:1.8+Math.random()*2;c.laneHold=0;c.laneT=0}
   else{const w=q===P||q.remote?3.3:2.9,lim=HW-0.6,want=clamp(q.lat+A.s*w,-lim,lim);c.laneT=want-T.off[c.idx];c.laneHold=0.3;if(!beside&&Math.abs(want-q.lat)<2.3){c.atk=null;c.noAtk=1.5;c.laneT=0}}}
  else if(o&&!blind&&race&&c.noAtk<0&&d<48&&!c.pitMode&&!c.inCx&&!o.pitMode&&!(G.vsc>0)&&Math.abs(T.ks[c.idx])<0.007&&Math.abs(c.lat)<HW){
   // stay in the slipstream first, then pull out when about a second from running into the back of them
   const cl=v-o.v,lim=HW-0.6,fits=q=>(lim-o.lat*q)>=2.5,brakeD=Math.max(0,(v*v-900)/(2*(14+0.0035*v*v)));
-  const st=G.time<16,pg=Math.max(0,paceGap(c,o)),run=cl>(st?0.25:0.6-0.5*pg)&&d<(st?13:9+5*pg)+cl*(1.25+0.35*sty.atk)&&(d-5)/Math.max(0.8,cl+1.2+1.5*pg)<(dc-brakeD*0.8)/v+(st?1.5:0.4)&&(G.time>2.5||cl>4);
+  const st=G.time<16,pg=Math.max(0,paceGap(c,o)),run=cl>(st?0.25:0.6-0.5*pg)&&d<(st?13:9+5*pg)+cl*(1.25+0.35*sty.atk)&&(d-5)/Math.max(0.8,cl+1.2+1.5*pg)<(dc-brakeD*0.8)/v+(st?1.5:0.4)&&(dc>brakeD*0.9+v*0.35||Math.abs(o.lat-c.lat)>2.3&&dc>brakeD*0.8)&&(G.time>2.5||cl>4);
   let dive=false;const ci=(c.idx+T.bdD[c.idx])%n;
   // or a late lunge down the inside under braking: one thought about it for each corner
   if(!run&&d<10.5+3*pg&&cl>-2&&G.time>12&&dc<brakeD+v*1.0&&dc>brakeD+v*0.25&&brakeD>26&&c.dvC!==ci){c.dvC=ci;dive=Math.random()<(mate?0.06:0.24+0.12*last+0.3*pg)*(1+0.8*sty.atk)*(1-0.5*G.wet)&&fits(bs)}
