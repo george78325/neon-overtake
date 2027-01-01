@@ -419,7 +419,7 @@ body.photo #hud,body.photo #touch,body.photo #tv{display:none!important}
 #photo{position:fixed;right:16px;top:16px;bottom:16px;width:300px;z-index:40;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:rgba(10,10,14,.82);backdrop-filter:blur(8px);border:1px solid var(--line);overflow-y:auto}
 #photo.min{display:none}.phbar b{font:italic 900 20px/1 "Titillium Web",sans-serif;letter-spacing:.06em}.phbar small{display:block;color:var(--muted);font-size:12px;margin-top:5px;line-height:1.35}
 .psl{display:grid;gap:3px;font-size:13px;font-weight:700;color:#d6d8de}.psl input{width:100%;accent-color:#e10600}
-.phbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}.phbtns button{min-height:42px;border-radius:9px;border:0;background:#262833;font-weight:800}.phbtns .pri{background:var(--red);grid-column:1/-1;min-height:48px;font-size:16px}
+#photo .phbtns{position:sticky;bottom:-14px;margin:auto -14px -14px;padding:8px 14px 14px;background:#0e0e13;z-index:2}@media(max-height:480px){#photo .phbtns{grid-template-columns:1.3fr 1fr 1fr}#photo .phbtns button{min-height:36px;font-size:13px}#photo .phbtns .pri{min-height:40px}}.phbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}.phbtns button{min-height:42px;border-radius:9px;border:0;background:#262833;font-weight:800}.phbtns .pri{background:var(--red);grid-column:1/-1;min-height:48px;font-size:16px}
 @media(max-width:640px){#photo{left:8px;right:8px;top:auto;width:auto;max-height:46vh;bottom:8px}}
 @media(max-width:640px){
  .hubbar{margin:0 14px 8px;gap:5px;flex-wrap:nowrap}.lvb{min-width:0;flex:1 1 auto}.lvb>b{width:32px;height:32px;font-size:15px}.lvb small{display:none}
@@ -969,7 +969,7 @@ body.intro #lights,body.intro #msg,body.intro #touch,body.watching #timing,body.
  <p class="wcsub">A Formula-style racing game you play right in your browser. Pick a destination, line up on the grid with 20 rivals and race wheel to wheel through rain, sunsets and night races.</p>
  <div class="wcg">
   <div><b>📅 Daily Rush</b><small>A brand-new track every day, the same for everyone. Beat the clock and climb today’s leaderboard.</small></div>
-  <div><b>🏁 Race</b><small>Single races, a practice track to learn each circuit against your own ghost, and full race weekends with practice and Q1–Q3.</small></div>
+  <div><b>🏁 Race</b><small>Race 20 rivals on ten real circuits, learn a track against your own ghost, or race for rating points in Ranked.</small></div>
   <div><b>🎖 Career</b><small>Live as an F1 driver: train, answer your messages, sign contracts, beat your rival and chase the title.</small></div>
   <div><b>🌐 Multiplayer</b><small>Race your friends online. To add a friend, you both type the same secret code (like ZOOM42) on the Online screen. Then invite them, chat, and join or watch their races.</small></div>
   <div><b>🛠 Make it yours</b><small>Earn XP and credits, buy new cars and upgrade them, unlock helmets, collect badges and climb the leaderboards.</small></div>
@@ -5065,7 +5065,7 @@ function photoRender(target,w,h,rt){const tm=R.toneMapping;R.toneMapping=THREE.N
 PH.render0=R.render.bind(R);
 R.render=function(s,c){if(G.photo&&s===scene&&c===cam&&!PH.busy){PH.busy=true;try{const sz=R.getDrawingBufferSize(new THREE.Vector2());if(!PH.rt||PH.rt.width!==sz.x||PH.rt.height!==sz.y){if(PH.rt){PH.rt.depthTexture.dispose();PH.rt.dispose()}PH.rt=photoRT(sz.x,sz.y)}photoRender(null,sz.x,sz.y,PH.rt)}catch(e){console.error(e);photoOff()}PH.busy=false;return}PH.render0(s,c)};
 
-function photoOn(){if(G.mp||!T||G.mode==='demo')return;photoInit();const tgt=(P&&P.m?P.m.g.position:new THREE.Vector3()).clone();const off=cam.position.clone().sub(tgt);
+function photoOn(){if(G.mp||!T||G.mode==='demo')return;photoInit();const tgt=(P&&P.m?P.m.g.position:new THREE.Vector3()).clone();const off=cam.position.clone().sub(tgt);if(hOnNow())off.y-=hAt(cam.position.x,cam.position.z); // the hills lift the camera after it is placed
  G.photo={tgt,yaw:Math.atan2(off.x,off.z),pitch:Math.asin(clamp(off.y/Math.max(off.length(),0.1),-0.2,1.4)),dist:clamp(off.length(),2.5,60),roll:0,fov:cam.fov,ap:0.45,focus:off.length(),autoF:true,ev:0,vig:0.3,filter:'none',ui:true,keys:{}};
  document.body.classList.add('photo');$('pause').classList.add('hide');$('photo').classList.remove('hide');photoPanel()}
 function photoOff(){if(!G.photo)return;G.photo=null;document.body.classList.remove('photo');$('photo').classList.add('hide');if(PH.rt){PH.rt.depthTexture.dispose();PH.rt.dispose();PH.rt=null}cam.up.set(0,1,0);if(G.paused)$('pause').classList.remove('hide')}
