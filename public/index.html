@@ -3867,6 +3867,11 @@ function setShowcase(team){applyProfile();studioOn(true);if(G.showcaseM){studio.
 function previewCar(id){preview=id;const g=garage(),c=CARS.find(x=>x.id===id);setShowcase(g.sel===id?TEAMS[PT]:{c:c.c,a:c.a,name:c.maker});renderShop()}
 function openShop(){refreshPlayerTeam();$('menu').classList.add('hide');$('shop').classList.remove('hide');$('stuHint').classList.remove('hide');$('teamIn').value=garage().name||'';preview=garage().sel;setShowcase(TEAMS[PT]);renderShop();gTab('cars')}
 function closeShop(){$('shop').classList.add('hide');$('menu').classList.remove('hide');if(G.showcaseM){studio.remove(G.showcaseM.g);G.showcaseM.mats.forEach(m=>m.dispose());G.showcaseM=null}if(G.showDrv){studio.remove(G.showDrv);G.showDrv=null}studioMirror([]);studioOn(false);G.showcase=null;G.camPos=null;G.tvPt=null;renderMenu()}
+// Esc also leaves the driver card, the garage and the Online screen, like every other window
+addEventListener('keydown',e=>{if(e.code!=='Escape'||e.defaultPrevented)return;const up=id=>!$(id).classList.contains('hide'),ov=[...document.querySelectorAll('.ov:not(.hide)')];
+ if(ov.length){if(ov.length===1&&ov[0].id==='prof'&&!$('pfCancel').classList.contains('hide'))$('pfCancel').click();return}
+ if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)){e.target.blur();return}
+ if(up('shop'))closeShop();else if(up('mp')&&!G.mp)$('mpBack').click()});
 $('openShop').onclick=openShop;$('myCar').onclick=openShop;$('myCar').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openShop()}};
 function renderDriver(){const p=profile(),el=$('drvChip');if(!el)return;if(!p){el.innerHTML='<b>+</b><div><span>Create your driver</span></div><small>Name · country · number</small>';return}
  const st=p.stats||{};el.innerHTML=`<b>${p.num}</b><div><span>${esc(p.name)}</span><em>${esc(p.country)}</em></div><small>${st.wins||0} wins · ${st.podiums||0} podiums · ${st.races||0} races</small>`}
