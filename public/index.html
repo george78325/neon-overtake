@@ -4177,7 +4177,7 @@ function mpTick(dt){if(!MP.room)return;MP.uiAcc+=dt;const lobby=!G.mp;
  if(!MP.host){const hp=mpHostPeer();const rc=hp&&hp.p.race,me=MP.room.myId();if(rc&&rc.id!==MP.raceId&&Array.isArray(rc.grid)&&(!me||rc.grid.includes(me))&&(Date.now()-(+rc.at||0)<120000||(typeof raceRunning==='function'&&raceRunning())))mpRace(rc)}
  if(!G.mp||!P)return;
  // send my car ~20 times a second
- MP.sendAcc+=dt;if(MP.sendAcc>=0.033){MP.sendAcc=0;const r2=v=>Math.round(v*100)/100;mpPub({s:[r2(P.x),r2(P.z),Math.round(P.h*1000)/1000,r2(P.steer),0,r2(P.v),r2(P.m.aero),P.in.brk>0.3?1:0,r2(P.pf),P.done,P.fin==null?null:r2(P.fin),P.best==null?null:r2(P.best),P.dnf?1:0,P.ty.c,G.raceId,Math.round(performance.now()),P.ghostT?1:0,P.air?[r2(P.air.y),r2(P.air.r),r2(P.air.p)]:(P.nbY>0.02?[r2(P.nbY),0,0]:0)]})}
+ MP.sendAcc+=dt;if(MP.sendAcc>=0.033){MP.sendAcc=0;const r2=v=>Math.round(v*100)/100;mpPub({s:[r2(P.x),r2(P.z),Math.round(P.h*1000)/1000,r2(P.steer),0,r2(P.v),r2(P.m.aero),P.in.brk>0.3?1:0,r2(P.pf),P.done,P.fin==null?null:r2(P.fin),P.best==null?null:r2(P.best),P.dnf?1:0,P.ty.c,G.raceId,Math.round(performance.now()),P.ghostT?1:0,P.air?[r2(P.air.y),r2(P.air.r),r2(P.air.p)]:(P.nbY>0.02?[r2(P.nbY),0,0]:0),G.state==='lights'?0:r2(G.time)]})}
  // take in everyone else's
  const now=performance.now(),present=new Set();
  for(const x of MP.room.peers()){if(x.me)continue;present.add(x.peer);
@@ -5429,6 +5429,11 @@ function modeInfoWire(){document.querySelectorAll('#modeSel button').forEach(b=>
 // Someone in the room who is not in the race can watch it: their own car is hidden and stays out of the race.
 G.spectator=false;
 const _mpPub=mpPub;mpPub=function(o){if(G.spectator&&o&&'s' in o)o=Object.assign({},o,{s:null});return _mpPub(o)};
+// Coming into a race that is already going (joined late, watching, or a slow device): no start lights, and the same race clock as
+// everyone else. With a clock of your own, starting late would have given you a shorter race time than the people ahead of you
+{const _mr=mpRace;mpRace=function(race){_mr(race);if(!race||G.mode!=='race'||!MP.room)return;
+ const t=Math.max(0,...MP.room.peers().filter(x=>!x.me&&x.p&&Array.isArray(x.p.s)&&x.p.s[14]===race.id&&!x.p.s[12]&&x.p.s[10]==null).map(x=>+x.p.s[18]||0));
+ if(!(t>(G.spectator||MP.pub&&MP.pub.late===race.id?0.5:8)))return;introEnd();G.state='race';G.time=t;G.cars.forEach(c=>c.lapStart=t);if(!G.spectator)toast('GO!','The race is already on. You start from the back',2)}}
 function mpWatch(){const rc=raceRunning();if(!rc)return;G.specLeft=rc.grid.includes(MP.room.myId())?rc.id:null;G.spectator=true;mpRace(rc);mpSpecSetup();G.state='race'} // the race is under way, so no start lights for us.  specLeft: we started this race and quit it, so we are in its grid already but only watching
 function mpSpecSetup(){if(!P)return;G.spectator=true;P.dnf=true;P.ai=true;P.box=false;P.ghostT=1e9;try{setGhostLook(P,true)}catch(e){}if(P.m&&P.m.g)P.m.g.visible=false;
  G.specMode=true;G.specC=null;$('results').classList.add('hide');$('hud').classList.remove('hide');$('tvWait')&&$('tvWait').classList.add('hide');
