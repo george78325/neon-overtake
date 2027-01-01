@@ -1280,8 +1280,8 @@ const NATG={
   float pd=0.;if(uWet>.3)pd=smoothstep(.40,.80,N(w*.034+.2).r*.6+N(w*.11).g*.4+.06*g_)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(.87,.36,uWet);rg=mix(rg,.07,pd);`,
  tar:`vec2 w=vWp.xz;c=mix(NT(w*.31),NT(w.yx*.87),.45)*(.95+.4*N(w*.021).r)*(.9+.3*N(w*.13).g)*vec3(1.08,1.05,1.);float pd=0.;if(uWet>.3)pd=smoothstep(.5,.62,N(w*.034+.2).r*.6+N(w*.11).g*.4)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(mix(.92,.5,uWet),.08,pd);`,
  pave:`vec2 w=vWp.xz;c=NT(w*.31)*(1.55+.7*N(w*.021).r)*(.86+.3*N(w*.13).g)*vec3(1.06,1.02,.95);vec2 j=abs(fract(w/5.)-.5);c*=1.-.3*(1.-smoothstep(20.,90.,vD))*step(.494,max(j.x,j.y));c*=mix(1.,.55,uWet);rg=mix(.92,.4,uWet);`,
- grass:`vec2 w=vWp.xz;float t=mix(texture2D(map,w*.21).g,texture2D(map,w.yx*.77+.2).g,(1.-smoothstep(8.,45.,vD))*.6);float a=N(w*.0071).r,b=N(w*.033).g,d=N(w*.17).g;
-  vec3 lush=vec3(.043,.064,.017),dry=vec3(.118,.104,.047);c=mix(lush,dry,clamp((a-.46)*2.1+(b-.5)*.9+(d-.5)*.35,0.,.8))*(.45+1.25*t)*(.8+.4*b);
+ grass:`vec2 w=vWp.xz;float t=mix(texture2D(map,w*.21).g,texture2D(map,w.yx*.77+.2).g,(1.-smoothstep(8.,45.,vD))*.6);float a=N(w*.0071).r,b=N(w*.033).g,d=N(w*.17).g,nr=1.-smoothstep(12.,70.,vD),cl=.5;if(uHQ>.5)cl=N(w*.61).g;t=max(0.,.47+(t-.47)*(1.+1.9*nr)+(cl-.5)*.5*(1.-smoothstep(30.,160.,vD)));
+  vec3 lush=vec3(.043,.064,.017),dry=vec3(.118,.104,.047);c=mix(lush,dry,clamp((a-.46)*2.1+(b-.5)*.9+(d-.5)*.35+(t-.47)*.45,0.,.8))*(.45+1.25*t)*(.8+.4*b);
   #ifdef VERGE
   c*=1.+.15*(smoothstep(.47,.53,abs(fract(vUv.y*.01)-.5)*2.)-.5);
   #endif
