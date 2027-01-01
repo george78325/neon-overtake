@@ -1279,7 +1279,11 @@ const NATG={
   float g_=(u-.5)/.27;g_=exp(-g_*g_);c*=1.12-.27*g_;c=mix(c,c*vec3(1.12,1.06,.94)*1.1,smoothstep(.40,.5,abs(u-.5)));
   float far=(1.-smoothstep(30.,170.,vD));c*=1.-.42*far*(1.-smoothstep(.0009,.0024,abs(u-.5)))-.25*far*(1.-smoothstep(.0007,.002,abs(abs(u-.5)-.25)));
   float pd=0.;if(uWet>.3)pd=smoothstep(.40,.80,N(w*.034+.2).r*.6+N(w*.11).g*.4+.06*g_)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(.87,.36,uWet);rg=mix(rg,.07,pd);`,
- tar:`vec2 w=vWp.xz;c=mix(NT(w*.31),NT(w.yx*.87),.45)*(.95+.4*N(w*.021).r)*(.9+.3*N(w*.13).g)*vec3(1.08,1.05,1.);float pd=0.;if(uWet>.3)pd=smoothstep(.5,.62,N(w*.034+.2).r*.6+N(w*.11).g*.4)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(mix(.92,.5,uWet),.08,pd);`,
+ tar:`vec2 w=vWp.xz;c=mix(NT(w*.31),NT(w.yx*.87),.45)*(.95+.4*N(w*.021).r)*(.9+.3*N(w*.13).g)*vec3(1.08,1.05,1.);float pd=0.;if(uWet>.3)pd=smoothstep(.5,.62,N(w*.034+.2).r*.6+N(w*.11).g*.4)*smoothstep(.35,.85,uWet);c*=mix(1.,.5,uWet);rg=mix(mix(.92,.5,uWet),.08,pd);
+  #ifdef VERGE
+  if(uHQ>.5){float e_=min(vUv.x,1.-vUv.x),n_=N(w*.9).g,q_=n_*.11+N(w*.23).g*.07-.045,f_=smoothstep(q_-.012,q_+.02,e_);c=mix(vec3(.062,.07,.026)*(.6+.8*fract(n_*3.7))*mix(1.,.66,uWet),c,f_);rg=mix(1.,rg,f_);}
+  #endif
+  `,
  pave:`vec2 w=vWp.xz;c=NT(w*.31)*(1.55+.7*N(w*.021).r)*(.86+.3*N(w*.13).g)*vec3(1.06,1.02,.95);vec2 j=abs(fract(w/5.)-.5);c*=1.-.3*(1.-smoothstep(20.,90.,vD))*step(.494,max(j.x,j.y));c*=mix(1.,.55,uWet);rg=mix(.92,.4,uWet);`,
  grass:`vec2 w=vWp.xz;float t=mix(texture2D(map,w*.21).g,texture2D(map,w.yx*.77+.2).g,(1.-smoothstep(8.,45.,vD))*.6);float a=N(w*.0071).r,b=N(w*.033).g,d=N(w*.17).g,nr=1.-smoothstep(12.,70.,vD),cl=.5;if(uHQ>.5)cl=N(w*.61).g;t=max(0.,.47+(t-.47)*(1.+1.9*nr)+(cl-.5)*.5*(1.-smoothstep(30.,160.,vD)));
   vec3 lush=vec3(.043,.064,.017),dry=vec3(.118,.104,.047);c=mix(lush,dry,clamp((a-.46)*2.1+(b-.5)*.9+(d-.5)*.35+(t-.47)*.45,0.,.8))*(.45+1.25*t)*(.8+.4*b);
@@ -1489,7 +1493,7 @@ function buildTrackMesh(){
  if(PS){const gi=PS>0?0:1;for(let i=0;i<n;i++)if(inCx(i))T.grav[gi][i]=0}
  texGrass.repeat.set(160,160);
  const grassM=new THREE.MeshStandardMaterial({map:texGrass,roughness:1}),gm=new THREE.Mesh(groundGeo(cx,cz,TH),grassM);natural(grassM,TH.paved?'pave':TH.sand?'sand':'grass');if(TH.paved)grassM.map=texAsph;grassM.vertexColors=true;grassM.side=THREE.DoubleSide;if(TH.sand){grassM.map=texSand;texSand.repeat.set(160,160)}gm.rotation.x=-Math.PI/2;gm.position.set(cx,-0.02,cz);gm.receiveShadow=true;G.add(gm);
- const asph=natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.86,metalness:0}),'road'),tarM=natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.9}),'tar');
+ const asph=natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.86,metalness:0}),'road'),tarM=natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.9}),'tar',!TH.paved&&!TH.sand);
  ribbon({a:-HW-0.4,b:HW+0.4,ya:0.02,mat:asph,uv:6,seg:6});T.wetMats=[];
  ribbon({a:i=>Math.max(-HW,T.off[i]-1.4),b:i=>Math.min(HW,T.off[i]+1.4),ya:0.024,uv:6,mat:new THREE.MeshBasicMaterial({map:texRubber,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})});
  {const tex=ctex(64,256,(g,w,h)=>{for(let k=0;k<14;k++){const x=6+Math.random()*52,a=0.08+Math.random()*0.22;g.fillStyle=`rgba(12,12,14,${a})`;g.fillRect(x,Math.random()*60,1.5+Math.random()*2.5,h)}},true);
