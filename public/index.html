@@ -3058,7 +3058,7 @@ const SYN={sr:32000,
   for(let c=0;c<nc;c++)for(let k=0;k<6;k++){let a=am[k]*(1+(Math.random()-.5)*(on?.16:.5));if(!on&&Math.random()<.2)a*=.3;const t0=Math.round((c+at[k]/720+(Math.random()-.5)*(on?.004:.010))*cy),nz=on?.32:.25;
    for(let j=0;j<len;j++){const e=(1-Math.exp(-j/2.2))*Math.exp(-j/dec);d[(t0+j+n)%n]+=a*(e*(1+(Math.random()*2-1)*nz)-.30*Math.exp(-j/(dec*3)))}}
   const o=new Float32Array(n),D=Math.round(sr*.0031);for(let i=0;i<n;i++)o[i]=(d[i]+.45*d[(i-D+n)%n])*(on?.5:.35);
-  for(const [f,q,g] of on?[[180,1.3,2.4],[400,1.9,1.7],[880,2,1],[1750,2.2,.66],[3200,2,.34],[5200,1.6,.14]]:[[130,1.8,1.5],[310,2.6,1.3],[720,2,.6],[1600,2.6,.22]])this.bp(d,f,q,g,o);
+  for(const [f,q,g] of on?[[180,1.3,2.4],[400,1.9,1.7],[880,2,1.1],[1750,2.2,.82],[3200,2,.40],[5200,1.6,.14]]:[[130,1.8,1.5],[310,2.6,1.3],[720,2,.6],[1600,2.6,.22]])this.bp(d,f,q,g,o);
   this.norm(o,.3);const dr=on?2.4:1.5;let m=0;for(let i=0;i<n;i++){o[i]=Math.tanh(o[i]*dr+.12);m+=o[i]}m/=n;for(let i=0;i<n;i++)o[i]-=m;return this.norm(o,.22)},
  // ridged kerbs: one thud and rattle for every ridge
  kerb(){const sr=this.sr,N=48,g=Math.round(sr/88),n=N*g,d=new Float32Array(n);for(let k=0;k<N;k++){const a=.7+Math.random()*.5,f=82+Math.random()*26,t0=k*g+Math.round((Math.random()-.5)*g*.12);
@@ -3119,9 +3119,11 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   this.gwG=G0(0,this.ePan);this.gw=osc('triangle',this.gwG);this.kg=G0(0,this.ePan);this.kw=osc('sine',this.kg);const kh=G0(.3,this.kg);this.kw2=osc('sine',kh);
   // tyres, floor, wind and rain
   const noise=(ty,f,q,soft)=>{const g=G0(0,W),b=F(ty,f,q,g);ns(b,1,soft);return{g,b}};
-  this.wn=noise('bandpass',600,.6,1);this.gr=noise('lowpass',240,.8);this.rn=noise('highpass',1500,.5,1);this.sp=noise('bandpass',3200,.5);this.bk=noise('bandpass',260,1.4);this.scB=noise('bandpass',900,2);
+  this.wn=noise('bandpass',600,.6,1);this.gr=noise('lowpass',240,.8);this.sp=noise('bandpass',3200,.5);this.bk=noise('bandpass',260,1.4);this.scB=noise('bandpass',900,2);
   this.loops={};for(const k of['sq','kb','gv','sc','dr','cr'])this.loops[k]={g:G0(0,k==='cr'?0:W),s:null};
   this.crP=PN(W);this.crF=F('lowpass',5000,.5,this.crP);this.loops.cr.g.connect(this.crF);
+  // the crowd and the rain are wide: two different stretches of the same loop, one on each side
+  this.wide=(b,to)=>{for(const q of[-.8,.8]){const p=PN(to);if(p.pan)p.pan.value=q;else p.gain.value=.6;const s=x.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=1+q*.03;s.connect(p);s.start(0,b.duration*(q<0?.05:.55));to._s=s}return to._s};this.rn={g:G0(0,W)};this.wide(pb,F('highpass',1500,.5,this.rn.g));
   // the cars around you. Each one keeps its own voice for as long as it is close
   this.vo=[];const nv=matchMedia('(any-pointer:fine)').matches?5:4;for(let i=0;i<nv;i++){const pn=PN(W),g=G0(0,pn),lp=F('lowpass',5000,.5,g),on=G0(0,lp),off=G0(0,lp),ag=G0(0,pn),af=F('bandpass',700,.6,ag);ns(af,.8+i*.1,1);this.vo.push({pn,g,lp,on,off,ag,af,c:null,vr:0,so:null,sf:null})}
   this.pkG=G0(0,W);this.pkF=F('lowpass',900,.5,this.pkG);
@@ -3130,10 +3132,10 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
  jobs(x){const B=this.B,buf=(d,sr)=>{const b=x.createBuffer(1,d.length,sr||SYN.sr);b.copyToChannel?b.copyToChannel(d,0):b.getChannelData(0).set(d);return b},loop=(b,to,r)=>{const s=x.createBufferSource();s.buffer=b;s.loop=true;if(r)s.playbackRate.value=r;s.connect(to);s.start(0,Math.random()*b.duration);return s};
   const J=[];for(const [r,on] of[[10000,1],[4300,1],[7600,0],[7200,1],[12200,1],[5700,1],[4300,0],[8500,1],[12200,0]])J.push(()=>{const b=buf(SYN.engine(r,on)),g=x.createGain();g.gain.value=0;g.connect(this.f);this.lay.push({r,on,g,s:loop(b,g)});this.lay.sort((a,b)=>a.r-b.r);
    if(r===10000)this.vo.forEach((v,i)=>{v.so=loop(b,v.on)});if(r===10000)this.pk=[loop(b,this.pkF,.81),loop(b,this.pkF,.93)];if(r===7600)this.vo.forEach(v=>{v.sf=loop(b,v.off)})});
-  const lp=(k,f)=>J.push(()=>{this.loops[k].s=loop(buf(f()),this.loops[k].g)});
+  const lp=(k,f)=>J.push(()=>{this.loops[k].s=(k==='dr'?this.wide:loop)(buf(f()),this.loops[k].g)});
   lp('kb',()=>SYN.kerb());lp('sq',()=>SYN.squeal());lp('gv',()=>SYN.norm(SYN.grains(1.3,520,500,3600,.0022),.2));lp('sc',()=>SYN.scrape());lp('dr',()=>SYN.norm(SYN.grains(2.3,330,1400,5200,.0016),.13));
   const one=(k,f)=>J.push(()=>{B[k]=buf(f())});one('c0',()=>SYN.crash(0));one('c1',()=>SYN.crash(0));one('c2',()=>SYN.crash(1));one('g0',()=>SYN.gun(0));one('g1',()=>SYN.gun(1));J.push(()=>{B.th=buf(SYN.thunder(),8000)});
-  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(OC)for(const [k,s] of[['bed',6.8],['cheer',4.6],['ooh',1.9]])J.push(()=>SYN.crowd(OC,s,k).then(([d,sr])=>{const b=buf(d,sr);if(k==='bed')this.loops.cr.s=loop(b,this.loops.cr.g);else B[k]=b}));
+  const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(OC)for(const [k,s] of[['bed',6.8],['cheer',4.6],['ooh',1.9]])J.push(()=>SYN.crowd(OC,s,k).then(([d,sr])=>{const b=buf(d,sr);if(k==='bed')this.loops.cr.s=this.wide(b,this.loops.cr.g);else B[k]=b}));
   const go=()=>{const j=J.shift();if(!j){this.ready=true;return}let r;try{r=j()}catch(e){}Promise.resolve(r).catch(()=>{}).then(()=>setTimeout(go,12))};go()},
  // turns a knob smoothly, and leaves it alone if nothing changed
  S(p,v,tc){const o=p._v;if(o!=null&&Math.abs(v-o)<=Math.abs(o)*.002+1e-5)return;p._v=v;p.setTargetAtTime(v,this.ctx.currentTime,tc)},
@@ -3141,12 +3143,12 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
  // turned down while someone talks: duck(true) when they start, duck(false) when they finish
  duck(on){this.dk=!!on;if(this.ctx)this.fx.gain.setTargetAtTime((on?.42:1)*this.vol*this.vol,this.ctx.currentTime,on?.06:.3)},
  setVol(v){this.vol=clamp(v,0,1);store.set('vFx',this.vol);this.duck(this.dk)},
- cheer(a,k){const t=this.ctx?this.ctx.currentTime:0;if(!this.ctx||t-this.chT<(k==='ooh'?2:3.2)||!this.crN)return;const g=a*this.crN;if(g<.03)return;this.chT=t;this.hype=Math.max(this.hype,a);this.play(k||'cheer',g*.5,.94+Math.random()*.12,{pan:(this.crX||0)*.6,lp:this.ckp?2600:7000})},
+ cheer(a,k){const t=this.ctx?this.ctx.currentTime:0;if(!this.ctx||t-this.chT<(k==='ooh'?2:3.2)||!this.crN)return;const g=a*this.crN;if(g<.03)return;this.chT=t;this.hype=Math.max(this.hype,a);for(const q of[-.55,.55])this.play(k||'cheer',g*.31,.93+Math.random()*.14,{pan:(this.crX||0)*.6+q,lp:this.ckp?2600:7000,at:Math.random()*.08})},
  horn(a){const x=this.ctx;if(!x||a<.01)return;const t=x.currentTime+.3+Math.random()*.6,pan=Math.random()*1.4-.7;for(const t1 of[0,.34])for(const f of[392,494,587]){const o=x.createOscillator(),g=x.createGain(),l=x.createBiquadFilter();o.type='sawtooth';o.frequency.value=f*(1+Math.random()*.006);l.type='lowpass';l.frequency.value=2100;g.gain.setValueAtTime(0,t+t1);g.gain.linearRampToValueAtTime(a*.05,t+t1+.03);g.gain.setValueAtTime(a*.05,t+t1+(t1?.7:.2));g.gain.linearRampToValueAtTime(0,t+t1+(t1?.8:.26));o.connect(l).connect(g).connect(this.crP);o.start(t+t1);o.stop(t+t1+.85)}},
  // Monaco's tunnel: the engine echoes all around you
  tunnel(v){if(v>.02&&!this.tnl){const x=this.ctx,n=x.sampleRate*1.5|0,ir=x.createBuffer(2,n,x.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){l+=((Math.random()*2-1)-l)*.45;d[i]=l*Math.pow(1-i/n,2.6)}}const cv=x.createConvolver(),g=x.createGain();cv.buffer=ir;g.gain.value=0;this.mf.connect(cv).connect(g).connect(this.fx);this.tnl={cv,g}}
   if(this.tnl){this.S(this.tnl.g.gain,v*.5,.12);if(v<.02&&(this.tnl.t=(this.tnl.t||0)+1)>200){this.mf.disconnect(this.tnl.cv);this.tnl=null}else if(v>.02)this.tnl.t=0}},
- update(){const x=this.ctx;if(!x||!this.vo||!T)return;const now=performance.now(),dt=(now-(this.uT||0))/1000;if(dt<.012)return;this.uT=now;this.tick(Math.min(dt,.1),dt)},
+ update(){const x=this.ctx;if(!x||!this.vo||!T)return;const now=performance.now(),dt=(now-(this.uT||0))/1000;if(dt<.012)return;this.uT=now;try{this.tick(Math.min(dt,.1),dt)}catch(e){if(!this.err){this.err=1;console.warn('sound',e)}}},
  tick(dt,dr){const S=(p,v,tc)=>this.S(p,v,tc),t=this.ctx.currentTime,R=G.replay,cp=cam.position,sm01=(a,b,v)=>{v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)};
   const live=(G.mode!=='demo'&&!G.paused&&G.state!=='results')||!!(R&&R.play),slow=R?clamp(R.eff||1,.2,1):G.slowT>0?.4:1,pit=.5+.5*slow;
   // where the camera is, which way is right, and how fast it moves (a jump is a cut to another camera, not speed)
@@ -3199,6 +3201,8 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   const scr=run&&v>5&&F===P&&G.time-(this.wallT==null?-9:this.wallT)<.09&&G.time>=this.wallT?clamp(v/40,.25,1):0;S(lp.sc.g.gain,scr*.40,scr?.02:.07);if(lp.sc.s)S(lp.sc.s.playbackRate,.75+v*.007,.05);
   S(this.sp.g.gain,near1*wet*Math.pow(clamp(v/70,0,1),1.3)*.20,.1);S(this.sp.b.frequency,2000+v*26,.1);
   const gu=this.gu=(this.gu||0)+((Math.random()*2-1)-(this.gu||0))*(1-Math.exp(-dt/.25));S(this.wn.g.gain,near1*Math.pow(clamp(v/95,0,1),1.7)*(ckp?.30:.17)*(1+gu*.5)*(1-.5*clamp(F.tow||0,0,1)),.08);S(this.wn.b.frequency,360+v*6.5,.1);
+  // the quick whoomp of air when you drive under a footbridge
+  if(run&&T.fbr&&G.mode!=='tag'){const u=T.fbr.find(i=>idxNear(i,F.idx,3));if(u==null)this.br=null;else if(this.br!==u){this.br=u;if(same&&v>25)this.sweep(260,900,.22,.55*near1*clamp(v/80,.3,1))}}
   if(!R&&F===P&&!F.ai&&live){if(same&&this.lBe!==undefined&&F.best&&F.best===F.last&&F.best!==this.lBe&&(this.lBe||F.done>1))this.chime();this.lBe=F.best}else this.lBe=undefined;
   this.lF=F},
  // blends the two loops closest to the engine's speed, both for on and off the throttle
@@ -3209,7 +3213,7 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   if(ar)g=.55;else for(const [Q,w] of[[Z,1],[T.banks,.4]])if(Q)for(const s of Q){const dx=s[0]-cp.x,dz=s[1]-cp.z,d=Math.hypot(dx,dz);if(d>280)continue;const a=w/(1+Math.pow(d/30,1.7));g+=a;px+=a*(dx*rx+dz*rz)/(d||1)}
   const X=this.crX=g?px/g:0;g=Math.min(1,g*.75);this.crN=live||G.state==='results'?Math.min(1,(g*1.5+(race?.10:0)))*open:0;this.hype=Math.max(0,this.hype-dt/5);
   const end=G.state==='results'?(this.reT=(this.reT||0)+dt,race?.5*clamp(1-(this.reT-8)/12,0,1):0):(this.reT=0,live?1:0),q=(race||G.replay?1:.55)*(1-.35*(G.rain||0))*open;
-  this.S(this.loops.cr.g.gain,end*q*(g*.62+(race?.018:0))*(1+this.hype*1.1)*(this.ckp?.6:1),.12);if(this.crP.pan)this.S(this.crP.pan,clamp(X,-1,1)*.75,.1);this.S(this.crF.frequency,(this.ckp?1800:2200)+g*5500,.15);
+  this.S(this.loops.cr.g.gain,end*q*(g*.46+(race?.018:0))*(1+this.hype*1.1)*(this.ckp?.6:1),.12);if(this.crP.pan)this.S(this.crP.pan,clamp(X,-1,1)*.75,.1);this.S(this.crF.frequency,(this.ckp?1800:2200)+g*5500,.15);
   if(G.replay||!race||!F||!live){this.pos=null;this.lSt=G.state;return}
   if(this.lSt==='lights'&&G.state==='race'){this.chT=-99;this.cheer(1);this.hype=1}this.lSt=G.state;if(G.state==='lights'&&G.litN>0)this.hype=Math.max(this.hype,G.litN*.14);
   if(F.fin&&!this.lFin){this.chT=-99;this.cheer(1);this.horn(this.crN);this.hype=1}this.lFin=!!F.fin;
