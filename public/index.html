@@ -7236,7 +7236,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 .car .act,.car .act.buy,.upg button{background:#3a3c43;color:#fff;border:0;border-radius:2px;font-weight:600;opacity:1}.car .act:disabled,.upg button.dis,.upg button:disabled,.car .act.buy.dis{background:none;box-shadow:inset 0 0 0 1px var(--ln);color:var(--muted)}
 .onl button.warn{background:#6b1512;color:#fff}
 #mpOpen::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:8px;vertical-align:1px}
-@media(hover:hover){.shopbtn:hover,.btns button:not(.pri):hover,.back:hover,#shop #shopBack:hover,#crX:hover,#pfCancel:hover{background:#32343a}.car .act:not(:disabled):not(.dis):hover,.upg button:not(:disabled):not(.dis):hover{background:#4b4e56}#go:hover,#playBtn:hover,.btns button.pri:hover,.crbig:hover{filter:none;background:#f21a12}}
+@media(hover:hover){.shopbtn:hover,.btns button:not(.pri):hover,.back:hover,#shop #shopBack:hover,#crX:hover,#pfCancel:hover{background:#32343a}.car .act:not(:disabled):not(.dis):hover,.upg button:not(:disabled):not(.dis):hover{background:#4b4e56}#go:hover,#playBtn:hover,.btns button.pri:hover,.crbig:hover{filter:none;background:#5cf0ff}}
 .x{border-radius:2px!important;background:var(--s2)!important}
 /* picked = white */
 .seg button,.chips button,.cfil button{background:var(--s1);border:1px solid var(--ln);border-radius:2px;color:#dcdee3;font-weight:600}
@@ -7334,6 +7334,57 @@ input[type=range]{accent-color:#f1f2f4!important}
 :root{--red:#00e5ff}
 #go,#playBtn,.btns button.pri,#pfSave,#mp .pri,.phbtns .pri,#rp .rb button.pri,#miGo,#wcGo,#hlAll,.crbig,#crF button,.fadd button,.onl button,.invpop .pri,#crashBar button,#specBar button.pri,#tvTitle small,.tvbug b{color:#06181c}
 #resTbl tr.ko td:first-child{box-shadow:inset 3px 0 #e10600}
+
+/* ===== clean: the shapes and lettering from before the redesign (rounded, spaced out, slanted titles), flat blue, no glow ===== */
+:root{--bg:#0f1117;--s1:#191c25;--s2:#232733;--ln:#2c3140;--muted:#a3a8b6;--pick:#0e2d38;--T:italic 900 1em/1.1 "Titillium Web",sans-serif}
+#menu .pn,#shop .pn,#mp .pn,#crP{background:rgba(15,17,23,.97)!important}
+.card,#modeInfo .card,#welcome .card,.today,.wk,.tagc,#lsnBox,.rtcard,.rew,.croffer,.crnext{border-radius:14px}
+.crtile,.crcard,.crlife>div,.crms>div,.crhowto li,.crcal>div,.crstats>div,.hcard,.badge,.pstats div,.upg,#upgPane>.stats,.wcg div,.fchow,.onl,.mpp,#mpLate,.crteams button,.cracts button,#carList .car,.car,.dcard,.hsr,#hlL button,.medals div,.cbat>div,.rushres div,#mpChatSide,.spop,.invpop,.crmsg{border-radius:12px}
+.crsteps>*,.rwup,.rwriv,.rwrt,.rwach,.drstreak,.drvchip,.wk .cgrid>div,.crans button,.crnextm,#radio,#timing,#map,#dmg,#stuHint,.inst,#lsn,#crashBar,#specBar{border-radius:10px}
+#go,#playBtn,.btns button,#pfSave,#pfCancel,#mp .pri,#mp .big,.phbtns button,#rp .rb button,#miGo,#wcGo,#hlAll,.crbig,#crF button,.fadd button,.onl button,.invpop button,#crashBar button,#specBar button,.shopbtn,.back,.mprow button,#crX,.car .act,.upg button,.crlife button,.croffer button,.rtr button,.lsnbt button,#hudBtns button,#chatBtn{border-radius:10px!important}
+.x,#muChip button{border-radius:50%!important}
+input:not([type=range]):not([type=color]),select,.chatlog{border-radius:10px!important}
+.xpbar,.xpbar.sm,.st div,.pips i,.st div i,.pips i.on,.xpbar i,.cb1,.cb1 i{border-radius:3px}.st div,.xpbar{height:5px}
+/* titles */
+#menu h3.dstH,#shop h2,#mp h2,.card h2,#setPg h2,#crP header>b,.crtt,.today h4,.wk>b{font-style:italic;font-weight:900}
+#menu h3.dstH{font-size:19px;margin:4px 0 12px}.today h4{font-size:16px}.crtt{font-size:18px}
+#cr .crnext h2{font:italic 900 34px/1.1 "Titillium Web",sans-serif}#poster b{font:italic 900 min(3.6vw,50px)/1.02 "Titillium Web",sans-serif}
+#go,#playBtn,.crbig,#miGo,#wcGo{font-style:italic;font-weight:900}#menu #go{min-height:58px;font-size:23px}
+/* picked = blue */
+.seg button,.chips button,.cfil button{border:1.5px solid transparent;border-radius:9px;background:var(--s1)}.cfil button{border-radius:20px}
+#setPg .seg{gap:5px}#setPg .seg button{border-radius:9px;margin-left:0}
+.seg button.on,.chips button.on,.cfil button.on,#pitT button.on{background:var(--pick)!important;border-color:var(--red)!important;color:#fff!important}.chips button.on .lk{color:var(--muted)}
+input[type=range]{accent-color:var(--red)!important}
+#setPg h3{color:var(--red);font-weight:700;font-size:14px;margin-top:20px}#setPg .sr{border-color:#20242f}
+.st div i,.pips i.on,.upg .pips i.pro.on,.xpbar i{background:var(--red)!important}
+/* lobby */
+.drvchip{padding:12px 16px}.drvchip b{color:var(--red);font-weight:900}.mtop .mycar:hover b{text-decoration:none;color:var(--red)}
+.hubbar{grid-template-columns:repeat(4,1fr);gap:10px 8px}
+.hubbar .hb,.hubbar .hb:hover{border:0;border-radius:9px;background:var(--s1);min-height:38px;padding:0 4px;justify-content:center;text-align:center;font-size:13.5px;white-space:nowrap}.hubbar .hb:hover{background:var(--s2)}.hubbar .hb em{color:var(--red)}
+.modes{gap:8px;background:none;border:0}
+#menu .modes button{border:1.5px solid transparent;border-radius:12px;min-height:58px;padding:12px 14px}#menu .modes button b{font:italic 900 17.5px/1.15 "Titillium Web",sans-serif}
+#menu .modes button.on{background:var(--pick);color:#fff;border-color:var(--red)}#menu .modes button.on small{color:#b9d3da}
+.minfo,.modes button.on .minfo{border-color:#4b5163;color:#8f95a5}.modes button.on .minfo{border-color:#4d8895;color:#b9e9f2}
+#trkSel.trk button{border:1.5px solid transparent;border-radius:12px;padding:13px 14px 11px}#trkSel.trk button.on{background:var(--pick);border-color:var(--red)}#trkSel.trk button.on em{border-top-color:#21505d}#trkSel.trk button.on svg path,#trkSel.trk button.on svg polyline{stroke:var(--red)}
+#trkSel.trk em b.tlb{text-decoration:none;color:#c3c8d4}#trkSel.trk em b.tlb::after{content:" \203a"}
+.tch b{color:var(--red)}.tch i{border-radius:50%}
+#muChip{border-radius:22px;padding:6px 7px 6px 16px}#muChip button{border-radius:14px!important}
+/* garage and career */
+#carList .car{border:1.5px solid transparent}#carList .car.sel{border-color:var(--red)}#carList .car .ch em:not(.own){color:#ffd23c}#credits b,#crCred{color:#ffd23c;font-weight:700}
+.crnext{border-top:0;background:color-mix(in srgb,var(--tc) 20%,#12151c)}.crsteps>*{border:1.5px solid transparent;background:rgba(8,10,14,.55)}.crsteps .now{border-color:var(--red);background:rgba(8,10,14,.8)}.crsteps .now i{background:var(--red);border-color:var(--red);color:#06181c}
+.crteams button.on{border-color:var(--red)}
+.pod i{border-radius:8px 8px 0 0}
+@media(max-width:700px){.hubbar{gap:8px 6px}.hubbar .hb{font-size:12px;padding:0 2px}#menu .modes button b{font-size:15.5px}}
+@media(max-height:860px){#menu .modes button{min-height:50px}#menu #go{min-height:54px}}
+@media(max-height:480px) and (min-width:560px){.hubbar{gap:6px}.hubbar .hb{min-height:30px;font-size:12px}#menu .modes button{min-height:42px;padding:6px 12px}#menu #go{min-height:46px;font-size:18px}.drvchip{padding:7px 14px}}
+/* hover and press: a lighter blue, never red */
+@media(hover:hover){#go:not(:disabled):hover,#playBtn:not(:disabled):hover,.btns button.pri:not(:disabled):hover,#pfSave:not(:disabled):hover,#mp .pri:not(:disabled):hover,.phbtns .pri:not(:disabled):hover,#rp .rb button.pri:not(:disabled):hover,#miGo:not(:disabled):hover,#wcGo:not(:disabled):hover,#hlAll:not(:disabled):hover,.crbig:not(:disabled):hover,.crnextm:not(:disabled):hover,#crF button:not(:disabled):hover,.fadd button:not(:disabled):hover,.croffer .pri:not(:disabled):hover,.invpop .pri:not(:disabled):hover,#crashBar button:not(:disabled):hover,#specBar button.pri:not(:disabled):hover{background:#5cf0ff;filter:none}.shopbtn:hover,.btns button:not(.pri):hover,.back:hover,#shop #shopBack:hover,#crX:hover,#pfCancel:hover{background:#2f3546}}
+.car .act:not(:disabled):not(.dis),.car .act.buy:not(.dis),.upg button:not(:disabled):not(.dis){background:#333a4c}
+.crcal .now{box-shadow:inset 0 0 0 1.5px var(--red)}.crln.me,.crt .me td,.crlist button.on{background:#2a3040}.crmailp em{background:var(--red);color:#06181c}
+@media(hover:hover){.car .act:not(:disabled):not(.dis):hover,.upg button:not(:disabled):not(.dis):hover{background:#434b62}}
+#touch button.dn{background:rgba(0,229,255,.45)}
+#crWho b{font-style:italic;font-weight:900}
+.crnextm{background:var(--red);color:#06181c}
 </style>
 </body>
 </html>
