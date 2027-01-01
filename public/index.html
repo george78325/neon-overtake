@@ -3228,6 +3228,9 @@ const SYN={sr:32000,
  // lots of tiny knocks: stones under the floor, raindrops, bits of carbon fibre
  grains(sec,rate,f0,f1,dc,env){const sr=this.sr,n=Math.round(sec*sr),d=new Float32Array(n),N=Math.round(sec*rate);for(let k=0;k<N;k++){const u=Math.random(),t0=Math.floor(u*n),e=env?env(u):1;if(e<.004)continue;const f=f0*Math.pow(f1/f0,Math.random()),a=Math.pow(Math.random(),2.2)*e,ph=Math.random()*6.28,tau=dc*(.5+Math.random())*sr,L=Math.min(tau*6,env?n-t0:n)|0,w=2*Math.PI*f/sr;
    for(let j=0;j<L;j++)d[(t0+j)%n]+=a*Math.sin(w*j+ph)*Math.exp(-j/tau)}return d},
+ // dry grit: every grain is a tiny burst of plain noise. It must never be a ringing tone, because lots of short ringing tones sound like bubbles in water
+ grit(sec,parts){const sr=this.sr,n=Math.round(sec*sr),o=new Float32Array(n);for(const [rate,ms,f,q,g,pw] of parts){const d=new Float32Array(n),N=Math.round(sec*rate);for(let k=0;k<N;k++){const t0=Math.random()*n|0,a=Math.pow(Math.random(),pw),tau=ms*sr/1000*(.4+Math.random()*1.2),L=Math.min(n,tau*5)|0;for(let j=0;j<L;j++)d[(t0+j)%n]+=a*(Math.random()*2-1)*Math.exp(-j/tau)}
+   const e=new Float32Array(n);this.bp(d,f,q,1,e);this.norm(e,.2);for(let i=0;i<n;i++)o[i]+=e[i]*g}return this.norm(o,.16)},
  // rubber on the limit: a tone that wobbles and tears
  squeal(){const sr=this.sr,n=sr*2,d=new Float32Array(n),W=[1,3,7,13].map(k=>[k*(1+(Math.random()*3|0)),Math.random()*6.28]);let ph=0;const fr=i=>840*(1+.035*W.reduce((s,[k,p])=>s+Math.sin(2*Math.PI*k*i/n+p),0));let tot=0;for(let i=0;i<n;i++)tot+=fr(i)/sr;const fix=Math.round(tot)/tot;let r=0;
   for(let i=0;i<n;i++){ph+=fr(i)*fix/sr*2*Math.PI;r+=(Math.random()*2-1-r)*.25;d[i]=(Math.sin(ph)+.5*Math.sin(2*ph+.6)+.34*Math.sin(3*ph)+.16*Math.sin(5*ph))*(.55+r*.9)+(Math.random()*2-1)*.22}
@@ -3281,7 +3284,7 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   // tyres, floor, wind and rain
   const noise=(ty,f,q,soft)=>{const g=G0(0,W),b=F(ty,f,q,g);ns(b,1,soft);return{g,b}};
   this.wn=noise('bandpass',600,.6,1);this.gr=noise('lowpass',240,.8);this.sp=noise('bandpass',3200,.5);this.bk=noise('bandpass',260,1.4);this.scB=noise('bandpass',900,2);
-  this.loops={};for(const k of['sq','kb','gv','sc','dr','cr'])this.loops[k]={g:G0(0,k==='cr'?0:W),s:null};
+  this.loops={};this.gvF=F('lowpass',6000,.5,W);for(const k of['sq','kb','gv','sc','dr','cr'])this.loops[k]={g:G0(0,k==='cr'?0:k==='gv'?this.gvF:W),s:null};
   this.crP=PN(W);this.crF=F('lowpass',5000,.5,this.crP);this.loops.cr.g.connect(this.crF);
   // the crowd and the rain are wide: two different stretches of the same loop, one on each side
   this.wide=(b,to)=>{for(const q of[-.8,.8]){const p=PN(to);if(p.pan)p.pan.value=q;else p.gain.value=.6;const s=x.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=1+q*.03;s.connect(p);s.start(0,b.duration*(q<0?.05:.55));to._s=s}return to._s};this.rn={g:G0(0,W)};this.wide(pb,F('highpass',1500,.5,this.rn.g));
@@ -3293,8 +3296,8 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
  jobs(x){const B=this.B,buf=(d,sr)=>{const b=x.createBuffer(1,d.length,sr||SYN.sr);b.copyToChannel?b.copyToChannel(d,0):b.getChannelData(0).set(d);return b},loop=(b,to,r)=>{const s=x.createBufferSource();s.buffer=b;s.loop=true;if(r)s.playbackRate.value=r;s.connect(to);s.start(0,Math.random()*b.duration);return s};
   const J=[];for(const [r,on] of[[10000,1],[4300,1],[7600,0],[7200,1],[12200,1],[5700,1],[4300,0],[8500,1],[12200,0]])J.push(()=>{const b=buf(SYN.engine(r,on)),g=x.createGain();g.gain.value=0;g.connect(this.f);this.lay.push({r,on,g,s:loop(b,g)});this.lay.sort((a,b)=>a.r-b.r);
    if(r===10000)this.vo.forEach((v,i)=>{v.so=loop(b,v.on)});if(r===10000)this.pk=[loop(b,this.pkF,.81),loop(b,this.pkF,.93)];if(r===7600)this.vo.forEach(v=>{v.sf=loop(b,v.off)})});
-  const lp=(k,f)=>J.push(()=>{this.loops[k].s=(k==='dr'?this.wide:loop)(buf(f()),this.loops[k].g)});
-  lp('kb',()=>SYN.kerb());lp('sq',()=>SYN.squeal());lp('gv',()=>SYN.norm(SYN.grains(1.3,520,500,3600,.0022),.2));lp('sc',()=>SYN.scrape());lp('dr',()=>SYN.norm(SYN.grains(2.3,330,1400,5200,.0016),.13));
+  const lp=(k,f)=>J.push(()=>{this.loops[k].s=(k==='dr'||k==='gv'?this.wide:loop)(buf(f()),this.loops[k].g)});
+  lp('kb',()=>SYN.kerb());lp('sq',()=>SYN.squeal());lp('gv',()=>SYN.grit(2.6,[[7000,.5,4300,.4,.85,2],[2200,1.8,1400,.35,.75,2.6],[420,6,420,.4,.7,2],[9,1.6,2300,.4,.3,1]]));lp('sc',()=>SYN.scrape());lp('dr',()=>SYN.norm(SYN.grit(2.3,[[330,.9,3200,.6,1,2.5]]),.13));
   const one=(k,f)=>J.push(()=>{B[k]=buf(f())});one('c0',()=>SYN.crash(0));one('c1',()=>SYN.crash(0));one('c2',()=>SYN.crash(1));one('g0',()=>SYN.gun(0));one('g1',()=>SYN.gun(1));J.push(()=>{B.th=buf(SYN.thunder(),8000)});
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(OC)for(const [k,s] of[['bed',6.8],['cheer',4.6],['ooh',1.9]])J.push(()=>SYN.crowd(OC,s,k).then(([d,sr])=>{const b=buf(d,sr);if(k==='bed')this.loops.cr.s=this.wide(b,this.loops.cr.g);else B[k]=b}));
   const go=()=>{const j=J.shift();if(!j){this.ready=true;return}let r;try{r=j()}catch(e){}Promise.resolve(r).catch(()=>{}).then(()=>setTimeout(go,12))};go()},
@@ -3358,7 +3361,8 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   S(this.scB.g.gain,near1*(sl*.20+(surf<2?clamp(Math.abs(F.steer||0)*v/22,0,1)*.012:0)),.06);S(this.scB.b.frequency,700+v*9,.08);
   S(this.bk.g.gain,near1*(I.brk>.3&&v>12&&!F.air?I.brk*clamp(v/70,.2,1)*.17:0),.05);S(this.bk.b.frequency,170+v*5,.06);
   const pun=F.D&&F.D.pun&&Math.max(...F.D.pun)>0;S(lp.kb.g.gain,near1*(v>4?surf===1?.50*clamp(v/22,.35,1):pun?.28:0:0),.018);if(lp.kb.s)S(lp.kb.s.playbackRate,(surf===1?clamp(v/40,.25,2):clamp(v/190,.08,.5))*pit,.04);
-  S(this.gr.g.gain,near1*(surf>=2&&v>2?clamp(v/25,.2,1)*.85:0),.05);S(lp.gv.g.gain,near1*(surf===3&&v>2?clamp(v/18,.2,1)*.60:0),.04);if(lp.gv.s)S(lp.gv.s.playbackRate,clamp(.6+v/50,.6,1.8)*pit,.06);
+  S(this.gr.g.gain,near1*(surf>=2&&v>2?clamp(v/25,.2,1)*(surf===3?.60:.85):0),.05);// sand and gravel: heavier and brighter the faster you go, with an extra burst as you plough in
+  if(surf===3&&v>2){if(!this.inS)this.sT=t;this.inS=1}else this.inS=0;const dig=surf===3&&v>2?1+.7*Math.exp(-(t-(this.sT||0))/.3)*clamp(v/45,0,1):0;S(lp.gv.g.gain,near1*dig*Math.pow(clamp(v/45,.06,1),.75)*(.92+Math.random()*.16)*1.05,dig>1.3?.015:.05);S(this.gvF.frequency,3200+clamp(v,0,65)*90,.06);
   const scr=run&&v>5&&F===P&&G.time-(this.wallT==null?-9:this.wallT)<.09&&G.time>=this.wallT?clamp(v/40,.25,1):0;S(lp.sc.g.gain,scr*.40,scr?.02:.07);if(lp.sc.s)S(lp.sc.s.playbackRate,.75+v*.007,.05);
   S(this.sp.g.gain,near1*wet*Math.pow(clamp(v/70,0,1),1.3)*.15,.1);S(this.sp.b.frequency,2000+v*26,.1);
   const gu=this.gu=(this.gu||0)+((Math.random()*2-1)-(this.gu||0))*(1-Math.exp(-dt/.25));S(this.wn.g.gain,near1*Math.pow(clamp(v/95,0,1),1.7)*(ckp?.21:.12)*(1+gu*.5)*(1-.5*clamp(F.tow||0,0,1)),.08);S(this.wn.b.frequency,360+v*6.5,.1);
