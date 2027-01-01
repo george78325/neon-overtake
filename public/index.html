@@ -2420,6 +2420,13 @@ let radioT=0;function radio(t,tip,say){if(G.mode==='demo'||!P||G.sim)return;if(!
 const RC={hold:0,q:[],acc:0,zt:0,said:false,skip:0,smT:-99,atkT:-99,defT:-99,detT:-99,dev:matchMedia('(pointer:coarse)').matches?'touch':'key'};
 const RCK={key:{sm:'press Space',ovt:'press Q',boost:'hold Shift'},touch:{sm:'tap AERO',ovt:'tap OVT',boost:'hold BOOST'},pad:{sm:'press A',ovt:'press X',boost:'hold B'}};
 function radioReset(){Object.assign(RC,{hold:0,q:[],acc:0,zt:0,said:false,skip:0,smT:-99,atkT:-99,defT:-99,detT:-99});voStop();$('radio').classList.remove('show')}
+// after a while in the same fight, the engineer tells you what that driver is like and how to use it. Once for each driver in a race
+const sayStyle=(o,a)=>{const s=o.sty;if(!s)return null;if(a)return s.atk>0.45?o.name+' behind you likes a late move down the inside. Brake late, but leave room.':s.atk<-0.15?o.name+' behind you is patient. Hit your marks and you should be fine.':null;
+ return s.con<-0.3?o.name+' makes mistakes under pressure. Stay close and wait for one.':s.def>0.5?o.name+' defends hard. If the inside is shut, take the outside or cut back on the exit.':s.def<-0.08?o.name+' often leaves the door open. Look down the inside under braking.':null};
+function styleTip(st){if(G.time<(RC.stT||0)-60)RC.stT=0;const[o,d]=aheadOnTrack(P,60),[b,bd]=behindOnTrack(P,45),v=Math.max(P.v,25),ok=(q,g)=>q&&q.ai&&!q.inLane&&!q.pitMode&&!q.fin&&g/v<1.2;
+ const a=ok(o,d)?o:null,z=ok(b,bd)?b:null;RC.fA=a&&RC.oA===a?(RC.fA||0)+st:0;RC.oA=a;RC.fB=z&&RC.oB===z?(RC.fB||0)+st:0;RC.oB=z;
+ if(G.time<25||G.time<(RC.stT||0)||radioT>0.5)return;
+ for(const[q,f,k]of[[a,RC.fA,0],[z,RC.fB,1]])if(q&&f>7&&!(q.told&(1<<k))){q.told|=1<<k;const t=sayStyle(q,k);if(t){RC.stT=G.time+55;radio(t,true);return}}}
 function radioCoach(dt){
  if(RC.hold>0)RC.hold-=dt;else if(RC.q.length&&radioT<2.5){const[t,say]=RC.q.shift();radio(t,false,say)}
  RC.acc+=dt;if(RC.acc<0.1)return;const st=RC.acc;RC.acc=0;
@@ -2438,6 +2445,7 @@ function radioCoach(dt){
  if(wantSm){RC.said=true;RC.skip++;RC.smT=G.time;radio('Straight Mode now, '+key.sm+'.',true,'sm');return}
  if(race&&G.time>15&&G.time-RC.defT>40&&Math.abs(T.ks[P.idx])<0.004){const[b,d]=behindOnTrack(P,45);
   if(b&&d>6&&!b.inLane&&!b.pitMode&&P.pf-b.pf<n/2&&d/v<0.6){const[q,qd]=nextBend(P);if(q&&qd>60){RC.defT=G.time;radio(b.name+' is '+(d/v).toFixed(1)+'s behind. Cover the inside, on the '+side(q)+'.',true,voN('def.'+side(q)[0],b));return}}}
+ if(race)styleTip(st);if(radioT>1.5)return;
  // Overtake Mode is only given out within 1s at the detection point, so say so while there is still time to close up
  if(race&&P.done>=1&&G.time-RC.detT>120){const m=((T.det-P.idx+n)%n)*T.ds/v,g=gapAhead(P);if(m>4&&m<9&&g>1&&g<1.7){RC.detT=G.time;const o=aheadOnTrack(P,300)[0];if(!o.inLane&&!o.pitMode)radio('Get within 1s of '+o.name+' by the last corner to unlock Overtake.',true,voN('det',o))}}}
 
@@ -2863,6 +2871,7 @@ function slipstream(){for(const c of G.cars){let tow=0,dirty=0;if(activeCar(c))f
 function nextBend(c){const n=T.n,far=Math.round((40+c.v*2.4)/T.ds);for(let k=3;k<far;k+=2){const q=T.ks[(c.idx+k)%n];if(Math.abs(q)>0.007)return[q>0?1:-1,k*T.ds]}return[0,1e9]}
 // driver errors: running wide, lock-ups, spins and over-ambitious lunges. More in the wet and on Rookie, and a car
 // filling the mirrors doubles the chance, so pressure pays off
+const aheadOfMe=c=>{const n=T.n,d=(((c.pf-P.pf)%n)+n)%n*T.ds;return d>1?d:1e9};
 function aiMistake(c,dt,o,d){if(c.err){c.err.t-=dt;if(c.err.t<=0)c.err=null;return}
  if(G.mode!=='race'||G.state!=='race'||c.pitMode||c.sim||c.fin||G.vsc>0||G.time<10||c.ghostT)return;
  let rate=(1/420)*(1+3*G.wet)*[1.7,1,0.55][S.diff|0]*(1-0.45*clamp(c.tal||0,-1,1))*(1-0.4*(c.sty?c.sty.con:0))*(c.ty.wear>0.65?1.5:1);if(c.press>1.5)rate*=2.2;
@@ -2873,7 +2882,7 @@ function aiMistake(c,dt,o,d){if(c.err){c.err.t-=dt;if(c.err.t<=0)c.err=null;retu
  if(o&&d<32&&v>30&&(braking||Math.random()<0.4))c.err={k:'lunge',t:2};else if(braking)c.err={k:'lock',t:1.5};
  else if(corner)c.err=Math.random()<(G.wet>0.25?0.3:0.2)?{k:'spin',t:1.3,dir:Math.sign(c.in.steer)||1}:{k:'wide',t:1.6,s:T.ks[c.idx]>0?-1:1};
  if(c.err&&c.err.k==='lock')c.ty.wear=Math.min(1,c.ty.wear+0.03); // a flat spot
- if(c.err&&c.err.k!=='lunge'&&P&&c!==P&&Math.hypot(c.x-P.x,c.z-P.z)<120)radio(fullName(c)+(c.err.k==='spin'?' has spun!':c.err.k==='wide'?' ran wide! Go for it.':' locked up! Go for it.'),false,voN(c.err.k==='spin'?'spin':c.err.k==='wide'?'wide':'lock',c))}
+ if(c.err&&c.err.k!=='lunge'&&P&&c!==P&&aheadOfMe(c)<(c.err.k==='spin'?170:70))radio(fullName(c)+(c.err.k==='spin'?' has spun!':c.err.k==='wide'?' ran wide! Go for it.':' locked up! Go for it.'),false,voN(c.err.k==='spin'?'spin':c.err.k==='wide'?'wide':'lock',c))}
 // how each driver races, in the same order as DRIVERS: [attack, defence, steadiness], -1 to +1. It changes how they fight, not how quick they are
 const STYLES=[[0.3,0.9,0.5],[-0.1,0.2,-0.5],[0.1,0.6,0.4],[0.1,0.1,0.1],[0,0,0.1],[-0.3,-0.1,0.5],[0.6,0.1,-0.4],[0.3,0.6,0],[0.1,0.1,0.4],[0.5,0,-0.6],
  [0.7,0.6,-0.2],[0.2,-0.1,-0.2],[0,-0.3,0.3],[0,0.1,0.6],[0.9,0.9,0.4],[0.2,0,-0.1],[0.4,0.3,0.4],[0.5,0.2,0],[0.5,0,-0.1],[0.2,0.3,0.4]];
@@ -2901,7 +2910,7 @@ function aiLook(c){const n=T.n,ds=T.ds,hf=n/2,L=c.see||(c.see={o:null,d:0,b:null
   if(d>420||d<-70||!!o.inCx!==!!lane)continue;
   if(Math.abs(d)<7.5){const dl=o.lat-c.lat;if(Math.abs(dl)>1.3){
     // alongside: keep a car's width from them, and leave them a car's width at the edge of the road
-    const w=o===P?2.75:2.5,vl=clamp(o.vx*T.nx[o.idx]+o.vz*T.nz[o.idx],-4,4)*0.25,ol=o.lat+vl;
+    const w=(o===P?2.75:2.5)+Math.min(0.5,Math.abs(T.ks[c.idx])*13),vl=clamp(o.vx*T.nx[o.idx]+o.vz*T.nz[o.idx],-4,4)*0.25,ol=o.lat+vl;
     if(dl>0){L.hi=Math.min(L.hi,ol-w,HW-2.7);L.side|=1;if(d>1)L.sv=Math.min(L.sv,o.v)}else{L.lo=Math.max(L.lo,ol+w,2.7-HW);L.side|=2;if(d>1)L.sv=Math.min(L.sv,o.v)}continue}}
   if(d>0.5){if(d<L.d){L.d=d;L.o=o}}else if(d<-0.5&&-d<L.bd){L.bd=-d;L.b=o}}
  if(L.lo>L.hi){L.lo=L.hi=(L.lo+L.hi)/2;L.sq=true}
