@@ -1239,7 +1239,7 @@ function applyTOD(k){TODV=TODS[k]||TODS.day;const t=TODV;NU.uNt.value=t.night?1:
  bakeSky(t);sun.color.set(t.sunCol);hemi.color.set(t.hSky);hemi.groundColor.set(t.hGr);FOG_D.set(t.fog);FOG_W.set(t.night?0x14181f:0x9aa3a9);cloudBase.set(t.cloud);
  window.__stars.visible=!!t.night;window.__sun.material.color.set(t.night?0xd4e0ff:t.sunCol);const sc=t.night?240:k==='sunset'?900:620;window.__sun.scale.set(sc,sc,1);
  buildEnv();if(typeof T!=='undefined'&&T)nightProps()}
-function nightProps(){const t=TODV;if(T.crowdM)T.crowdM.color.setScalar(t.night?.45:1);if(T.flood)T.flood.forEach(o=>o.visible=!!t.night);if(T.floodHead)T.floodHead.emissiveIntensity=t.night?1.6:0;
+function nightProps(){const t=TODV;if(T.crowdM)T.crowdM.color.setScalar(t.night?.45:t===TODS.sunset?.74:1);if(T.flood)T.flood.forEach(o=>o.visible=!!t.night);if(T.floodHead)T.floodHead.emissiveIntensity=t.night?1.6:0;
  if(T.bldMats)T.bldMats.forEach(m=>m.emissiveIntensity=t.night?1.9:TODV===TODS.sunset?0.25:0);if(T.glowMats)T.glowMats.forEach(([m,c])=>m.emissive.setHex(t.night?c:0));if(T.glowSpr)T.glowSpr.forEach(o=>o.visible=!!t.night)}
 /* ---------- textures ---------- */
 function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
@@ -1257,6 +1257,9 @@ const texNoise=(()=>{const hash2=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imu
 const NU={uNt:{value:0},uCam:{value:new THREE.Vector3()},uT:{value:0},uHQ:{value:1},tN:{value:texNoise},uWet:{value:0},uDry:{value:0},uSpd:{value:0},uSkyR:{value:new THREE.Color()}};
 // Ground surfaces are shaded by where they are in the world, not by stretched texture strips, so they never streak or visibly repeat
 const NATG={
+ // painted kerbs: worn, dusty at the back and streaked with tyre rubber; paint: coloured run-off and white lines
+ kerb:`vec2 w=vWp.xz;float a=N(w*.23).g,b=N(w*.9).b,k=N(vec2(vUv.x*.55,vUv.y*.23)).g,f=1.-smoothstep(25.,90.,vD);c=mapTexelToLinear(texture2D(map,vUv)).rgb;float wr=smoothstep(.5,.78,a*.55+b*.3+k*.25);c=mix(c*(.78+.34*a),vec3(.15,.145,.135)*(.7+.6*b),wr*.6*(.45+.55*f));c*=1.-.5*smoothstep(.45,.8,k)*(.6+.4*N(vec2(vUv.x*1.7,vUv.y*.06)).b);c*=mix(1.,.62,uWet)*(1.-.28*uNt);rg=mix(.78,.3,uWet);`,
+ paint:`vec2 w=vWp.xz;float a=N(w*.19).g,b=N(w*.83).b,d=N(w*.027).r;c=vec3(.72+.45*a)*(.8+.4*b);c=mix(c,vec3(.34),smoothstep(.52,.8,a*.5+b*.3+d*.3)*.55);c*=mix(1.,.62,uWet)*(1.-.28*uNt);rg=mix(.85,.3,uWet);`,
  road:`vec2 w=vWp.xz;vec3 a=NT(w*.31),b=a;if(uHQ>.5&&uSpd<.3)b=NT(w.yx*.87+.3);float m=N(w*.021).r,k=N(w*.13).g,u=vUv.x;c=mix(a,b,.45);
   if(uHQ>.5&&uSpd>.02){float sb=uSpd*(1.-smoothstep(18.,85.,vD)),st=N(vec2(u*3.7,vUv.y*.011)).b*.5+N(vec2(u*1.9,vUv.y*.017+.4)).g*.5;c=mix(c,vec3(.0685,.0672,.0665)*(.74+.5*st)*1.,sb);}
   c*=(.72+.34*m)*(.86+.28*k);
@@ -1283,7 +1286,7 @@ const NATG={
 function natural(m,kind,verge){m.userData.nat=kind;m.customProgramCacheKey=function(){return 'nat-'+kind+(verge?'v':'')+(this.userData.noh?'-noh':'')};m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);Object.assign(sh.uniforms,NU);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;attribute float aOf;varying float vOf;').replace('#include <project_vertex>','#include <project_vertex>\nvOf=aOf;vWp=(modelMatrix*vec4(transformed,1.)).xyz;');
   sh.fragmentShader=(verge?'#define VERGE\n':'')+sh.fragmentShader.replace('#include <map_pars_fragment>',`#include <map_pars_fragment>\nuniform sampler2D tN;uniform float uWet,uHQ,uNt,uSpd,uDry;uniform vec3 uSkyR;varying vec3 vWp;varying float vOf;\n#define N(p) texture2D(tN,p)\n#define NT(p) mapTexelToLinear(texture2D(map,p)).rgb`)
-   .replace('#include <map_fragment>',`vec3 c=vec3(1.);float rg=1.,vD=length(vViewPosition);{${NATG[kind]}}diffuseColor.rgb*=c;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=rg;').replace('#include <aomap_fragment>',kind==='road'||kind==='tar'||kind==='pave'?'reflectedLight.directSpecular*=.35+.65*uWet;':'reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.25;')
+   .replace('#include <map_fragment>',`vec3 c=vec3(1.);float rg=1.,vD=length(vViewPosition);{${NATG[kind]}}diffuseColor.rgb*=c;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=rg;').replace('#include <aomap_fragment>',kind==='road'||kind==='tar'||kind==='pave'||kind==='paint'||kind==='kerb'?'reflectedLight.directSpecular*=.35+.65*uWet;':'reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.25;')
    // a wet track mirrors the bright sky at low angles
    .replace('#include <emissivemap_fragment>',kind==='road'||kind==='tar'||kind==='pave'?'#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uSkyR*uWet*(1.05-rg)*(.05+pow(1.-saturate(dot(normal,normalize(vViewPosition))),4.));':'#include <emissivemap_fragment>')};return m}
 const texKerb=ctex(128,1024,(g,w,h)=>{for(let i=0;i<6;i++){g.fillStyle=i%2?'#dedbd4':'#b3141a';g.fillRect(0,i*h/6,w,h/6+1)}for(let i=0;i<64;i++){g.fillStyle='rgba(0,0,0,.10)';g.fillRect(0,i*h/64,w,h/190)}
@@ -1317,7 +1320,7 @@ let cloudMat,rainCloud;const SUNDIR=new THREE.Vector3(110,150,70).normalize(),SP
 const TODS={
  morning:{n:'Morning',dir:[-0.62,0.40,0.55],sunCol:0xffdcb2,sunInt:2.7,hSky:0xc4d6f2,hGr:0x4c4a38,hInt:0.22,skyTop:0x5580ae,skyHor:0xe0dbd1,fog:0xcdd2d6,far:4200,exp:0.80,cloud:0xfffaf0,cloudSh:0xa9b0c0,night:0},
  day:{n:'Day',dir:[0.5,0.72,0.33],sunCol:0xfff1dc,sunInt:2.9,hSky:0xc6dbf7,hGr:0x4c4d38,hInt:0.2,skyTop:0x3f72ac,skyHor:0xc6d5de,fog:0xb0c8da,far:5000,exp:0.80,cloud:0xffffff,cloudSh:0x9fb0c2,night:0},
- sunset:{n:'Sunset',dir:[-0.78,0.25,-0.6],sunCol:0xffb070,sunInt:5.2,hSky:0xd9b9c0,hGr:0x5a4636,hInt:0.62,skyTop:0x3c5fa6,skyHor:0xffb375,fog:0xe0a98a,far:4600,exp:0.9,cloud:0xffd2a0,cloudSh:0xa0708a,night:0},
+ sunset:{n:'Sunset',dir:[-0.78,0.25,-0.6],sunCol:0xffb070,sunInt:5.2,hSky:0xd9b9c0,hGr:0x5a4636,hInt:0.62,skyTop:0x3c5fa6,skyHor:0xffb375,fog:0xe0a98a,far:4600,exp:0.9,cloud:0xffd6b0,cloudSh:0x937884,night:0},
  night:{n:'Night',dir:[0.25,0.93,0.2],moon:[-0.55,0.32,0.62],sunCol:0xe6ecff,sunInt:1.85,hSky:0x8c9ac6,hGr:0x2c2f26,hInt:0.38,skyTop:0x050a1a,skyHor:0x262a3c,fog:0x1c2231,exp:0.95,cloud:0x3a4152,cloudSh:0x12151d,night:1}};
 let TODV=TODS.day;
 { // clouds
@@ -1510,14 +1513,17 @@ function buildTrackMesh(){
  {const tex=ctex(64,256,(g,w,h)=>{for(let k=0;k<14;k++){const x=6+Math.random()*52,a=0.08+Math.random()*0.22;g.fillStyle=`rgba(12,12,14,${a})`;g.fillRect(x,Math.random()*60,1.5+Math.random()*2.5,h)}},true);
   const bz=new Uint8Array(n);for(let i=0;i<n;i++){const a=T.vt[i],b=T.vt[(i+18)%n];bz[i]=a-b>10?1:0}
   ribbon({a:i=>Math.max(-HW,T.off[i]-1.15),b:i=>Math.min(HW,T.off[i]+1.15),ya:0.026,uv:14,filter:i=>bz[i],mat:new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})})}
- const white=new THREE.MeshStandardMaterial({color:0xd6d5d0,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
+ const white=natural(new THREE.MeshStandardMaterial({color:0xdad9d4,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),'paint');
  ribbon({a:HW-0.45,b:HW-0.2,ya:0.034,mat:white});ribbon({a:-HW+0.2,b:-HW+0.45,ya:0.034,mat:white});
- const vc=new THREE.MeshStandardMaterial({map:texKerb,roughness:.62});
- ribbon({a:HW+0.4,b:HW+KERB,ya:0.03,yb:0.085,mat:vc,uv:9,filter:i=>T.kerb[i]});ribbon({a:-HW-KERB,b:-HW-0.4,ya:0.085,yb:0.03,mat:vc,uv:9,filter:i=>T.kerb[i]});
- {const gp=new THREE.MeshStandardMaterial({color:SL(0x25553a),roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});ribbon({a:HW+KERB,b:HW+KERB+1.3,ya:0.03,mat:gp,filter:i=>T.kerb[i]});ribbon({a:-HW-KERB-1.3,b:-HW-KERB,ya:0.03,mat:gp,filter:i=>T.kerb[i]});T.wetMats.push([gp,.85,gp.color.clone()])}
+ const vc=natural(new THREE.MeshStandardMaterial({map:texKerb,roughness:.62}),'kerb'),kt=new Float32Array(n);
+ // kerbs start and end in a point, like real ones
+ {const m=Math.max(1,Math.round(9/T.ds));for(let i=0;i<n;i++)if(T.kerb[i]){let d=m;for(let q=1;q<m;q++)if(!T.kerb[(i+q)%n]||!T.kerb[(i-q+n)%n]){d=q;break}kt[i]=d/m}}
+ const kf=i=>T.kerb[i]||T.kerb[(i+1)%n],kw=i=>HW+.4+(KERB-.4)*kt[i],gw=i=>kw(i)+1.3*kt[i];
+ ribbon({a:HW+0.4,b:kw,ya:0.03,yb:0.085,mat:vc,uv:9,filter:kf});ribbon({a:i=>-kw(i),b:-HW-0.4,ya:0.085,yb:0.03,mat:vc,uv:9,filter:kf});
+ {const gp=natural(new THREE.MeshStandardMaterial({color:SL(0x2c5a41),roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),'paint');ribbon({a:kw,b:gw,ya:0.03,mat:gp,filter:kf});ribbon({a:i=>-gw(i),b:i=>-kw(i),ya:0.03,mat:gp,filter:kf})}
  const grv=natural(new THREE.MeshStandardMaterial({map:texGravel,roughness:1}),'gravel');
  ribbon({a:HW+KERB,b:i=>WLs(i,0)-0.5,ya:0.015,mat:grv,uv:4,filter:i=>T.grav[0][i]});ribbon({a:i=>-WLs(i,1)+0.5,b:-HW-KERB,ya:0.015,mat:grv,uv:4,filter:i=>T.grav[1][i]});
- const ro=tarM;T.wetMats.push([white,.6,white.color.clone()],[vc,.55,vc.color.clone()]);
+ const ro=tarM;
  ribbon({a:HW+KERB,b:HW+4,ya:0.012,mat:ro,uv:6,filter:i=>!T.grav[0][i]});ribbon({a:-HW-4,b:-HW-KERB,ya:0.012,mat:ro,uv:6,filter:i=>!T.grav[1][i]});
  const bm=new THREE.MeshStandardMaterial({map:texBarrier,side:THREE.DoubleSide,roughness:.7});
  wall(i=>WLs(i,0),0,1.1,bm,false,64,i=>sideOK(1)(i)&&!XC(i));wall(i=>-WLs(i,1),0,1.1,bm,true,64,i=>sideOK(-1)(i)&&!XC(i));
