@@ -3726,10 +3726,12 @@ function lodScene(all){if(LOD.T!==T){LOD.T=T;LOD.q=0;LOD.list=[];T.group.travers
 // braking. The glow grows with distance, so it can still be seen from far enough back to react.
 function tailLight(c,dt){const m=c.m,want=G.replay||c.v<1?(c.in.brk>0.2&&c.v>1?2:0):c.in.brk>0.2?2:c.soon&&c.ai&&!c.slide&&!c.air&&!c.pit?1:0;
  if(want>=(c.tl2||0)){c.tl2=want;c.tlT=0.16}else if((c.tlT-=dt)<=0)c.tl2=want; // held briefly so it never flickers
- const q=c.tl2,rain=G.rain>0.1,d=Math.hypot(c.x-cam.position.x,c.z-cam.position.z),s=c===P?0.5:(q===2?0.95:q===1?0.7:0.42)*(q?clamp(d/20,1,7):1);
+ const q=c.tl2,rain=G.rain>0.1,cx=cam.position.x-c.x,cz=cam.position.z-c.z,dr=Math.hypot(cx,cz)||1,d=dr*Math.min(1,cam.fov/60),// a zoomed-in camera is as good as a closer one
+  bk=clamp(.35-(cx*Math.sin(c.h)+cz*Math.cos(c.h))/dr*1.6,0,1),s=c===P?0.5:(q===2?0.95:q===1?0.7:0.42)*(q?clamp(d/20,1,7):1);
  m.rl.material.color.setHex(q===2?0xe81207:q===1?0xe88c00:rain?0xb00808:0x260000);
- m.rlGlow.visible=q>0||rain;m.rlGlow.scale.set(s,s,1);m.rlGlow.material.color.setHex(q===1?0xffa010:0xff2020);const mp=q===1?texGlowW:texGlow;if(m.rlGlow.material.map!==mp)m.rlGlow.material.map=mp;m.rlGlow.material.opacity=q===2?0.85:q===1?0.72:0.45;
- if(m.rlRef){m.rlRef.visible=G.wet>0.15&&m.rlGlow.visible;m.rlRef.material.opacity=G.wet*(q===2?0.55:0.3)}}
+ m.rlGlow.visible=(q>0||rain)&&bk>.02; // from the front the lights are hidden by the car
+ m.rlGlow.scale.set(s,s,1);m.rlGlow.material.color.setHex(q===1?0xffa010:0xff2020);const mp=q===1?texGlowW:texGlow;if(m.rlGlow.material.map!==mp)m.rlGlow.material.map=mp;m.rlGlow.material.opacity=(q===2?0.85:q===1?0.72:0.45)*bk;
+ if(m.rlRef){m.rlRef.visible=G.wet>0.15&&(q>0||rain);m.rlRef.material.opacity=G.wet*(q===2?0.55:0.3)}}
 // The body rides on springs: the nose dips under braking, the tail squats on the power, it leans out of corners and shakes over
 // kerbs and bumps, while the wheels stay on the road. Only for show: nothing here touches how the car drives.
 function ride(c,m,dt){const q=m.sp||(m.sp={p:0,r:0,y:0,vp:0,vr:0,vy:0,v:c.v,h:c.h,a:0,l:0,t:0,o:[0,0,0,0]}),still=c.pit||c.slide||c.wOff;
