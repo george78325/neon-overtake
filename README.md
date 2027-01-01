@@ -102,3 +102,15 @@ Never put the token in the game code or in GitHub files: it only belongs in
 Render's Environment.
 - Change the port with the `PORT` environment variable (hosts set this
   for you).
+
+## The version for itch.io and other game sites
+
+`tools/game-sites` builds the same game with made-up teams, drivers and tracks (listed in `names.js`),
+ready to upload as a ZIP. It never changes the website.
+
+    cd tools/game-sites
+    npm install
+    npm run build        # makes dist/overtake-game-site.zip
+
+Run it again after the game changes. It stops with a message if a real name is still in there. Online races
+use this website's server; `node build.js --no-online` makes one that never contacts it.
