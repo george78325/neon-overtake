@@ -2859,8 +2859,11 @@ function ai(c,dt){
  if(!c.atk&&c.laneHold<0)c.laneT=0;
  // ---- keeping off the car in front: every car whose path crosses this one's counts, not only the nearest ----
  if(!c.ghostT){const myL=c.vx*T.nx[c.idx]+c.vz*T.nz[c.idx];
-  for(const w of G.cars){if(w===c||w.pit||w.dnf||w.ghostT||w.rGhost||w.air||(blind&&w===o)||!!w.inCx!==!!c.inCx)continue;let g=w.pf-c.pf;g=((g%n)+n)%n*T.ds;if(g<2.5||g>110)continue;
-   const dl=w.lat-c.lat;if(Math.abs(dl)>2.25){const tt=Math.min(1,g/Math.max(v,10)+0.15),nl=dl+clamp(w.vx*T.nx[w.idx]+w.vz*T.nz[w.idx]-myL,-7,7)*tt;if(Math.abs(nl)>2.2&&nl*dl>0||g>45)continue}
+  for(const w of G.cars){if(w===c||w.pit||w.dnf||w.ghostT||w.rGhost||w.air||(blind&&w===o)||!!w.inCx!==!!c.inCx)continue;let g=w.pf-c.pf;g=((g%n)+n)%n*T.ds;if(g<2.5||g>150)continue;
+   const dl=w.lat-c.lat;
+   // closing fast on a slow or stopped car: what counts is whether the line this car will take goes through it
+   if(g>12&&w.v<0.55*T.vt[w.idx]&&v-w.v>8&&Math.abs(w.lat-clamp(T.off[w.idx]+c.lane,1-HW,HW-1))<2.5){const gm=g-7;cap=Math.min(cap,Math.sqrt(w.v*w.v+2*(AIDEC(v)+3)*Math.max(0,gm)));continue}
+   if(Math.abs(dl)>2.25){const tt=Math.min(1,g/Math.max(v,10)+0.15),nl=dl+clamp(w.vx*T.nx[w.idx]+w.vz*T.nz[w.idx]-myL,-7,7)*tt;if(Math.abs(nl)>2.2&&nl*dl>0||g>45)continue}
    else if(g<5.5&&Math.abs(dl)>1.3){cap=Math.min(cap,w.v-0.7);continue}
    if(v>w.v-1){const slow=w.in.brk>0.2?Math.min(3,w.v*0.05):0,wv=Math.max(0,w.v-slow),gm=g-(c.inCx?6.5:5.9+Math.min(2.2,v*0.03)+(w===P?0.5:0));cap=Math.min(cap,Math.sqrt(Math.max(0,wv*wv+2*AIDEC(v)*Math.max(0,gm)))+(gm<0?gm*1.1:0))}}}
  // squeezed between cars, or between a car and the edge of the road: the one behind backs out of it
@@ -2877,13 +2880,14 @@ function ai(c,dt){
   c.blue=(c.blue||0)-dt}
 
  // steer around a wrecked car lying on the track and slow for it
- for(const w of G.cars){if(!(w.air||w.slide||w.dnf)||(w.air&&w.air.gone)||w===c||Math.abs(w.lat)>HW+1)continue;let dd=(((w.pf-c.pf)%n)+n)%n;if(dd>n/2)continue;dd*=T.ds;
-  if(dd<90&&Math.abs(w.lat-c.lat)<3.4){const want=w.lat>0?w.lat-4.2:w.lat+4.2;c.laneT=clamp(want,-(HW-1.2),HW-1.2)-T.off[c.idx];c.laneHold=2;cap=Math.min(cap,Math.max(22,dd*0.8))}}
+ for(const w of G.cars){if(!(w.air||w.slide||w.dnf||(w.v<0.45*T.vt[w.idx]&&w.v<22&&v>w.v+6&&G.time>8&&!w.pit&&!w.inCx&&!w.ghostT&&!w.rGhost))||(w.air&&w.air.gone)||w===c||c.pitMode&&!w.air&&!w.slide&&!w.dnf||Math.abs(w.lat)>HW+1)continue;let dd=(((w.pf-c.pf)%n)+n)%n;if(dd>n/2)continue;dd*=T.ds;
+  if(dd<150&&(Math.abs(w.lat-c.lat)<3.4||dd>12&&Math.abs(w.lat-clamp(T.off[w.idx]+c.lane,1-HW,HW-1))<3.4)){c.dodge=0.5;c.atk=null;const want=w.lat>0?w.lat-4.2:w.lat+4.2;c.laneT=clamp(want,-(HW-1.2),HW-1.2)-T.off[c.idx];c.laneHold=2;cap=Math.min(cap,Math.max(22,dd*0.8))}}
+ c.dodge=(c.dodge||0)-dt;
  aiMistake(c,dt,o,d);
  // an over-ambitious lunge: down the inside, far too late on the brakes, and then wide on the way out. Never into the back of the car ahead
  if(c.err&&c.err.k==='lunge'){if(!c.err.go){c.err.go=1;if(o&&bs&&(HW-1.1-o.lat*bs)>=2.5&&!sideBusy(c,bs))c.atk={o,s:bs,t:2.5,dive:true};else c.err.k='lock'}}
  if(c.err&&c.err.k==='wide'&&!sideBusy(c,c.err.s)){c.laneT=c.err.s*(HW-0.6)-T.off[c.idx];c.laneHold=0.5}
- {const r=dt*(c.atk?3.6:3);c.lane+=clamp(c.laneT-c.lane,-r,r)}
+ {const r=dt*(c.dodge>0?5.5:c.atk?3.6:3);c.lane+=clamp(c.laneT-c.lane,-r,r)}
  const la=9+v*0.42,j=(c.idx+Math.round(la/T.ds))%n;
  const ptl=c.pitMode?pitTarget(c,relD(j)):null,kb=Math.max(0,c.tal||0),off=ptl!=null?ptl:clamp(T.off[j]*(0.94+0.06*kb)+c.lane+(c.lane||c.pitMode?0:c.vo||0),L.lo,L.hi)+(ptl!=null?0:c.lat<L.lo?Math.min(2.5,L.lo-c.lat):c.lat>L.hi?Math.max(-2.5,L.hi-c.lat):0)*(L.side?0.9:0);
  // how far off the racing line this car is being pushed, 0 to 1
@@ -3027,7 +3031,7 @@ function lapDone(c){
 function resetPlayer(){if(!P||G.state!=='race'||P.ai||P.pit||P.air)return;const i=fullIdx(P);P.x=T.px[i];P.z=T.pz[i];P.h=Math.atan2(T.tx[i],T.tz[i]);P.vx=P.vz=0;P.steer=0;P.valid=false;trackUpd(P);ghostStart(P)}
 function ghostStart(c){c.ghostT=3;setGhostLook(c,true)}
 // counts down while nobody is near; stays a ghost as long as another car overlaps it
-function ghostUpd(c,dt){if(!c.ghostT)return;let near=false;for(const o of G.cars){if(o!==c&&!o.dnf&&Math.hypot(o.x-c.x,o.z-c.z)<7){near=true;break}}
+function ghostUpd(c,dt){if(!c.ghostT)return;let near=false;for(const o of G.cars){if(o!==c&&!o.dnf&&Math.hypot(o.x-c.x,o.z-c.z)<Math.max(7,(o.v-c.v)*2)){near=true;break}}
  c.ghostT=Math.max(near&&c.ghostT<0.6?0.6:0,c.ghostT-dt);if(!c.ghostT)setGhostLook(c,false)}
 const ghostMats=new Map();
 function setGhostLook(c,on){if(!c.m||c.m.ghostOn===on)return;c.m.ghostOn=on;c.m.g.traverse(o=>{if(!o.material||o.isGlow)return;
