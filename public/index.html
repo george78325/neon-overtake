@@ -1251,7 +1251,7 @@ const pmrem=new THREE.PMREMGenerator(R);
 let envRain=0;
 function buildEnv(){if(SAFE>1){scene.environment=null;return}const t=TODV;envRain=(typeof G!=='undefined'&&G.rain)||0;SKYU.rain.value=envRain;SKYU.gnd.value.set(t.night?0x0b0d12:0x3a4030);const k=1-0.93*Math.min(1,envRain*1.6);envSun.material.color.set(t.sunCol).multiplyScalar((t.night?3:14)*k);envSun.position.set(...t.dir).normalize().multiplyScalar(45);const old=scene.environment,fog=envScene.fog;scene.environment=pmrem.fromScene(envScene,0.02).texture;if(old)old.dispose()}
 
-function applyTOD(k){TODV=TODS[k]||TODS.day;const t=TODV;SUNDIR.set(...t.dir).normalize();SPRDIR.set(...(t.moon||t.dir)).normalize();
+function applyTOD(k){TODV=TODS[k]||TODS.day;const t=TODV;NU.uNt.value=t.night?1:0;SUNDIR.set(...t.dir).normalize();SPRDIR.set(...(t.moon||t.dir)).normalize();
  bakeSky(t);sun.color.set(t.sunCol);hemi.color.set(t.hSky);hemi.groundColor.set(t.hGr);FOG_D.set(t.fog);FOG_W.set(t.night?0x14181f:0x9aa3a9);cloudBase.set(t.cloud);
  window.__stars.visible=!!t.night;window.__sun.material.color.set(t.night?0xd4e0ff:t.sunCol);const sc=t.night?240:k==='sunset'?900:620;window.__sun.scale.set(sc,sc,1);
  buildEnv();if(typeof T!=='undefined'&&T)nightProps()}
@@ -1270,7 +1270,7 @@ const texNoise=(()=>{const hash2=(x,y)=>{let h=Math.imul(x|0,374761393)+Math.imu
  fb=(x,y,p,o,sd)=>{let s=0,a=.5,t=0;for(let i=0;i<o;i++){s+=a*pn(x*p/n,y*p/n,p,sd+i);t+=a;p*=2;a*=.55}return s/t};
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const k=(y*n+x)*4,st=v=>Math.max(0,Math.min(255,((v-.5)*1.7+.5)*255));d[k]=st(fb(x,y,4,5,1));d[k+1]=st(fb(x,y,12,4,11));d[k+2]=hash2(x+991,y+17)*255;d[k+3]=255}
  const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;t.shared=true;return t})();
-const NU={uCam:{value:new THREE.Vector3()},uT:{value:0},uHQ:{value:1},tN:{value:texNoise},uWet:{value:0},uSkyR:{value:new THREE.Color()}};
+const NU={uNt:{value:0},uCam:{value:new THREE.Vector3()},uT:{value:0},uHQ:{value:1},tN:{value:texNoise},uWet:{value:0},uSkyR:{value:new THREE.Color()}};
 // Ground surfaces are shaded by where they are in the world, not by stretched texture strips, so they never streak or visibly repeat
 const NATG={
  road:`vec2 w=vWp.xz;vec3 a=NT(w*.31),b=a;if(uHQ>.5)b=NT(w.yx*.87+.3);float m=N(w*.021).r,k=N(w*.13).g,u=vUv.x;c=mix(a,b,.45)*(.72+.34*m)*(.86+.28*k);
@@ -1286,12 +1286,12 @@ const NATG={
   c*=1.+.15*(smoothstep(.47,.53,abs(fract(vUv.y*.01)-.5)*2.)-.5);
   #endif
   c*=mix(1.,.66,uWet);rg=mix(1.,.72,uWet);`,
- gravel:`vec2 w=vWp.xz;c=mix(NT(w*.37),NT(w.yx*1.1),.5)*(.66+.3*N(w*.03).r)*(.88+.24*N(w*.2).g);c*=.93+.1*sin((w.x+w.y*.4)*5.)*(1.-smoothstep(10.,50.,vD));c*=mix(1.,.62,uWet);rg=mix(1.,.75,uWet);`,
+ gravel:`vec2 w=vWp.xz;c=mix(NT(w*.37),NT(w.yx*1.1),.5)*(.66+.3*N(w*.03).r)*(.88+.24*N(w*.2).g);c*=.93+.1*sin((w.x+w.y*.4)*5.)*(1.-smoothstep(10.,50.,vD));c*=mix(1.,.62,uWet)*(1.-.45*uNt);rg=mix(1.,.75,uWet);`,
  sand:`vec2 w=vWp.xz;c=mix(NT(w*.09),NT(w.yx*.43),.5)*(.7+.4*N(w*.011).r);c*=mix(1.,.6,uWet);rg=1.;`,
  hill:`vec2 w=vWp.xz;float a=N(w*.0021).g,b=N(w*.0113).g,d=N(w*.041).b;c=vec3((.42+.40*a)*(.62+.56*b)*(.84+.32*d));c=mix(c,vec3(.55+.35*b),smoothstep(.5,.95,vColor.g));rg=1.;`};
 function natural(m,kind,verge){m.userData.nat=kind;m.customProgramCacheKey=function(){return 'nat-'+kind+(verge?'v':'')+(this.userData.noh?'-noh':'')};m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);Object.assign(sh.uniforms,NU);
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <project_vertex>','#include <project_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
-  sh.fragmentShader=(verge?'#define VERGE\n':'')+sh.fragmentShader.replace('#include <map_pars_fragment>',`#include <map_pars_fragment>\nuniform sampler2D tN;uniform float uWet,uHQ;uniform vec3 uSkyR;varying vec3 vWp;\n#define N(p) texture2D(tN,p)\n#define NT(p) mapTexelToLinear(texture2D(map,p)).rgb`)
+  sh.fragmentShader=(verge?'#define VERGE\n':'')+sh.fragmentShader.replace('#include <map_pars_fragment>',`#include <map_pars_fragment>\nuniform sampler2D tN;uniform float uWet,uHQ,uNt;uniform vec3 uSkyR;varying vec3 vWp;\n#define N(p) texture2D(tN,p)\n#define NT(p) mapTexelToLinear(texture2D(map,p)).rgb`)
    .replace('#include <map_fragment>',`vec3 c=vec3(1.);float rg=1.,vD=length(vViewPosition);{${NATG[kind]}}diffuseColor.rgb*=c;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=rg;').replace('#include <aomap_fragment>',kind==='road'||kind==='tar'||kind==='pave'?'reflectedLight.directSpecular*=.35+.65*uWet;':'reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.25;')
    // a wet track mirrors the bright sky at low angles
    .replace('#include <emissivemap_fragment>',kind==='road'||kind==='tar'||kind==='pave'?'#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uSkyR*uWet*(1.05-rg)*(.05+pow(1.-saturate(dot(normal,normalize(vViewPosition))),4.));':'#include <emissivemap_fragment>')};return m}
@@ -1498,7 +1498,7 @@ function buildTrackMesh(){
  ribbon({a:HW-0.45,b:HW-0.2,ya:0.034,mat:white});ribbon({a:-HW+0.2,b:-HW+0.45,ya:0.034,mat:white});
  const vc=new THREE.MeshStandardMaterial({map:texKerb,roughness:.62});
  ribbon({a:HW+0.4,b:HW+KERB,ya:0.03,yb:0.085,mat:vc,uv:9,filter:i=>T.kerb[i]});ribbon({a:-HW-KERB,b:-HW-0.4,ya:0.085,yb:0.03,mat:vc,uv:9,filter:i=>T.kerb[i]});
- {const gp=new THREE.MeshStandardMaterial({color:SL(0x2c6b45),roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});ribbon({a:HW+KERB,b:HW+KERB+1.3,ya:0.03,mat:gp,filter:i=>T.kerb[i]});ribbon({a:-HW-KERB-1.3,b:-HW-KERB,ya:0.03,mat:gp,filter:i=>T.kerb[i]});T.wetMats.push([gp,.85,gp.color.clone()])}
+ {const gp=new THREE.MeshStandardMaterial({color:SL(0x25553a),roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});ribbon({a:HW+KERB,b:HW+KERB+1.3,ya:0.03,mat:gp,filter:i=>T.kerb[i]});ribbon({a:-HW-KERB-1.3,b:-HW-KERB,ya:0.03,mat:gp,filter:i=>T.kerb[i]});T.wetMats.push([gp,.85,gp.color.clone()])}
  const grv=natural(new THREE.MeshStandardMaterial({map:texGravel,roughness:1}),'gravel');
  ribbon({a:HW+KERB,b:i=>WLs(i,0)-0.5,ya:0.015,mat:grv,uv:4,filter:i=>T.grav[0][i]});ribbon({a:i=>-WLs(i,1)+0.5,b:-HW-KERB,ya:0.015,mat:grv,uv:4,filter:i=>T.grav[1][i]});
  const ro=tarM;T.wetMats.push([white,.6,white.color.clone()],[vc,.55,vc.color.clone()]);
@@ -1888,7 +1888,7 @@ function floodLights(G,fl){if(!fl.length)return;const mt=new THREE.Matrix4(),N=f
  hm.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','vec4 mvPosition=viewMatrix*hLift(modelMatrix*vec4(instanceMatrix[3].xyz,1.));mvPosition.xy+=position.xy*15.;gl_Position=projectionMatrix*mvPosition;')};
  add(new THREE.PlaneGeometry(1,1),hm,q=>mt.makeTranslation(q[0],22,q[1]));
  // the pool makes whatever is already drawn there brighter (x 1 to x 1.9), so lines, grass and kerbs keep their own colours
- const pm=new THREE.MeshBasicMaterial({map:poolTex(),transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});pm.customProgramCacheKey=()=>'pool';
+ const pm=new THREE.MeshBasicMaterial({map:poolTex(),color:0xb4b4b4,transparent:true,depthWrite:false,fog:false,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.DstColorFactor,blendDst:THREE.OneFactor,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-8});pm.customProgramCacheKey=()=>'pool';
  // far pools shrink away: you can't see them, so they needn't be drawn
  pm.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);sh.uniforms.uCam=NU.uCam;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform vec3 uCam;').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\ntransformed*=1.-smoothstep(300.,420.,distance(uCam.xz,instanceMatrix[3].xz));\n#endif')};
  add(new THREE.PlaneGeometry(74,62,12,10).rotateX(-Math.PI/2).translate(0,.06,15),pm,q=>{mt.makeRotationY(q[2]);mt.setPosition(q[0],0,q[1])}).renderOrder=-2;lampStreaks(G,fl)}
