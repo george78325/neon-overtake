@@ -4083,7 +4083,7 @@ function startGame(){rollConditions();prep();if(S.mode!=='tt'&&S.quali)startQual
 function startQuali(){setupSession('tt');G.quali=true;G.laps=S.laps;if(ghostCar){scene.remove(ghostCar.g);ghostCar=null}G.ghost=null;showHud();toast('QUALIFYING',(TODS[S.tod]||TODS.day).n+' · '+WXN[S.weather]+' · one flying lap sets your grid',2.6)}
 function startRace(grid){setupSession(S.mode==='tt'?'tt':'race',grid);G.champ=S.mode==='champ';showHud();introStart();
  if(S.mode==='tt')toast('TIME TRIAL',(TODS[S.tod]||TODS.day).n+' · '+(G.ghost?'beat your ghost':'set a lap time'),2);else if(S.weather!=='dry')radio(S.weather==='rain'?'Wet race. Careful on the throttle, spray is heavy.':'Changing conditions today. Rain is possible.',false,S.weather==='rain'?'wetrace':'maybe')}
-function toMenu(){hlClose();G.paused=false;['pause','results','hud','touch','rp'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');
+function toMenu(){hlClose();if(G.mp&&G.paused&&MP.pzBy==='me')mpPauseSend(false);G.paused=false;['pause','results','hud','touch','rp'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');
  if(!T||T.def!==TRACKS[S.track])buildTrack(S.track);setupSession('demo');renderMenu()}
 function togglePause(){if(G.mode==='demo'||G.state==='results'||G.replay)return;setPause(!G.paused,null);if(G.mp)mpPauseSend(G.paused)}
 // by: null when you did it yourself, otherwise the name of the player who paused or resumed online
@@ -4093,7 +4093,8 @@ function setPause(on,by){if(on===G.paused)return;if(!on)hlClose();G.paused=on;$(
  $('pauseH').textContent=G.mp?(by?'Paused by '+by:'You paused the race'):'Paused';
  if(on){$('pauseInfo').textContent=(G.mp?'The race is paused for everyone. Anyone can resume it. ':'')+TRACKS[S.track].name+' · camera: '+CAMS[G.camMode]+' · '+WXN[S.weather];if(au.ctx)au.ctx.suspend()}
  else{if(au.ctx)au.ctx.resume();if(G.mp)toast('RACE RESUMED',by?'by '+by:'',1.2)}}
-function mpPauseSend(on){MP.pz=(MP.pz||0)+1;mpPub({pz:[MP.pz,on?1:0,G.raceId]})}
+// whoever paused owns the pause: if they leave or drop out, the race carries on for everyone else
+function mpPauseSend(on){MP.pzBy=on?'me':null;MP.pz=(MP.pz||0)+1;mpPub({pz:[MP.pz,on?1:0,G.raceId]})}
 $('bResume').onclick=togglePause;$('bRestart').onclick=()=>{if(G.mp){G.paused=false;$('pause').classList.add('hide');if(au.ctx)au.ctx.resume();mpRestart()}else startGame()};$('bReplay').onclick=hlOpen;
 $('bQuit').onclick=()=>{if(G.mode==='tt'&&G.lapList.length&&!G.quali){G.paused=false;$('pause').classList.add('hide');showResults()}else toMenu()};
 $('go').onclick=startGame;$('bCam').onclick=cycleCam;$('bPause').onclick=togglePause;
@@ -4181,10 +4182,11 @@ function mpTick(dt){if(!MP.room)return;MP.uiAcc+=dt;const lobby=!G.mp;
  // take in everyone else's
  const now=performance.now(),present=new Set();
  for(const x of MP.room.peers()){if(x.me)continue;present.add(x.peer);
-  const pz=x.p&&x.p.pz;if(Array.isArray(pz)&&pz[2]===G.raceId&&MP.pzSeen.get(x.peer)!==pz[0]){MP.pzSeen.set(x.peer,pz[0]);if(G.state!=='results')setPause(!!pz[1],mpNick(x.p))}const c=G.cars.find(k=>k.peer===x.peer&&k.aiK==null);if(!c)continue;const s=x.p&&x.p.s;
+  const pz=x.p&&x.p.pz;if(Array.isArray(pz)&&pz[2]===G.raceId&&MP.pzSeen.get(x.peer)!==pz[0]){MP.pzSeen.set(x.peer,pz[0]);if(G.state!=='results'){setPause(!!pz[1],mpNick(x.p));MP.pzBy=pz[1]?x.peer:null}}const c=G.cars.find(k=>k.peer===x.peer&&k.aiK==null);if(!c)continue;const s=x.p&&x.p.s;
   if(Array.isArray(s)&&s.length>=16&&s[14]===G.raceId&&MP.seen.get(x.peer)!==s){MP.seen.set(x.peer,s);const st=+s[15],L=c.buf[c.buf.length-1];if(L&&st<=L.st)continue;
    const smp=(x.rt||now)-st;if(c.off==null||smp<c.off)c.off=smp;c.jit=(c.jit||0)+((smp-c.off)-(c.jit||0))*0.06;const want=clamp(34+c.jit*2.2,40,230);c.dl=c.dl==null?want:c.dl+(want-c.dl)*0.03;
    c.buf.push({st,s});if(c.buf.length>60)c.buf.shift()}}
+ if(G.paused&&MP.pzBy&&MP.pzBy!=='me'&&!present.has(MP.pzBy)){MP.pzBy=null;setPause(false,null)}
  for(const c of G.cars)if(c.remote&&c.aiK==null){const here=present.has(c.peer),x=here&&c.buf.length?MP.room.peers().find(q=>q.peer===c.peer):null,quit=!!x&&!(x.p&&Array.isArray(x.p.s)&&x.p.s[14]===G.raceId); // quit: still in the party, but not in this race any more
   if(here&&!quit)MP.gone.delete(c.peer);else{const g=(MP.gone.get(c.peer)||0)+dt;MP.gone.set(c.peer,g);if(g>(quit?1.5:5)&&!c.dnf&&!c.fin){c.dnf=true;c.v=c.vf=c.vx=c.vz=0;c.ghostT=1e9;setGhostLook(c,true);if(quit&&c.m)c.m.g.visible=false; /* nobody drives it now, so nobody should crash into it */if(G.state==='race')toast(c.name+(quit?' LEFT THE RACE':' DISCONNECTED'),'',1.4)}}}}
 // a best lap from another player's game counts for the fastest lap of the race too
