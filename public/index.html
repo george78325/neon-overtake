@@ -1049,6 +1049,14 @@ body.phone #lsn{width:min(430px,calc(100vw - 190px));padding:6px 12px 8px;border
 #rp .rb{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#rp .rb button{min-height:44px;padding:0 14px;border-radius:8px;border:0;background:#262833;font-weight:700;font-size:15px}#rp .rb button.pri{background:var(--red);margin-left:auto}
 #rp .top small{margin-left:auto;color:var(--muted);white-space:nowrap}#rp .rb button:disabled{opacity:.4}
 body.clip #crashBar,body.clip #msg,body.clip #fin,body.clip #tv,body.clip #confetti{display:none!important}
+#hlN{margin:10px 0 0!important;font-size:14px}#hlN:empty,#hsI:empty{display:none}
+#hs{z-index:31;background:rgba(6,6,10,.9)}#hs .card{width:min(820px,100%)}#hsL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:10px}
+.hsr{display:flex;min-width:0;background:#20222c;border-radius:10px;border-left:4px solid #3a3f52;overflow:hidden}.hsr.kept{border-left-color:#ffd400}.hsr button{border:0;background:none;color:#fff}.hsr button:hover,.hsr button:focus-visible{background:#2b2e3b}
+.hsp{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:10px;min-height:84px}.hsp svg{flex:none;width:92px;height:50px}.hsp span{min-width:0}.hsp b{display:block;font-size:16px;line-height:1.2}.hsp small{display:block;color:var(--muted);font-size:13px;margin-top:3px}.hsp em{display:block;font-style:normal;font-size:13px;color:#00e5ff;margin-top:2px}
+.hsk,.hsd{flex:none;min-width:44px;font-size:20px}.hsr.kept .hsk{color:#ffd400}.hsd{font-size:15px;color:var(--muted)!important}.hsd.sure{background:#b3141a!important;color:#fff!important;font-weight:700;padding:0 10px}
+@media(max-width:560px){.hsp{gap:8px;min-height:70px}.hsp svg{width:66px;height:36px}}
+.hubbar .lvb{flex:1 1 90px;min-width:90px}.hubbar .hb{padding:0 8px}@media(max-height:520px){.hubbar .hb .hbl{display:none}}
+#hl .btns,#hs .btns{position:sticky;bottom:-22px;z-index:2;margin:12px -24px -22px;padding:10px 24px 16px;background:linear-gradient(0deg,#14151c 78%,rgba(20,21,28,0))}@media(max-height:520px){#hl .btns,#hs .btns{bottom:-12px;margin-bottom:-12px;padding-bottom:10px}#hs .card{padding:12px 24px}}
 #hl{z-index:31;background:rgba(6,6,10,.9)}#hl .card{width:min(820px,100%)}.hlh{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}.hlh p{margin:0}
 #hlAll{flex:none;min-height:50px;padding:0 22px;border-radius:10px;border:0;font-weight:700;font-size:17px;color:#fff;background:linear-gradient(90deg,#ff2bd6,#8a3bff);box-shadow:0 0 22px rgba(255,43,214,.45)}
 #hlL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:10px}
@@ -1057,7 +1065,8 @@ body.clip #crashBar,body.clip #msg,body.clip #fin,body.clip #tv,body.clip #confe
 @media(max-width:560px){.hlh h2{font-size:28px}#hlAll{padding:0 14px;font-size:15px}#hlL button{min-height:70px}#hlL svg{width:84px;height:46px}}
 @media(max-height:520px){#rp{padding:6px 12px 8px}#rpBar{height:18px}#rp .rb{margin-top:2px}#rp .rb button{min-height:38px;padding:0 10px;font-size:13px}#hl{padding:8px}#hl .card{padding:12px 16px}}
 </style>
-<div id="hl" class="ov hide"><div class="card"><div class="hlh"><div><h2>Highlights</h2><p id="hlS"></p></div><button id="hlAll">▶ Watch all</button></div><p id="hlE" class="hide"></p><div id="hlL"></div><div class="btns"><button id="hlX">Back</button></div></div></div>
+<div id="hl" class="ov hide"><div class="card"><div class="hlh"><div><h2>Highlights</h2><p id="hlS"></p></div><button id="hlAll">▶ Watch all</button></div><p id="hlE" class="hide"></p><div id="hlL"></div><p id="hlN"></p><div class="btns"><button id="hlX">Back</button></div></div></div>
+<div id="hs" class="ov hide"><div class="card"><h2>Saved highlights</h2><p id="hsI"></p><p id="hsE" class="hide"></p><div id="hsL"></div><div class="btns"><button id="hsX">Back to lobby</button></div></div></div>
 <div id="rp" class="hide"><div class="top"><b id="rpKind"></b><span id="rpCar"></span><small id="rpN"></small></div><input type="range" id="rpBar" min="0" max="1000" value="0" aria-label="Position in this clip">
 <div class="rb"><button id="rpPrev">◀ Previous</button><button id="rpPlay">Pause</button><button id="rpNext">Next ▶</button><button id="rpSpd">1×</button><button id="rpCam">Camera: Auto</button><button id="rpExit" class="pri">All highlights</button></div></div>
 
@@ -2446,7 +2455,7 @@ function recFrame(){const cs=G.cars,f=new Float32Array(cs.length*RF);f.d=new Arr
  for(const k of RP.cl)if(!k.done&&RP.n>=k.b){hlCut(k);k.done=true}}
 // a and b: first and last frame of the clip, ev: the moment itself (all counted from the start of the session)
 function hlCut(k){const o=RP.n-RP.fr.length;k.a=Math.max(k.a,o);k.fr=RP.fr.slice(k.a-o,k.b-o+1);if(k.k==='start'&&!k.done){const p=standings().indexOf(P)+1,g=(G.startPos||p)-p;k.sub=g>0?'Up '+g+' place'+(g>1?'s':'')+' to P'+p:g<0?'Down to P'+p:'Held on to P'+p}}
-function hlAdd(k,c,title,sub,score,pre,post){if(!P||G.replay||G.lesson||G.state!=='race')return null;const e={k,c,title,sub,score,ev:RP.n,a:Math.max(0,RP.n-Math.round(pre*RP.hz)),b:RP.n+Math.round(post*RP.hz),lap:clamp(P.done+1,1,G.laps),x:c.x,z:c.z};RP.cl.push(e);
+function hlAdd(k,c,title,sub,score,pre,post){if(!P||G.replay||G.lesson||G.state!=='race')return null;const e={k,c,title,sub,score,ev:RP.n,a:Math.max(0,RP.n-Math.round(pre*RP.hz)),b:RP.n+Math.round(post*RP.hz),lap:clamp(P.done+1,1,G.laps),x:c.x,z:c.z,wet:G.wet,rain:G.rain};RP.cl.push(e);
  if(RP.cl.length>18){let w=null;for(const q of RP.cl)if(q!==e&&(!w||q.score<w.score))w=q;RP.cl.splice(RP.cl.indexOf(w),1)}return e}
 const hlDrop=e=>{const i=RP.cl.indexOf(e);if(i>=0)RP.cl.splice(i,1)},hlLast=(k,sec)=>{for(let i=RP.cl.length-1;i>=0;i--){const e=RP.cl[i];if(e.k===k&&RP.n-e.b0<=sec*RP.hz)return e}return null};
 function hlOvtText(e){const n=e.who.map(c=>c.name);e.title=n.length===1?'Past '+n[0]+' for P'+e.pos:n.length===2?'Past '+n[0]+' and '+n[1]:n.length+' cars in one go';e.sub=n.length===1?(e.pos===1?'Into the lead':''):'Up to P'+e.pos;
@@ -2482,29 +2491,97 @@ function hlMap(k){let M=T.hlM;if(!M){let a=1e9,b=-1e9,d=1e9,e=-1e9;for(let i=0;i
  const [x,y]=M.at(k.x,k.z),dot=k.k==='lap'||k.k==='last'?'':`<circle cx="${x}" cy="${y}" r="9" fill="${HLK[k.k][1]}" opacity=".28"/><circle cx="${x}" cy="${y}" r="4.5" fill="${HLK[k.k][1]}"/>`;
  return `<svg viewBox="0 0 120 66" aria-hidden="true"><path d="${M.d}" fill="none" stroke="#aeb6c8" stroke-width="2.5" stroke-linejoin="round"/>${dot}</svg>`}
 let HCL=[];
-function hlOpen(){if(!P||!T)return;HCL=hlList();const n=HCL.filter(k=>k.k!=='now').length;
- $('hlS').textContent=TRACKS[S.track].name+(G.mode==='race'?G.state==='results'?' · '+(P.dnf?'Retired':'P'+(finalOrder().indexOf(P)+1)):' · the race so far':'')+(n?' · '+n+' clip'+(n>1?'s':''):'');
- $('hlL').innerHTML=HCL.map((k,i)=>`<button data-i="${i}" style="--k:${HLK[k.k][1]}">${hlMap(k)}<span><em>${HLK[k.k][0]}</em><b>${esc(k.title)}</b><small>${[k.lap&&G.mode==='race'?'Lap '+k.lap:'',esc(k.sub||''),Math.round(k.fr.length/RP.hz)+'s'].filter(Boolean).join(' · ')}</small></span></button>`).join('');
- $('hlE').classList.toggle('hide',n>0);$('hlE').textContent=G.mode==='race'?'Nothing yet. Your overtakes, crashes, fastest lap and finish are saved here as you race.':'Nothing yet. Finish a lap and you can watch it here.';
- $('hlAll').classList.toggle('hide',n<2);$('hl').classList.remove('hide')}
-function hlClose(){if(G.replay)replayClose();$('hl').classList.add('hide')}
+function hlOpen(){if(!P||!T)return;HCL=hlList();const n=HCL.filter(k=>k.k!=='now').length,race=G.mode==='race';
+ hlShow(TRACKS[S.track].name+(race?G.state==='results'?' · '+(P.dnf?'Retired':'P'+(finalOrder().indexOf(P)+1)):' · the race so far':'')+(n?' · '+n+' clip'+(n>1?'s':''):''),race);
+ $('hlE').classList.toggle('hide',n>0);$('hlE').textContent=race?'Nothing yet. Your overtakes, crashes, fastest lap and finish are saved here as you race.':'Nothing yet. Finish a lap and you can watch it here.';hsNote()}
+function hlShow(head,race){$('hlS').textContent=head;
+ $('hlL').innerHTML=HCL.map((k,i)=>`<button data-i="${i}" style="--k:${HLK[k.k][1]}">${hlMap(k)}<span><em>${HLK[k.k][0]}</em><b>${esc(k.title)}</b><small>${[k.lap&&race?'Lap '+k.lap:'',esc(k.sub||''),Math.round(k.fr.length/RP.hz)+'s'].filter(Boolean).join(' · ')}</small></span></button>`).join('');
+ $('hlAll').classList.toggle('hide',HCL.filter(k=>k.k!=='now').length<2);$('hlN').textContent='';$('hl').classList.remove('hide')}
+function hlClose(){if(G.replay)replayClose();const was=HS.on&&hlShown();$('hl').classList.add('hide');return was}
+// the Back button and Esc: a saved race goes back to the list of saved races
+function hlBack(){if(hlClose()){$('hs').classList.remove('hide');hsDraw()}}
+/* ---------- saved highlights: watch old races later ---------- */
+// Kept in the browser's IndexedDB, which is separate from the small store that holds your driver, credits and career, so clips
+// can never push those out. The newest 12 races stay, plus up to 6 you choose to keep, and never more than about 15 MB.
+const HS={on:false,mine:false,max:12,keep:6,cap:15e6,list:[],last:null,note:'',db:null,busy:false};
+const hsDB=()=>HS.db||(HS.db=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('no storage'));const q=indexedDB.open('overtake-highlights',1);q.onupgradeneeded=()=>{q.result.createObjectStore('meta',{keyPath:'id'});q.result.createObjectStore('clips')};q.onsuccess=()=>{q.result.onversionchange=()=>{q.result.close();HS.db=null};ok(q.result)};q.onerror=()=>no(q.error);q.onblocked=()=>no(new Error('blocked'))}).catch(e=>{HS.db=null;throw e}));
+// f gets both stores and may return a request, whose result comes back once everything is safely written
+async function hsTx(mode,f){const d=await hsDB();return new Promise((ok,no)=>{const t=d.transaction(['meta','clips'],mode),r=f(t.objectStore('meta'),t.objectStore('clips'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error||new Error('storage'))})}
+async function hsLoad(){try{HS.list=(await hsTx('readonly',m=>m.getAll())).sort((a,b)=>b.at-a.at);HS.ok=true}catch(e){HS.list=[];HS.ok=false}const b=$('hsCnt');if(b)b.textContent=HS.list.length||'';return HS.list}
+// Positions are kept to the centimetre, measured from the car the clip follows. Cars more than 300 m away are left out.
+const HF=10;
+function hsPack(k,cars){const n=k.fr.length,fo=cars.indexOf(k.c),in_=[],foc=new Float64Array(n*2),q16=v=>clamp(Math.round(v),-32767,32767);if(fo<0)return null;
+ cars.forEach((c,i)=>{for(const f of k.fr)if(Math.hypot(f[i*RF]-f[fo*RF],f[i*RF+1]-f[fo*RF+1])<300){in_.push(i);return}});
+ const d=new Int16Array(n*in_.length*HF),dm=[],fx=[];let p=0;
+ k.fr.forEach((f,t)=>{const X=foc[t*2]=f[fo*RF],Z=foc[t*2+1]=f[fo*RF+1];for(const i of in_){const o=i*RF,far=Math.hypot(f[o]-X,f[o+1]-Z)>320;d[p++]=far?0:q16((f[o]-X)*100);d[p++]=far?0:q16((f[o+1]-Z)*100);d[p++]=q16(wrapA(f[o+2])*1e4);d[p++]=q16(f[o+3]*1e4);d[p++]=q16(f[o+5]*1e4);d[p++]=q16(f[o+6]*100);d[p++]=f[o+7]|(far?16:0);d[p++]=q16(f[o+8]*1e3);d[p++]=q16(f[o+9]*1e3);d[p++]=q16(f[o+10]*1e3);
+   if(!t||f.d[i]!==k.fr[t-1].d[i])dm.push([t,i,f.d[i]])}
+  for(const e of f.fx||[])fx.push([t,...e.slice(0,6).map(v=>+(+v).toFixed(2)),cars.indexOf(e[6])])});
+ return{k:k.k,c:fo,title:k.title,sub:k.sub||'',score:k.score,ev:k.ev-k.a,lap:k.lap,x:k.x,z:k.z,wet:k.wet||0,rain:k.rain||0,n,in:in_,foc,d,dm,fx}}
+function hsUnpack(q,cars,map){const fr=[],N=cars.length,dmg=new Array(N).fill(null),spin=new Float32Array(N),clean={fw:[0,0],rw:0,floor:0,sus:[0,0,0,0],pun:[0,0,0,0],wOff:null};let p=0,a=0,b=0;
+ for(let t=0;t<q.n;t++){const f=new Float32Array(N*RF);while(a<q.dm.length&&q.dm[a][0]===t){dmg[map[q.dm[a][1]]]=q.dm[a][2];a++}const X=q.foc[t*2],Z=q.foc[t*2+1];
+  for(let i=0;i<N;i++){f[i*RF]=X;f[i*RF+1]=Z;f[i*RF+7]=16}
+  for(const i0 of q.in){const i=map[i0],o=i*RF,g=q.d;f[o]=X+g[p]/100;f[o+1]=Z+g[p+1]/100;f[o+2]=g[p+2]/1e4;f[o+3]=g[p+3]/1e4;f[o+5]=g[p+4]/1e4;f[o+6]=g[p+5]/100;f[o+7]=g[p+6];f[o+8]=g[p+7]/1e3;f[o+9]=g[p+8]/1e3;f[o+10]=g[p+9]/1e3;f[o+4]=spin[i]+=f[o+6]/RP.hz/0.353;p+=HF}
+  f.d=dmg.map(x=>x||clean);while(b<q.fx.length&&q.fx[b][0]===t){const e=q.fx[b++];(f.fx||(f.fx=[])).push([...e.slice(1,7),e[7]<0?null:cars[map[e[7]]]])}fr.push(f)}
+ return{k:q.k,c:cars[map[q.c]],title:q.title,sub:q.sub,score:q.score,ev:q.ev,a:0,b:q.n-1,done:true,lap:q.lap,x:q.x,z:q.z,wet:q.wet,rain:q.rain,fr}}
+// a fingerprint of the track's shape, so a clip is never played on a track that has been redrawn since
+const hsSig=()=>{let h=T.n;for(let i=0;i<T.n;i+=Math.max(1,T.n>>5))h=(Math.imul(h,31)+Math.round(T.px[i])*7+Math.round(T.pz[i]))|0;return h};
+function hsNote(){$('hlN').textContent=G.state==='results'?HS.note:''}
+// at the end of a race: pick the clips now, pack them a moment later so the results screen opens without a hitch
+function hsSave(){HS.note='';if(!P||S.track>=NTRK||G.lesson||G.mode!=='race'&&!(G.mode==='tt'&&G.newPB))return;
+ const L=hlList().filter(k=>k.k!=='last');if(!L.length)return;const st=G.mode==='race'?finalOrder():[],cars=G.cars.slice(),pos=st.indexOf(P)+1,top=L.slice().sort((a,b)=>b.score-a.score).find(k=>k.k==='ovt'||k.k==='crash');
+ const tm=c=>{const t=c.team,i=TEAMS.indexOf(t);if(i>=0&&i!==PT)return t.name;const o={};for(const k of['name','full','spon','sp2','st','matte','fin','k','c','a','me'])if(t[k]!=null)o[k]=t[k];o.car=t.car?t.car.id:null;return o};
+ const meta={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:Date.now(),tr:TRACKS[S.track].name,mode:G.mode,kind:G.mp?'Online':G.career?'Career':G.champ?'Championship':G.ranked?'Ranked':G.event?G.event.n||'Event':'',pos,dnf:!!P.dnf,laps:G.laps,n:L.length,top:G.mode==='tt'?'Best lap '+fmt(P.best):top?top.title:'',keep:0};
+ const data={v:1,sig:hsSig(),tod:S.tod,race:G.mode==='race',cars:cars.map(c=>({n:c.name,cd:c.code,num:c.num||NUMS[c.name]||0,me:c===P?1:0,t:tm(c),full:fullName(c)}))};
+ const clips=L.map(k=>Object.assign({},k));setTimeout(async()=>{let ok=false;try{data.clips=clips.map(k=>hsPack(k,cars)).filter(Boolean);ok=await hsPut(meta,data)}catch(e){console.warn('highlights',e)}
+  HS.note=ok?'Saved. Watch them any time from 🎬 in the lobby.':'';if(hlShown()&&!HS.on)hsNote()},700)}
+async function hsPut(meta,data){meta.bytes=data.clips.reduce((a,q)=>a+q.d.byteLength+q.foc.byteLength+q.dm.length*120+q.fx.length*80,4000);if(!data.clips.length||meta.bytes>HS.cap/3)return false;
+ // leave the browser plenty of room: on a nearly full device nothing is saved at all
+ try{const e=navigator.storage&&navigator.storage.estimate&&await navigator.storage.estimate();if(e&&e.quota&&e.quota-e.usage<60e6)return false}catch(e){}
+ const L=await hsLoad();if(!HS.ok)return false;const drop=[];let n=1,b=meta.bytes+L.reduce((a,m)=>a+(m.keep?m.bytes:0),0);for(const m of L){if(m.keep)continue;if(++n>HS.max||b+m.bytes>HS.cap)drop.push(m.id);else b+=m.bytes}
+ await hsTx('readwrite',(m,c)=>{for(const id of drop){m.delete(id);c.delete(id)}m.put(meta);c.put(data,meta.id)});await hsLoad();return true}
+/* the list of saved races, opened from the lobby */
+const hsWhen=t=>{const d=new Date(t),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),k=Math.round((day(n)-day(d))/864e5),h=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return k===0?'Today '+h:k===1?'Yesterday '+h:d.toLocaleDateString([],{day:'numeric',month:'short'})};
+function hsDraw(){const L=HS.list;$('hsE').classList.toggle('hide',L.length>0);$('hsE').textContent=HS.ok===false?'This browser is not letting the game save clips. Private windows often block it.':'Nothing here yet. Finish a race and its best moments are saved here for you.';
+ $('hsI').textContent=L.length?'Your last '+HS.max+' races are saved. Press ☆ to keep one for good (up to '+HS.keep+').':'';
+ $('hsL').innerHTML=L.map(m=>{const t=TRACKS.find(x=>x.name===m.tr);return `<div class="hsr${m.keep?' kept':''}"><button class="hsp" data-p="${esc(m.id)}">${t?trackSVG(t):''}<span><b>${m.mode==='tt'?'Practice':m.dnf?'Retired':m.pos===1?'🏆 Win':'P'+(+m.pos)} · ${esc(m.tr)}</b><small>${[hsWhen(m.at),esc(m.kind||''),(+m.n)+' clip'+(m.n>1?'s':'')].filter(Boolean).join(' · ')}</small>${m.top?`<em>${esc(m.top)}</em>`:''}</span></button><button class="hsk" data-k="${esc(m.id)}" aria-label="${m.keep?'Stop keeping this race':'Keep this race'}" title="${m.keep?'Kept':'Keep'}">${m.keep?'★':'☆'}</button><button class="hsd" data-d="${esc(m.id)}" aria-label="Delete this race" title="Delete">✕</button></div>`}).join('')}
+async function hsOpen(){if(MP.room){toast('LEAVE THE ROOM FIRST','Then you can watch your saved races',2);return}$('hs').classList.remove('hide');await hsLoad();hsDraw()}
+const hsShown=()=>!$('hs').classList.contains('hide');
+async function hsKeep(id){const m=HS.list.find(x=>x.id===id);if(!m)return;if(!m.keep&&HS.list.filter(x=>x.keep).length>=HS.keep){$('hsI').textContent='You can keep up to '+HS.keep+' races. Take the ★ off another one first.';return}
+ m.keep=m.keep?0:1;try{await hsTx('readwrite',s=>s.put(m))}catch(e){m.keep=m.keep?0:1}hsDraw()}
+async function hsDel(id,b){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕'}},3000);return}try{await hsTx('readwrite',(m,c)=>{m.delete(id);c.delete(id)})}catch(e){}await hsLoad();hsDraw()}
+// builds the track and the cars of a saved race, and shows its clips
+async function hsPlay(id){const m=HS.list.find(x=>x.id===id);if(!m||HS.busy)return;HS.busy=true;const bad=t=>{$('hsI').textContent=t};
+ try{const D=await hsTx('readonly',(a,c)=>c.get(id)),ti=TRACKS.findIndex(t=>t.name===m.tr);if(!D||D.v!==1||ti<0||ti>=NTRK){bad('That race can’t be played any more.');return}
+  bad('Loading '+m.tr+'…');await new Promise(r=>setTimeout(r,40));if(!hsShown()||MP.room)return;au.init();
+  if(!T||T.def!==TRACKS[ti])buildTrack(ti);HS.mine=true;try{setupSession('demo')}finally{HS.mine=false}HS.on=true;if(hsSig()!==D.sig){bad(m.tr+' has been redrawn since that race, so its clips no longer fit the track.');return}
+  applyTOD(D.tod);applyGfx();clearCars();$('menu').classList.add('hide');G.paused=true;
+  const use=[...new Set(D.clips.flatMap(q=>q.in))].sort((a,b)=>a-b),map={};
+  G.cars=use.map((i,j)=>{map[i]=j;const q=D.cars[i],t=typeof q.t==='string'?TEAMS.find(x=>x.name===q.t)||TEAMS[0]:Object.assign({},q.t,{car:CARS.find(c=>c.id===q.t.car)||(TEAMS.find(x=>x.car.id===q.t.car)||{}).car||CARS[0]});
+   const c=newCar(t,q.n,q.cd,!!q.me,false,q.num||1);c.ai=false;c.remote=!q.me&&typeof q.t!=='string';c.num=q.num;return c});
+  HCL=D.clips.map(q=>hsUnpack(q,G.cars,map));const f=HCL[0].fr[0];G.cars.forEach((c,i)=>{c.x=f[i*RF];c.z=f[i*RF+1];c.h=f[i*RF+2];c.idx=fullIdx(c)});
+  $('hs').classList.add('hide');hlShow(m.tr+' · '+(m.mode==='tt'?'Practice':m.dnf?'Retired':'P'+m.pos)+' · '+hsWhen(m.at),D.race);$('hlE').classList.add('hide')}
+ catch(e){console.warn('highlights',e);bad('That race could not be opened.');if(HS.on)G.paused=true}finally{HS.busy=false}}
+// back to the lobby, with its own track and cars
+function hsEnd(){$('hs').classList.add('hide');if(!HS.on)return;HS.on=false;HCL=[];applyTOD(S.tod);toMenu()}
+// something else is starting (an invite, a race): let go of the saved race without touching what comes next
+function hsDrop(){if(HS.mine)return;if(HS.on){HS.on=false;HCL=[];G.paused=false}$('hs').classList.add('hide')}
 const hlShown=()=>!$('hl').classList.contains('hide');
 /* playing a clip */
 function nearIdx(c){const n=T.n;let bi=c.idx,bd=1e18;for(let k=-15;k<=40;k++){const i=(c.idx+k+n)%n,dx=c.x-T.px[i],dz=c.z-T.pz[i],d=dx*dx+dz*dz;if(d<bd){bd=d;bi=i}}return bd>900?fullIdx(c):bi}
 const RCAMS=['Auto','TV','Chase','Onboard','Helicopter'];
 function replayOpen(i,all){if(!HCL[i])return;if(au.ctx)au.ctx.resume();
- G.replay={i,all,t:0,i0:0,spd:1,eff:0,play:true,cam:0,view:-1,focus:0,deb:DEB.splice(0),back:G.cars.map(c=>({s:{x:c.x,z:c.z,h:c.h,vx:c.vx,vz:c.vz,steer:c.steer,spin:c.spin,v:c.v,vf:c.vf,idx:c.idx,slip:c.slip,surf:c.surf,air:c.air,rAir:c.rAir,slide:c.slide,pose:c.pose,pit:c.pit},D:c.D,wOff:c.wOff,brk:c.in.brk,thr:c.in.thr,aero:c.m.aero,vis:c.m.g.visible,gh:!!c.m.ghostOn}))};
+ G.replay={i,all,t:0,i0:0,spd:1,eff:0,play:true,cam:0,view:-1,focus:0,wx:[G.wet,G.rain],deb:DEB.splice(0),back:G.cars.map(c=>({s:{x:c.x,z:c.z,h:c.h,vx:c.vx,vz:c.vz,steer:c.steer,spin:c.spin,v:c.v,vf:c.vf,idx:c.idx,slip:c.slip,surf:c.surf,air:c.air,rAir:c.rAir,slide:c.slide,pose:c.pose,pit:c.pit},D:c.D,wOff:c.wOff,brk:c.in.brk,thr:c.in.thr,aero:c.m.aero,vis:c.m.g.visible,gh:!!c.m.ghostOn}))};
  G.replay.deb.forEach(d=>d.o.visible=false);
  for(const e of['hud','pause','results','touch','hl'])$(e).classList.add('hide');$('rp').classList.remove('hide');document.body.classList.add('clip');replayGo(i)}
 // puts a car in a recorded state of damage. jump: no bits fly off, because it happened before this moment
 function rpDmg(c,D,wOff,jump){const m=c.m;if(!m.fw)return;if(jump){for(let s=0;s<2;s++){m.fwOff[s]=D.fw[s]>=0.75;m.fw[s].visible=!m.fwOff[s]}m.rwOff=D.rw>=0.8;m.rwF.visible=!m.rwOff}
  else if(wOff)for(let w=0;w<4;w++)if(wOff[w]&&m.wheels[w].visible)spawnDebris(m.wheels[w],c,true);
  c.D=D;c.wOff=wOff;m.wheels.forEach((w,i)=>w.visible=!(wOff&&wOff[i]));dmgVisual(c)}
-function replayGo(i){const R=G.replay,k=HCL[i];R.i=i;R.clip=k;R.t=0;R.jump=true;R.play=true;R.fix=null;R.focus=Math.max(0,G.cars.indexOf(k.c));R.view=-1;clearDebris();rpLabels()}
-function replayClose(){const R=G.replay;clearDebris();DEB.push(...R.deb);R.deb.forEach(d=>d.o.visible=true);
+function replayGo(i){const R=G.replay,k=HCL[i];R.i=i;R.clip=k;R.t=0;R.jump=true;R.play=true;R.fix=null;R.focus=Math.max(0,G.cars.indexOf(k.c));R.view=-1;if(k.wet!=null){G.wet=k.wet;G.rain=k.rain}clearDebris();rpLabels()}
+function replayClose(){const R=G.replay;[G.wet,G.rain]=R.wx;clearDebris();DEB.push(...R.deb);R.deb.forEach(d=>d.o.visible=true);
  G.cars.forEach((c,i)=>{const b=R.back[i];if(!b)return;Object.assign(c,b.s);c.in.brk=b.brk;c.in.thr=b.thr;c.m.aero=b.aero;c.m.g.visible=b.vis;setGhostLook(c,b.gh);rpDmg(c,b.D,b.wOff,true);c.dmgDirty=true});
  G.replay=null;G.camPos=null;G.tvPt=null;G.camVf=G.camH=null;$('rp').classList.add('hide');document.body.classList.remove('clip');if(G.paused&&au.ctx)au.ctx.suspend();
- if(G.state==='results')$('results').classList.remove('hide');else{$('hud').classList.remove('hide');$('pause').classList.remove('hide');if(document.body.classList.contains('touch'))$('touch').classList.remove('hide')}}
+ if(HS.on)return;if(G.state==='results')$('results').classList.remove('hide');else{$('hud').classList.remove('hide');$('pause').classList.remove('hide');if(document.body.classList.contains('touch'))$('touch').classList.remove('hide')}}
 const replayBack=()=>{replayClose();$('hl').classList.remove('hide')};
 // slow motion around the moment itself
 function rpSlow(R){const k=R.clip,s=(R.t-(k.ev-k.a))/RP.hz;return R.spd!==1||R.cam?1:k.k==='ovt'?(s>-0.8&&s<0.8?0.45:1):k.k==='crash'?(s>-0.3&&s<1.5?0.38:1):k.k==='fin'?(s>-0.4&&s<0.5?0.45:1):1}
@@ -2612,7 +2689,7 @@ let rngS=1;const rnd=()=>{rngS=(rngS*16807)%2147483647;return (rngS-1)/214748364
 const K={};
 const playing=()=>P&&!P.ai&&G.mode!=='demo'&&G.state==='race'&&!G.paused;
 addEventListener('keydown',e=>{if(e.target&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;if(G.intro&&!G.paused&&!G.intro.camOff&&['Space','Enter','NumpadEnter'].includes(e.code)){e.preventDefault();introSkip();return}if(e.repeat&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;K[e.code]=true;
- if(!G.replay&&hlShown()){if(e.code==='Escape')hlClose();return}
+ if(!G.replay&&(hlShown()||hsShown())){if(e.code==='Escape')hlShown()?hlBack():hsEnd();return}
  if(G.replay){if(e.code==='Escape')replayBack();else if(e.code==='Space'){e.preventDefault();$('rpPlay').click()}else if(e.code==='KeyC')$('rpCam').click();else if(e.code==='ArrowRight')$('rpNext').click();else if(e.code==='ArrowLeft')$('rpPrev').click();return}
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&G.mode!=='demo')e.preventDefault();
  if(G.mode==='demo')return;
@@ -3831,7 +3908,7 @@ function showResults(refresh){
  }else{$('resT').textContent='Session complete';$('resS').textContent=TRACKS[S.track].name+' · personal best '+fmt(store.get('pb-'+S.track))+' · +'+earned.toLocaleString()+' credits';
   $('resTbl').innerHTML=G.lapList.length?'<table><thead><tr><th>Lap</th><th>Time</th><th></th></tr></thead><tbody>'+G.lapList.map((l,i)=>`<tr><td>${i+1}</td><td>${fmt(l.t)}</td><td>${l.valid?'':'Deleted'}</td></tr>`).join('')+'</tbody></table>':'<p>No completed laps.</p>';
   setBtns([['again','Go again',1],['highlights','Watch highlights'],['menu','Lobby']])}
- $('results').classList.remove('hide');
+ $('results').classList.remove('hide');if(!refresh)hsSave();
 }
 // ---------- TV cinematics ----------
 function introStart(){if(G.mode!=='race'||!P)return;G.intro={t:0,dur:10.5,shot:-1,camOff:false,l3:-1};document.body.classList.add('cine','intro');
@@ -3999,7 +4076,8 @@ $('rpSpd').onclick=()=>{const L=[0.25,0.5,1,2],r=G.replay;r.spd=L[(L.indexOf(r.s
 $('rpCam').onclick=()=>{const r=G.replay;r.cam=(r.cam+1)%5;rpLabels()};
 $('rpBar').addEventListener('input',e=>{const r=G.replay;r.t=Math.min(0.995,+e.target.value/1000)*(r.clip.fr.length-1);r.jump=true;clearDebris()});
 $('rpExit').onclick=replayBack;
-$('hlAll').onclick=()=>replayOpen(0,true);$('hlX').onclick=hlClose;
+$('hlAll').onclick=()=>replayOpen(0,true);$('hlX').onclick=hlBack;$('hsX').onclick=hsEnd;
+$('hsL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.p)hsPlay(d.p);else if(d.k)hsKeep(d.k);else if(d.d)hsDel(d.d,b)});
 $('hlL').addEventListener('click',e=>{const b=e.target.closest('button');if(b)replayOpen(+b.dataset.i,false)});
 
 /* ---------- online multiplayer ----------
@@ -4263,7 +4341,7 @@ function animateRewards(){const i=document.querySelector('#resTbl .xpbar i');if(
 // ---------- hub: level bar, today's challenges, achievements ----------
 function renderHubBar(){const el=$('hubBar');if(!el)return;const p=progGet(),d=dailyGet(p),done=d.list.filter(c=>c.done).length;
  el.innerHTML=`<div class="lvb" title="Level ${p.lvl}"><b>${p.lvl}</b><div><span>LEVEL ${p.lvl}</span><div class="xpbar sm"><i style="width:${Math.round(p.xp/xpNeed(p.lvl)*100)}%"></i></div><small>${p.xp.toLocaleString()} / ${xpNeed(p.lvl).toLocaleString()} XP</small></div></div>
-  <button class="hb" data-hub="chal" title="Daily challenges">🎯 <em>${done}/3</em></button><button class="hb" data-hub="ach" title="Badges">🏆 <em>${Object.keys(p.ach).length}/${ACH.length}</em></button><button class="hb" data-hub="lb" title="Leaderboards">📊<span class="hbl"> Leaderboards</span></button>${p.streak.n>1?`<span class="stk" title="Login streak">🔥 ${p.streak.n}</span>`:''}`;
+  <button class="hb" data-hub="chal" title="Daily challenges">🎯 <em>${done}/3</em></button><button class="hb" data-hub="ach" title="Badges">🏆 <em>${Object.keys(p.ach).length}/${ACH.length}</em></button><button class="hb" data-hub="lb" title="Leaderboards">📊<span class="hbl"> Leaderboards</span></button><button class="hb" data-hub="saved" title="Your saved race highlights" aria-label="Saved race highlights">🎬 <em id="hsCnt">${HS.list.length||''}</em></button>${p.streak.n>1?`<span class="stk" title="Login streak">🔥 ${p.streak.n}</span>`:''}`;
  const tc=$('todayCard');if(tc){tc.innerHTML=`<h4>TODAY'S CHALLENGES</h4>`+d.list.map(c=>`<div class="tch${c.done?' done':''}"><i>${c.done?'✔':'○'}</i><span>${esc(c.txt)}</span><b>${c.cr.toLocaleString()} cr</b></div>`).join('')+`<small>New challenges every day · streak: 🔥 ${p.streak.n||0} day${p.streak.n===1?'':'s'}</small>`}}
 function openHub(tab){const h=$('hub');h.classList.remove('hide','trkb');$('hubTitle').textContent='Driver hub';hubTab(tab||'chal')}
 function hubTab(tab){document.querySelectorAll('#hubTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));const p=progGet(),b=$('hubBody');
@@ -4368,6 +4446,7 @@ function medalOf(t,tg){if(!t||!tg)return 0;return t<=tg[2]?3:t<=tg[1]?2:t<=tg[0]
 const MEDAL=['—','🥉 Bronze','🥈 Silver','🥇 Gold'];
 
 // ---------- session wrappers ----------
+{const _ss=setupSession;setupSession=function(...a){hsDrop();return _ss(...a)}}
 const _setupSession=setupSession;
 setupSession=function(mode,grid,mp){if(mp)XS={};careerWorld(XS.career||null);_setupSession(mode,grid,mp);
  G.practice=null;G.qs=null;G.event=XS.event||null;G.weekly=XS.weekly||null;G.career=!!XS.career;G.prog=null;G.rtRes=null;G.specMode=false;G.specC=null;G.crashView=null;$('crashBar')&&$('crashBar').classList.add('hide');document.body.classList.remove('crashv','spec');G.careerDone=false;G.elimN=0;G.xsStarted=false;tkReset();
@@ -5075,7 +5154,7 @@ function sessUpd(){const el=$('sessT');if(!el||el.classList.contains('hide')||!P
  else if(G.event&&G.mode==='race'){const alive=G.cars.filter(c=>!c.dnf).length;h=`<b>${esc(G.event.n.toUpperCase())}</b>${G.event.id==='elim'?`<span>${alive} left</span>`:''}`}
  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}}
 let sessAcc=0;
-function hubWire(){$('hubBar').addEventListener('click',e=>{const b=e.target.closest('[data-hub]');if(b)openHub(b.dataset.hub)});
+function hubWire(){$('hubBar').addEventListener('click',e=>{const b=e.target.closest('[data-hub]');if(b)b.dataset.hub==='saved'?hsOpen():openHub(b.dataset.hub)});setTimeout(hsLoad,1500);
  $('hubTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hubTab(b.dataset.t)});
  $('hubX').onclick=()=>$('hub').classList.add('hide');$('hub').addEventListener('click',e=>{if(e.target.id==='hub')$('hub').classList.add('hide')});
  addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('hub').classList.contains('hide')){$('hub').classList.add('hide');e.stopImmediatePropagation()}},true)}
