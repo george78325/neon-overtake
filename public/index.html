@@ -2421,7 +2421,7 @@ const smooth01=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},AQK={S:0.3,M:0.3,H:0.32,I:
 function tyreGrip(c){const t=c.ty,d=TYRES[t.c],wf=1-0.08*t.wear-(t.wear>0.72?(t.wear-0.72)*1.1:0),tf=1-0.18*clamp(Math.abs(t.temp-1)-0.08,0,1);return GRIP()*d.g*wetF(t.c,wetAt(c),c.v)*wf*tf}
 // a tyre only has so much grip to share out. The harder the car is cornering (u, 0 to 1), the less is left for braking (KBR) and for putting the power down (KTR).
 // GRIP makes up the lap time this costs, so times set before it was added are still fair
-const GRIPK=[1.063,1.041,1.041,1.038,1.050,1.063,1.065,1.054,1.046,1.056],GRIP=()=>GRIPK[TRACKS.indexOf(T.def)]||1.05,KBR=0.45,KTR=0.5,shareB=u=>1-KBR*u*u*u,shareT=u=>1-KTR*u*u*u;
+const GRIPK=[1.063,1.041,1.041,1.038,1.050,1.063,1.065,1.054,1.046,1.056],GRIP=()=>T.gk||(T.gk=GRIPK[TRACKS.indexOf(T.def)]||1.05),KBR=0.45,KTR=0.5,shareB=u=>1-KBR*u*u*u,shareT=u=>1-KTR*u*u*u;
 function tyreUpd(c,dt){const t=c.ty,d=TYRES[t.c],load=clamp(c.latA/22+c.slip/4+c.in.brk*0.3,0,1.6),dry=isWetTyre(t.c)?1+3*Math.max(0,0.3-lineWet())/0.3:1;
  t.wear=Math.min(1,t.wear+dt*0.7*(0.45+0.55*load)*(c.v/55)*dry*c.spec.wear/(d.life*wearLaps()*T.lapEst));
  const target=0.52+0.06*c.dirty+0.5*Math.min(load,1.2)+0.12*c.v/90-0.35*G.wet*(isWetTyre(t.c)?0.25:1)+(dry>1?0.18:0);
@@ -2524,6 +2524,8 @@ function radioCoach(dt){
   if(b&&d>6&&!b.inLane&&!b.pitMode&&P.pf-b.pf<n/2&&d/v<0.6){const[q,qd]=nextBend(P);if(q&&qd>60){RC.defT=G.time;radio(b.name+' is '+(d/v).toFixed(1)+'s behind. Cover the inside, on the '+side(q)+'.',true,voN('def.'+side(q)[0],b));return}}}
  if(P.lock&&(RC.lkN||0)<2&&G.time-(RC.lkT||-99)>40){RC.lkT=G.time;RC.lkN=(RC.lkN||0)+1;radio('Front wheels are locking. Ease off the brake as you turn in.',true);return}
  if((RC.wsA=P.wspin>0.28&&P.slip>2?(RC.wsA||0)+st:0)>0.5&&(RC.wsN||0)<2&&G.time-(RC.wsT||-99)>40){RC.wsT=G.time;RC.wsN=(RC.wsN||0)+1;radio('Rear wheels are spinning. Be gentler on the throttle until the car is straight.',true);return}
+ if(P.aq>0.5&&v>45&&(RC.aqN||0)<2&&G.time-(RC.aqT||-99)>60){RC.aqT=G.time;RC.aqN=(RC.aqN||0)+1;radio('Standing water. The car floats over puddles, so go round them if you can.',true);return}
+ if((RC.daA=race&&P.dirty>0.6&&v>50&&P.latA>20?(RC.daA||0)+st:0)>0.6&&(RC.daN||0)<2&&G.time-(RC.daT||-99)>90){RC.daT=G.time;RC.daN=(RC.daN||0)+1;radio('Dirty air from the car in front costs you grip in fast corners. Try a different line.',true);return}
  if(race)styleTip(st);if(radioT>1.5)return;
  // Overtake Mode is only given out within 1s at the detection point, so say so while there is still time to close up
  if(race&&P.done>=1&&G.time-RC.detT>120){const m=((T.det-P.idx+n)%n)*T.ds/v,g=gapAhead(P);if(m>4&&m<9&&g>1&&g<1.7){RC.detT=G.time;const o=aheadOnTrack(P,300)[0];if(!o.inLane&&!o.pitMode)radio('Get within 1s of '+o.name+' by the last corner to unlock Overtake.',true,voN('det',o))}}}
@@ -3038,7 +3040,7 @@ function ai(c,dt){
  if(G.state==='race'&&!c.pit&&!c.fin&&!c.sim&&!c.pitMode){c.stk=c.v<1?(c.stk||0)+dt:0;if(c.stk>6){c.stk=0;ghostStart(c);const i=(c.idx+2)%n;c.x=T.px[i]+T.nx[i]*T.off[i];c.z=T.pz[i]+T.nz[i]*T.off[i];c.h=Math.atan2(T.tx[i],T.tz[i]);c.vx=Math.sin(c.h)*6;c.vz=Math.cos(c.h)*6;c.lane=c.laneT=0}}
  if(!c.box&&!c.fin&&(Math.max(...D.pun)>0||(D.fw[0]+D.fw[1])/2>0.4||D.rw>0.5))c.box=true;
  if(!c.box&&!c.fin&&G.mode==='race'){const rem=G.laps-(c.done+1),k=c.ty.c,wt=isWetTyre(k);
-  if(rem>=1&&((c.ty.wear>0.74-0.05*(c.sty?c.sty.atk:0)&&rem>1)||(G.vsc>4&&c.ty.wear>0.42&&rem>2&&!c.stops)||(lineWet()>0.32+(c.sty?(c.sty.lq-0.88)*0.7:0)&&!wt)||(G.wet>0.68&&k==='I'&&rem>2)||(lineWet()<0.2+(c.sty?(c.sty.lq-0.88)*0.6:0)&&wt&&rem>1)||(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)&&(rem<=1||c.done+1>=(c.plan||99)||(G.vsc>4&&c.done>=1)))))c.box=true}
+  if(rem>=1&&((c.ty.wear>0.74-0.05*(c.sty?c.sty.atk:0)&&rem>1)||(G.vsc>4&&c.ty.wear>0.42&&rem>2&&!c.stops)||(lineWet()>0.32+(c.sty?(c.sty.lq-0.88)*0.7:0)&&!wt)||(G.wet>0.68&&k==='I'&&rem>2)||(lineWet()<0.2+(c.sty?(c.sty.lq-0.88)*0.6:0)&&wt&&rem>1)||(ruleActive()&&c.used.size<2&&![...c.used].some(isWetTyre)&&(rem<=(G.laps>7?2:1)||c.done+1>=(c.plan||99)||(G.vsc>4&&c.done>=1)))))c.box=true}
  if(c.box&&!c.pitMode&&T.pitSide){const dd=relD(c.idx);if(dd>PIT.E0-90&&dd<PIT.E0-5&&!mateInPit(c))c.pitMode=true}
  if(c.pitMode){const dd=relD(c.idx);if((dd>PIT.X1+5)||(dd<PIT.E0-120)){c.pitMode=false}}
  const race0=G.mode==='race'&&G.state==='race'&&!c.fin&&!c.sim&&c!==P&&ruleActive();const L=aiLook(c),sty=c.sty||aiStyle(c);let o=L.o,d=L.d;const fo=o,fd=d;if(d>70)o=null;bendMap();if(race0&&!c.pitMode&&!c.inCx)pitThink(c,o,d,L);
