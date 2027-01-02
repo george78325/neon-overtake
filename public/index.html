@@ -3331,9 +3331,15 @@ function setGhostLook(c,on){if(!c.m||c.m.ghostOn===on)return;c.m.ghostOn=on;c.m.
  if(!on&&c.m.bands&&c.ty)c.m.bands.forEach(b=>b.material=matBand[c.ty.c])}
 
 /* ---------- step ---------- */
+// Online start: a slow phone loads a track seconds later than a computer. Everybody before the lights waits for the slowest
+// one, so the lights go out at the same moment for all. Seconds to go until lights out on this device:
+function mpToGo(){return Math.max(0.01,(G.intro?G.intro.dur-G.intro.t:0)+(G.outAt||0)-(G.lightsT||0))}
+function mpLate(dt){if(!G.mp||!MP.room||G.raceId!==MP.syR){MP.syR=G.raceId;MP.syT=0;if(!G.mp||!MP.room)return false}if(MP.syT>14)return false;
+ const now=performance.now();let m=0;for(const x of MP.room.peers()){const s=!x.me&&x.p&&x.p.s;if(Array.isArray(s)&&s[14]===G.raceId&&s[18]<0)m=Math.max(m,-s[18]-(x.rt?Math.max(0,now-x.rt)/1000:0))}
+ if(m-mpToGo()<0.35)return false;MP.syT+=dt;return true}
 function step(dt){G.sdt=dt;
- if(G.state==='lights'&&G.intro){G.intro.t+=dt;if(P)readInput(dt);if(G.intro.t>=G.intro.dur)introEnd();else if(G.intro.form)fmStep(dt);return}
- if(G.state==='lights'){G.lightsT+=dt;const on=Math.min(5,Math.floor((G.lightsT-0.6)/0.85)+1);G.litN=G.lightsT>=G.outAt?0:Math.max(0,on);
+ if(G.state==='lights'&&G.intro){G.intro.t+=mpLate(dt)?dt*.4:dt;if(P)readInput(dt);if(G.intro.t>=G.intro.dur)introEnd();else if(G.intro.form)fmStep(dt);return}
+ if(G.state==='lights'){if(G.lightsT>=.5||!mpLate(dt))G.lightsT+=dt;const on=Math.min(5,Math.floor((G.lightsT-0.6)/0.85)+1);G.litN=G.lightsT>=G.outAt?0:Math.max(0,on);
   if(P)readInput(dt);
   if(G.lightsT>=G.outAt){G.state='race';G.time=0;G.cars.forEach(c=>c.lapStart=0);launchGo();toast('LIGHTS OUT','',0.9);au.click()}
   return}
@@ -4508,7 +4514,7 @@ function mpTick(dt){if(!MP.room)return;MP.uiAcc+=dt;const lobby=!G.mp;
  if(!MP.host){const hp=mpHostPeer();const rc=hp&&hp.p.race,me=MP.room.myId();if(rc&&rc.id!==MP.raceId&&Array.isArray(rc.grid)&&(!me||rc.grid.includes(me))&&(Date.now()-(+rc.at||0)<120000||(typeof raceRunning==='function'&&raceRunning())))mpRace(rc)}
  if(!G.mp||!P)return;
  // send my car ~20 times a second
- MP.sendAcc+=dt;if(MP.sendAcc>=0.033){MP.sendAcc=0;const r2=v=>Math.round(v*100)/100;mpPub({s:[r2(P.x),r2(P.z),Math.round(P.h*1000)/1000,r2(P.steer),0,r2(P.v),r2(P.m.aero),P.in.brk>0.3?1:0,r2(P.pf),P.done,P.fin==null?null:r2(P.fin),P.best==null?null:r2(P.best),P.dnf?1:0,P.ty.c,G.raceId,Math.round(performance.now()),P.ghostT?1:0,P.air?[r2(P.air.y),r2(P.air.r),r2(P.air.p)]:(P.nbY>0.02?[r2(P.nbY),0,0]:0),G.state==='lights'?0:r2(G.time)]})}
+ MP.sendAcc+=dt;if(MP.sendAcc>=0.033){MP.sendAcc=0;const r2=v=>Math.round(v*100)/100;mpPub({s:[r2(P.x),r2(P.z),Math.round(P.h*1000)/1000,r2(P.steer),0,r2(P.v),r2(P.m.aero),P.in.brk>0.3?1:0,r2(P.pf),P.done,P.fin==null?null:r2(P.fin),P.best==null?null:r2(P.best),P.dnf?1:0,P.ty.c,G.raceId,Math.round(performance.now()),P.ghostT?1:0,P.air?[r2(P.air.y),r2(P.air.r),r2(P.air.p)]:(P.nbY>0.02?[r2(P.nbY),0,0]:0),G.state==='lights'?-r2(mpToGo()):r2(G.time)]})}
  // take in everyone else's
  const now=performance.now(),present=new Set();
  for(const x of MP.room.peers()){if(x.me)continue;present.add(x.peer);
