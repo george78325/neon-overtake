@@ -61,7 +61,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 
 <style>
 #load{position:fixed;inset:0;display:grid;place-items:center;background:#0f0f10;z-index:50;font-weight:700;letter-spacing:.02em}
-#load b{font:italic 900 44px/1 "Titillium Web",sans-serif}#load b span{color:var(--red)}
+/* keeps moving even while the page is busy building the track: only its position changes, and the browser does that on its own */
+.ldb{width:200px;height:4px;margin:18px auto 0;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}.ldb i{display:block;width:40%;height:100%;border-radius:2px;background:#00e5ff;will-change:transform;animation:ldb 1.15s ease-in-out infinite alternate}@keyframes ldb{from{transform:translateX(-10%)}to{transform:translateX(160%)}}
+#load b{font:italic 900 44px/1 "Titillium Web",sans-serif}#load b span{color:#00e5ff}
 </style>
 <style>
 #splash{position:fixed;inset:0;z-index:45;display:flex;align-items:center;padding:6vw;background:radial-gradient(ellipse at 70% 60%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 100%),linear-gradient(90deg,rgba(4,5,9,.94) 0%,rgba(4,5,9,.7) 38%,rgba(4,5,9,.1) 70%,rgba(4,5,9,0) 100%)}
@@ -87,7 +89,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
  <button id="playBtn">Play</button><button id="instBtn" class="inst hide" title="Install Overtake as an app">Install app</button>
  <div class="sp-hint"><span class="kb">Press Enter to start</span></div>
 </div><div class="sp-dest"><span id="spDest"></span></div></div>
-<div id="load"><div style="text-align:center"><b>OVER<span>TAKE</span></b><div id="loadTxt" style="color:var(--muted);margin-top:10px">Loading the 3D engine…</div></div></div>
+<div id="load"><div style="text-align:center"><b>OVER<span>TAKE</span></b><div id="loadTxt" style="color:var(--muted);margin-top:10px">Loading the 3D engine…</div><div class="ldb" aria-hidden="true"><i></i></div></div></div>
 
 <style>
 #menu{position:fixed;inset:0;z-index:20;display:flex;pointer-events:none}
@@ -1157,7 +1159,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 14';
+const VERSION='1 Jan, version 15';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3774,7 +3776,10 @@ function pitCam(c,dt){const ps=T.pitSide,sh=Math.sin(c.h),ch=Math.cos(c.h);let f
  sun.position.set(c.x+SUNDIR.x*200,SUNDIR.y*200,c.z+SUNDIR.z*200);sun.target.position.set(c.x,0,c.z)}
 // pit crew choreography: walk out when their car is coming, jack up, wheels off and on, jack down, release
 function setPose(g,pose){const u=g.userData;if(!PPL.ready){pose=pose[0]==='r'||!CREW[pose]?(pose==='fit'||pose.startsWith('runc')?'carry':'stand'):pose;if(u.pose===pose)return;u.pose=pose;u.a.geometry=CREW[pose].suit;u.b.geometry=CREW[pose].helm;u.c.geometry=CREW[pose].blk;return}
- const d=Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z),far=d*(cam.fov/50)>(u.far?26:30),k=pose+(far?'~':'');if(u.pose===k)return;u.pose=k;u.far=far;u.a.castShadow=!far;const e=far?crewLo(u.ci,pose):crewHi(u.ci,pose);u.a.geometry=e.suit;u.b.geometry=e.helm;u.c.geometry=e.blk}
+ const d=Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z),far=d*(cam.fov/50)>(u.far?26:30),k=pose+(far?'~':'');if(u.pose===k)return;
+ // a pose nobody has used yet takes a moment to make: one for each picture at most, the others hold their old pose a little longer
+ if(!PPL.cache[(far?'lo':'')+u.ci+pose]){const f=R.info.render.frame;if(PPL.fr===f&&u.pose)return;PPL.fr=f}
+ u.pose=k;u.far=far;u.a.castShadow=!far;const e=far?crewLo(u.ci,pose):crewHi(u.ci,pose);u.a.geometry=e.suit;u.b.geometry=e.helm;u.c.geometry=e.blk}
 const IDLE=['stand','folded','hips','stand','folded'];
 // how far through the wheel change a stop is, 0 to 1. A long stop (new wing) holds the car on the jacks after the wheels are done
 function pitQ(p){const n=Math.min(p.stop,2.8),e=p.stop-p.t;return clamp(Math.max(Math.min(e/n,p.stop>n?0.72:1),1-p.t/n),0,1)}
@@ -7520,7 +7525,7 @@ addEventListener('resize',()=>{resize();aqApply()});resize();
 if(S.track>=NTRK)S.track=0;
 // the realistic people come in the background, so the game starts just as fast as before
 setTimeout(()=>{const e=document.createElement('script');e.src='people.js';e.onload=()=>{try{PPL.init(window.PEOPLE_DATA).catch(x=>console.warn('people',x))}catch(x){console.warn('people',x)}window.PEOPLE_DATA=null};document.head.appendChild(e)},600);
-PPL.then(()=>{TEAMS.forEach((_,t)=>crewDress(t));if(G.studio&&SC.team){const y=SC.yaw;setShowcase(SC.team);SC.yaw=y}});
+PPL.then(()=>{let t=0;const go=()=>{if(t<TEAMS.length){crewDress(t++);return setTimeout(go,45)}/* one team at a time, so nothing stands still */if(G.studio&&SC.team){const y=SC.yaw;setShowcase(SC.team);SC.yaw=y}};go()});
 safeNote();if(SAFE>2)skyMesh.visible=false;applyGfx();applyTOD('night');xsInit();buildTrack(xsStartTrack());setupSession('demo');renderMenu();G.demoView=1;$('menu').classList.add('hide');$('spDest').textContent=TRACKS[S.track].name+' by night';
 function play(){if($('splash').classList.contains('hide'))return;au.init();$('splash').classList.add('hide');$('menu').classList.remove('hide');applyTOD(S.tod);G.demoView=0;if(!profile())openProfile(true)}
 $('playBtn').onclick=play;addEventListener('keydown',e=>{if(e.code==='Enter'||e.code==='NumpadEnter')play()});
