@@ -2144,7 +2144,10 @@ function suitTex(tm,S,name){const cv=document.createElement('canvas');cv.width=c
  const put=(t,x,y,hh,w,back,col)=>{g.save();g.scale(k,k);g.translate(X(x,back),Y(y));g.scale(1,1.6);g.font=`italic 900 ${hh*42}px "Titillium Web",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col||ink;g.fillText(t,0,0,w*42);g.restore()};
  const sp=(tm.spon||'OVERTAKE').toUpperCase(),tN=((tm.name||'').length<13?tm.name||'':tm.name.split(' ')[0]).toUpperCase();put(sp,0,nk-2.55,.5,2.3);put(tN,.72,nk-1.55,.26,1.0);if(name)put(name,-.72,nk-1.55,.27,1.05);put(sp,0,nk-1.7,.62,2.7,1);if(name)put(name,0,nk-2.7,.42,2.4,1);put(tN,0,nk-3.6,.3,1.8,1);
  const t=new THREE.CanvasTexture(cv);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
-const suitMat=(tm,S,name)=>new THREE.MeshStandardMaterial({map:suitTex(tm,S,name),normalMap:pTex('suitN',1),normalScale:new THREE.Vector2(1.5,1.5),roughness:.82});
+// the driver next to the car: each one has a suit painted just for them, so let go of it too
+function showDrvGone(){const d=G.showDrv;if(!d)return;G.showDrv=null;studio.remove(d);(d.userData.mats||[]).forEach(m=>{if(m.userData&&m.userData.own&&m.map)m.map.dispose();m.dispose()});d.traverse(o=>{const m=o.material;if(m&&m.userData&&m.userData.own&&m.map)m.map.dispose()})}
+const ownMat=m=>{m.userData.own=1;return m};
+const suitMat=(tm,S,name)=>ownMat(new THREE.MeshStandardMaterial({map:suitTex(tm,S,name),normalMap:pTex('suitN',1),normalScale:new THREE.Vector2(1.5,1.5),roughness:.82}));
 const pGear=()=>PPL.cache.gear||(PPL.cache.gear=new THREE.MeshStandardMaterial({color:SL(0x25262a),roughness:.6}),PPL.cache.gear.shared=true,PPL.cache.gear);
 const pSkin=i=>PPL.cache['mS'+i]||(PPL.cache['mS'+i]=new THREE.MeshStandardMaterial({map:pTex('skin'+i),roughness:.6}));
 const pEye=i=>PPL.cache['mE'+i]||(PPL.cache['mE'+i]=new THREE.MeshStandardMaterial({map:pTex('eye'+i),roughness:.12}));
@@ -2376,7 +2379,7 @@ function makeCar(team,ghost,num,compound,tcamY){const __r=1;
   const pv=new THREE.Group();pv.position.set(0,0.03,-0.15);h.add(pv);add(CG.fwFlap[si],cb,pv,0,0,0,1);if(!ghost)add(CG.flapEdge[si],edgeM,pv,0,0,0);fw.push(h);fwF.push(pv)});
  const rw=new THREE.Group();rw.position.set(0,0.75,-2.1);g.add(rw);add(CG.rwBody,cb,rw,0,-0.75,2.1,1);add(CG.rwEnd,cb,rw,0,-0.75,2.1,1);add(CG.rwPy,cb,rw,0,-0.75,2.1);
  const rwF=new THREE.Group();rwF.position.set(0,0.28,-0.16);rw.add(rwF);add(CG.rwFlap,cb,rwF,0,0,0,1);
- const rl=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.06,0.03),new THREE.MeshBasicMaterial({color:0x330000}));rl.position.set(0,0.3,-2.24);g.add(rl);
+ const rl=new THREE.Mesh(CG.rlb||(CG.rlb=new THREE.BoxGeometry(0.12,0.06,0.03)),new THREE.MeshBasicMaterial({color:0x330000}));rl.position.set(0,0.3,-2.24);g.add(rl);
  // brake lights: a bar under the rear wing and a strip down each endplate, sharing the rear light's material
  if(!ghost){const bl=add(CG.brakeL,rl.material,rw);bl.userData.keep=true;rl.userData.keep=true}
  if(!ghost){const nm=new THREE.MeshBasicMaterial({map:numTex(num||1),transparent:true,depthWrite:false,side:THREE.DoubleSide});
@@ -2401,7 +2404,7 @@ function makeCar(team,ghost,num,compound,tcamY){const __r=1;
  const wheels=[],steers=[],sts=[],bands=[],band=matBand[compound||'M'];
  const glowM=new THREE.MeshBasicMaterial({color:0xff6a1a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
  const rlGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:texGlow,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,color:0xff2020}));rlGlow.scale.set(0.42,0.42,1);rlGlow.material.opacity=0.75;rlGlow.position.set(0,0.3,-2.3);rlGlow.visible=false;if(!ghost)g.add(rlGlow);
- const rlRef=new THREE.Mesh(new THREE.PlaneGeometry(0.45,3.4).rotateX(-Math.PI/2).translate(0,0.035,-3.9),new THREE.MeshBasicMaterial({map:texRef,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));if(!ghost)g.add(rlRef);
+ const rlRef=new THREE.Mesh(CG.rlr||(CG.rlr=new THREE.PlaneGeometry(0.45,3.4).rotateX(-Math.PI/2).translate(0,0.035,-3.9)),new THREE.MeshBasicMaterial({map:texRef,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));if(!ghost)g.add(rlRef);
  for(const [x,z,w,f] of [[0.78,FZ,0.28,1],[-0.78,FZ,0.28,1],[0.76,RZ,0.375,0],[-0.76,RZ,0.375,0]]){
   const st=new THREE.Group();st.position.set(x,0.353,z);g.add(st);const sp=new THREE.Group();st.add(sp);
   add(f?CG.tf:CG.tr,gm||matTyre,sp,0,0,0,1);
@@ -4117,13 +4120,13 @@ R.domElement.addEventListener('pointermove',e=>{if(!G.studio||!SC.pts.has(e.poin
  const [px,py]=SC.drag||[e.clientX,e.clientY];SC.yaw-=(e.clientX-px)*0.009;SC.pitch=clamp(SC.pitch+(e.clientY-py)*0.005,0.02,1.15);SC.drag=[e.clientX,e.clientY]});
 const scUp=e=>{SC.pts.delete(e.pointerId);if(!SC.pts.size)SC.drag=null;SC.pinch=0};R.domElement.addEventListener('pointerup',scUp);R.domElement.addEventListener('pointercancel',scUp);
 R.domElement.addEventListener('wheel',e=>{if(!G.studio)return;e.preventDefault();SC.R=clamp(SC.R*(1+e.deltaY*0.0012),4.2,13);SC.idle=0},{passive:false});
-function setShowcase(team){applyProfile();studioOn(true);if(G.showcaseM){studio.remove(G.showcaseM.g);G.showcaseM.mats.forEach(m=>m.dispose())}if(G.showDrv){studio.remove(G.showDrv);G.showDrv.userData.mats.forEach(m=>m.dispose())}
+function setShowcase(team){applyProfile();studioOn(true);if(G.showcaseM){studio.remove(G.showcaseM.g);G.showcaseM.mats.forEach(m=>m.dispose())}showDrvGone();
  const m=makeCar(team,false,NUMS.You,'M');G.showcaseM=m;m.g.position.set(0,0.012,0);m.g.rotation.y=0;studio.add(m.g);m.g.traverse(o=>{if(o.isMesh)o.castShadow=true});
  const d=makeDriverFig(team);SC.team=team;d.position.set(-1.95,0,0.95);d.rotation.y=-0.25;studio.add(d);G.showDrv=d;
  studioDressing(team);studioMirror([m.g,d]);G.showcase=m.g}
 function previewCar(id){preview=id;const g=garage(),c=CARS.find(x=>x.id===id);setShowcase(g.sel===id?TEAMS[PT]:{c:c.c,a:c.a,name:c.maker});renderShop()}
 function openShop(){refreshPlayerTeam();$('menu').classList.add('hide');$('shop').classList.remove('hide');$('stuHint').classList.remove('hide');$('teamIn').value=garage().name||'';preview=garage().sel;setShowcase(TEAMS[PT]);renderShop();gTab('cars')}
-function closeShop(){$('shop').classList.add('hide');$('menu').classList.remove('hide');if(G.showcaseM){studio.remove(G.showcaseM.g);G.showcaseM.mats.forEach(m=>m.dispose());G.showcaseM=null}if(G.showDrv){studio.remove(G.showDrv);G.showDrv=null}studioMirror([]);studioOn(false);G.showcase=null;G.camPos=null;G.tvPt=null;renderMenu()}
+function closeShop(){$('shop').classList.add('hide');$('menu').classList.remove('hide');if(G.showcaseM){studio.remove(G.showcaseM.g);G.showcaseM.mats.forEach(m=>m.dispose());G.showcaseM=null}showDrvGone();studioMirror([]);studioOn(false);G.showcase=null;G.camPos=null;G.tvPt=null;renderMenu()}
 // Esc also leaves the driver card, the garage and the Online screen, like every other window
 addEventListener('keydown',e=>{if(e.code!=='Escape'||e.defaultPrevented)return;const up=id=>!$(id).classList.contains('hide'),ov=[...document.querySelectorAll('.ov:not(.hide)')];
  if(ov.length){if(ov.length===1&&ov[0].id==='prof'&&!$('pfCancel').classList.contains('hide'))$('pfCancel').click();return}
@@ -5178,7 +5181,7 @@ const CTABS={mail:'Messages',prep:'Prepare',season:'Season',car:'Your car',deal:
 const cBack=()=>{if(CR.tab!=='home'&&careerGet()){CR.tab='home';careerDraw()}else careerClose()};
 function careerOpen(){if(CR.on)return;const c=careerGet();CR.on=true;CR.tab='home';CR.msg='';$('menu').classList.add('hide');$('cr').classList.remove('hide');careerShow();careerDraw()}
 function careerShow(){const c=careerGet(),t=c||{team:CR.pickT};careerWorld(c);XS={career:c||careerUp({neu:1,season:1,round:0,team:t.team,titles:0,mail:[{}],ch:{pts:{}},h2h:{r:[0,0],q:[0,0]}})};refreshPlayerTeam();setShowcase(TEAMS[PT]);$('stuHint').classList.add('hide')}
-function careerHide(){if(!CR.on)return;CR.on=false;$('cr').classList.add('hide');if(G.showcaseM){studio.remove(G.showcaseM.g);G.showcaseM.mats.forEach(m=>m.dispose());G.showcaseM=null}if(G.showDrv){studio.remove(G.showDrv);G.showDrv=null}studioMirror([]);studioOn(false);G.showcase=null;G.camPos=null;G.tvPt=null;XS={};careerWorld(null);refreshPlayerTeam()}
+function careerHide(){if(!CR.on)return;CR.on=false;$('cr').classList.add('hide');if(G.showcaseM){studio.remove(G.showcaseM.g);G.showcaseM.mats.forEach(m=>m.dispose());G.showcaseM=null}showDrvGone();studioMirror([]);studioOn(false);G.showcase=null;G.camPos=null;G.tvPt=null;XS={};careerWorld(null);refreshPlayerTeam()}
 function careerClose(){careerHide();$('menu').classList.remove('hide');renderMenu()}
 {const _pw=stuPanelW;stuPanelW=function(){return CR.on?$('crP').offsetWidth:_pw()}}
 const cBar=(v,col)=>`<div class="cb1"><i style="width:${clamp(v,0,100)}%;${col?'background:'+col:''}"></i></div>`;
