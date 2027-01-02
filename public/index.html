@@ -3862,8 +3862,8 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(ra
  if(G.slowT>0&&!G.paused&&!G.replay){G.slowT-=dt;dt*=0.3}
  if(MP.room)mpTick(dt);
  tvTick(dt);brakeWarn(dt);rlUpd();
- if(G.replay&&T)replayUpd(dt);else if(!G.paused&&T&&!SHW.p){acc+=dt;let n=0;while(acc>=STEP&&n<14){if(acc<STEP*2||n===13)ipSnap();step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
- if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=G.paused&&!G.replay,pd=G.replay?dt*G.replay.eff:fz?0:dt;if(!G.replay)ipOn(acc/STEP);drawCars(pd);camera(dt);lobbyView();if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(pd);wxVisual(fz?0:dt);au.update();R.render(scene,cam);ipOff();gfxWatch()}}
+ if(G.replay&&T)replayUpd(dt);else if(!G.paused&&!G.hold&&T&&!SHW.p){acc+=dt;let n=0;while(acc>=STEP&&n<14){if(acc<STEP*2||n===13)ipSnap();step(STEP);acc-=STEP;n++}if(n>=14)acc=0}
+ if(T){G.cars.forEach(c=>{if(c!==P||G.mode==='demo'||G.replay)gearCalc(c)});const fz=(G.paused||G.hold)&&!G.replay,pd=G.replay?dt*G.replay.eff:fz?0:dt;if(!G.replay)ipOn(acc/STEP);drawCars(pd);camera(dt);lobbyView();if(G.mode!=='demo'&&!G.replay){hud(dt);if(P)P.dmgDirty=false;drawMap()}updParts(pd);wxVisual(fz?0:dt);au.update();R.render(scene,cam);ipOff();gfxWatch()}}
 // If most of the picture is blown out (white, or yellow: red and green both at full) the graphics card is drawing something
 // wrong, so switch to simpler graphics, one step at a time. Good looks only slowly forgive bad ones, because the fault can flicker.
 const GW={n:0,bad:0,c:null};
@@ -6854,7 +6854,9 @@ function isPhone(){return document.body.classList.contains('touch')&&Math.min(in
 function phoneTick(){const on=isPhone(),b=document.body;if(b.classList.contains('phone')!==on)b.classList.toggle('phone',on);
  const racing=!$('hud').classList.contains('hide')&&!G.replay&&!hlShown(),port=on&&innerHeight>innerWidth&&racing;let r=$('rotHint');
  if(port&&!r){r=document.createElement('div');r.id='rotHint';r.innerHTML='<span>Turn your phone sideways to race</span>';document.body.appendChild(r)}
- if(r)r.classList.toggle('hide',!port)}
+ if(r)r.classList.toggle('hide',!port);
+ // the race waits until the phone is turned (not online, where the others race on)
+ const h=port&&!G.mp;if(h!==!!G.hold){G.hold=h;if(au.ctx){if(h)au.ctx.suspend();else if(!G.paused)au.ctx.resume()}}}
 {const _hl=hudLayout;hudLayout=function(){phoneTick();_hl()}}
 addEventListener('resize',()=>setTimeout(()=>{phoneTick();hudLayout()},80));addEventListener('orientationchange',()=>setTimeout(()=>{phoneTick();hudLayout()},250));
 setInterval(phoneTick,800);
