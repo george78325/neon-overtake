@@ -3264,7 +3264,7 @@ function setGhostLook(c,on){if(!c.m||c.m.ghostOn===on)return;c.m.ghostOn=on;c.m.
 
 /* ---------- step ---------- */
 function step(dt){G.sdt=dt;
- if(G.state==='lights'&&G.intro){G.intro.t+=dt;if(P)readInput(dt);if(G.intro.t>=G.intro.dur)introEnd();return}
+ if(G.state==='lights'&&G.intro){G.intro.t+=dt;if(P)readInput(dt);if(G.intro.t>=G.intro.dur)introEnd();else if(G.intro.form)fmStep(dt);return}
  if(G.state==='lights'){G.lightsT+=dt;const on=Math.min(5,Math.floor((G.lightsT-0.6)/0.85)+1);G.litN=G.lightsT>=G.outAt?0:Math.max(0,on);
   if(P)readInput(dt);
   if(G.lightsT>=G.outAt){G.state='race';G.time=0;G.cars.forEach(c=>c.lapStart=0);toast('LIGHTS OUT','',0.9);au.click()}
@@ -3493,7 +3493,7 @@ const lightsEl=$('lights');lightsEl.innerHTML=Array(5).fill('<div><i></i><i></i>
 let msgT=0;function toast(a,b,dur){const m=$('msg');m.textContent=a;if(b){const sm=document.createElement('small');sm.textContent=b;m.appendChild(sm)}m.classList.add('show');msgT=dur||1.6}
 const GEARS=[0,21,31,41,51,61,71,82,120];
 function gearCalc(c){const v=c.v;let g=1;while(g<8&&v>GEARS[g]*0.985)g++;c.gear=c.vf<-0.5?-1:g;const lo=g===1?0:GEARS[g-1]*0.9,hi=GEARS[g];
- let r=g===1?4200+7800*v/hi:7600+4400*clamp((v-lo)/(hi-lo),0,1);if(G.state==='lights')r=4200+P.in.thr*7600;c.rpm+=(r-c.rpm)*0.3;if(c.v<0.5&&G.state!=='lights')c.rpm=4200+c.in.thr*1500}
+ let r=g===1?4200+7800*v/hi:7600+4400*clamp((v-lo)/(hi-lo),0,1);if(G.state==='lights'&&!(G.intro&&G.intro.form&&c.v>.5))r=4200+P.in.thr*7600;c.rpm+=(r-c.rpm)*0.3;if(c.v<0.5&&G.state!=='lights')c.rpm=4200+c.in.thr*1500}
 function standings(){return G.cars.slice().sort((a,b)=>{if(a.dnf!==b.dnf)return a.dnf?1:-1;if(a.fin&&b.fin)return a.fin-b.fin;if(a.fin)return -1;if(b.fin)return 1;return b.pf-a.pf})}
 function gapStr(c,lead){if(c.dnf)return 'DNF';if(c.pit||c.inLane)return 'PIT';if(c===lead)return 'Leader';if(c.fin&&lead.fin)return '+'+(c.fin-lead.fin).toFixed(3);
  const lap=Math.floor((lead.pf-c.pf)/T.n);if(lap>=1&&!c.fin)return '+'+lap+' lap'+(lap>1?'s':'');const k=c.sk;if(k<0||lead.st[k]==null||c.st[k]==null)return '';return '+'+(c.st[k]-lead.st[k]).toFixed(1)}
@@ -4115,18 +4115,70 @@ function showResults(refresh){
  $('results').classList.remove('hide');if(!refresh)hsSave();
 }
 // ---------- TV cinematics ----------
-function introStart(){if(G.mode!=='race'||!P)return;G.intro={t:0,dur:10.5,shot:-1,camOff:false,l3:-1};document.body.classList.add('cine','intro');
+function introStart(){if(G.mode!=='race'||!P)return;G.intro={t:0,dur:10.5,shot:-1,camOff:false,l3:-1};if(!G.mp)fmPlan();document.body.classList.add('cine','intro');
  const t=TRACKS[S.track],tod=(TODS[S.tod]||TODS.day).n,ch=G.champ&&store.get('champ');
  $('tvK').textContent=G.mp?'ONLINE RACE':ch?'Round '+(ch.round%NR+1)+' of '+NR:(XS&&XS.career?'DRIVER CAREER · ROUND '+(XS.career.round+1)+' OF '+NR:'RACE');$('tvN').textContent=t.name;$('tvS').textContent=[t.sub,tod,WXN[S.weather],G.laps+' laps',G.cars.length+' drivers'].join(' · ');
  $('tvSkip').textContent=G.mp?'Press Space or tap to skip to your car':'Press Space or tap to skip';$('tv').style.pointerEvents='';$('tvSkip').classList.remove('hide');$('tvWait').classList.add('hide');$('tv').querySelector('.tvbug').classList.remove('hide');$('tv').classList.remove('hide');$('tvTitle').classList.add('hide');$('tvL3').classList.add('hide')}
-function introEnd(){if(!G.intro)return;G.intro=null;document.body.classList.remove('cine','intro');$('tv').classList.add('hide');G.camPos=null;if(P)G.camYaw=P.h;cam.fov=60}
+function introEnd(){if(!G.intro)return;if(G.intro.form)fmRestore();G.intro=null;document.body.classList.remove('cine','intro');$('tv').classList.add('hide');G.camPos=null;if(P)G.camYaw=P.h;cam.fov=60}
 function introSkip(){const I=G.intro;if(!I)return;if(G.mp){I.camOff=true;document.body.classList.remove('cine');$('tvTitle').classList.add('hide');$('tvL3').classList.add('hide');$('tv').querySelector('.tvbug').classList.add('hide');G.camPos=null;if(P)G.camYaw=P.h;$('tv').style.pointerEvents='none';$('tvSkip').classList.add('hide');$('tvWait').classList.remove('hide')}else introEnd()}
 $('tv').addEventListener('pointerdown',()=>introSkip());
 function tvFlash(){const f=$('tvFlash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}
 function tvL3(k,title){const I=G.intro;if(I.l3===k)return;I.l3=k;const c=G.cars[k];if(!c)return;const el=$('tvL3');el.style.setProperty('--c',c.hex);
  $('tvL3p').textContent='P'+(k+1);$('tvL3n').textContent=title||fullName(c);$('tvL3t').textContent=[drvTag(c),c.team.full||c.team.name,c.team.car&&c.team.car.name,c===P?'starting P'+(k+1):''].filter(Boolean).join(' · ');if(el.classList.contains('hide')){el.classList.remove('hide','pop');void el.offsetWidth;el.classList.add('pop')}}
 function trackAt(d){const f=((d/T.ds)%T.n+T.n)%T.n,i=Math.floor(f),j=(i+1)%T.n,u=f-i,L=(a,b)=>a+(b-a)*u;return{x:L(T.px[i],T.px[j]),z:L(T.pz[i],T.pz[j]),nx:L(T.nx[i],T.nx[j]),nz:L(T.nz[i],T.nz[j]),tx:L(T.tx[i],T.tx[j]),tz:L(T.tz[i],T.tz[j])}}
-function introCam(dt){const I=G.intro;if(I.ct==null||Math.abs(I.ct-I.t)>0.2)I.ct=I.t;else I.ct+=Math.min(dt,0.05)+(I.t-I.ct)*Math.min(1,dt*3);const t=Math.max(0,I.ct),N=G.cars.length,shot=t<3.6?0:t<6.8?1:t<8.9?2:3;
+// ---------- formation lap ----------
+// Part of the TV opening (not online, where everybody waits for the same countdown). The cars leave the grid one by one, are seen in a few places
+// round the lap weaving to warm their tyres, and come back to stop in their grid boxes. Nothing is raced: every car's place is worked out from the
+// time alone, so skipping at any moment simply puts all of them back in their boxes, with the same tyres and battery as if you had watched it all.
+const FMS=[['title',3.6],['grid',3.2],['go',4.8],['turn',4.6],['onb',4],['heli',4.4],['arr',3.8],['you',3.6]],FMGAP=13,FMV=14,FMA=4;
+// anything that wants to follow along (commentary, say) listens with document.addEventListener('formation',e=>...): e.detail.at is 'go' when the cars set off,
+// then 'turn', 'onb', 'heli', 'arr' (pulling back onto the grid), 'you' (the last shot, behind your car), and finally 'end', or 'skip' if it was skipped. Online has none of these
+const fmSay=at=>{try{document.dispatchEvent(new CustomEvent('formation',{detail:{at}}))}catch(e){}};
+const fmKey=['x','z','h','idx','v','vx','vz','vf','steer','spin','rpm','gear'];
+function fmPlan(){const I=G.intro,n=T.n,ds=T.ds,tu=T.def.tunnel,N=G.cars.length,at=m=>Math.round(m/ds);let s=0;
+ // the sharpest bend between two points (metres) around place i; 9 when the place is no good for a camera: the tunnel, a bridge, the pits
+ const bend=(i,a,b)=>{let k=0;for(let j=at(a);j<=at(b);j+=2){const q=((i+j)%n+n)%n,f=q/n;if(tu&&f>tu[0]-.012&&f<tu[1]+.012||T.bridge&&typeof BRi==='function'&&BRi(q)||T.fbr&&T.fbr.some(w=>Math.abs(w-q)<4))return 9;k=Math.max(k,Math.abs(T.ks[q]))}return k};
+ const pick=(f0,f1,a,b,cost)=>{let best=null,bc=1e9;for(let i=Math.round(f0*n);i<f1*n;i+=3){if(i*ds<420||(n-i)*ds<420)continue;const k=bend(i,a,b),c=k===9?50:cost(k,i);if(c<bc){bc=c;best={i,d:i*ds,k}}}return best||{i:n>>1,d:T.L/2,k:.01}};
+ const spd=(k,m)=>clamp(Math.sqrt(11/Math.max(k,.001)),13,m);
+ // a proper corner seen from its outside edge, then a flowing bit from the player's car, then the longest straight from the air
+ const turn=pick(.12,.55,-110,40,(k,i)=>Math.abs(k-.014)+Math.abs(Math.abs(T.ks[i])-k)),onb=pick(.3,.8,-40,150,k=>Math.abs(k-.006)),heli=pick(.45,.97,-140,190,k=>k);
+ turn.v=spd(turn.k,27);onb.v=spd(onb.k,30);heli.v=spd(heli.k,31);
+ {const sd=T.ks[turn.i]>0?-1:1,w=WLs(turn.i,sd>0?0:1);turn.lat=sd*Math.max(HW+.6,Math.min(HW+5,w-1.3))}
+ I.form={seg:0,t0:0,turn,onb,heli,gap:Math.min(.3,4.6/Math.max(1,N-1)),at:FMS.map(q=>{const a=s;s+=q[1];return a}),
+  box:G.cars.map(c=>{const o={lat:(c.x-T.px[c.idx])*T.nx[c.idx]+(c.z-T.pz[c.idx])*T.nz[c.idx]};for(const k of fmKey)o[k]=c[k];return o})};I.dur=s}
+// puts car k on the track, d metres past the line; lat(d) says how far from the middle it is there, so the car always points where it is going
+function fmPut(c,d,lat,v,acc,dt){const q=x=>{const a=trackAt(x),l=lat(x);return[a.x+a.nx*l,a.z+a.nz*l]},A=q(d-1.7),B=q(d+1.7),C=q(d+5.1),p=q(d),h=Math.atan2(B[0]-A[0],B[1]-A[1]),h2=Math.atan2(C[0]-B[0],C[1]-B[1]);
+ c.x=p[0];c.z=p[1];c.h=h;c.v=c.vf=v;c.vx=Math.sin(h)*v;c.vz=Math.cos(h)*v;c.idx=((Math.round(d/T.ds)%T.n)+T.n)%T.n;c.spin+=v*dt/.36;
+ c.steer=clamp(wrapA(h2-h)/3.4*3.4,-.3,.3)*Math.min(1,v/3);c.in.steer=0;c.in.thr=v<.1?0:acc>.5?.6:acc<-.5?0:.28;c.in.brk=acc<-.5&&v>.1?.4:0}
+function fmBox(c,k,dt){const b=G.intro.form.box[k];c.x=b.x;c.z=b.z;c.h=b.h;c.idx=b.idx;c.v=c.vf=c.vx=c.vz=0;c.steer*=Math.exp(-dt*6);c.in.thr=c.in.brk=c.in.steer=0}
+// weaving from side to side, each car in its own rhythm, and hardly at all in the corners
+const fmAt=(A,d)=>{const f=((d/T.ds)%T.n+T.n)%T.n,i=Math.floor(f)%T.n,u=f-Math.floor(f);return A[i]+(A[(i+1)%T.n]-A[i])*u}; // between two points of the track, not in steps
+const fmWeave=k=>d=>{const cv=clamp(1-Math.abs(fmAt(T.ks,d))*75,0,1);return clamp(fmAt(T.off,d)*.45+Math.sin(d/(11.2+k%4*.7)+k*2.1)*1.55*cv,2-HW,HW-2)};
+const sm1=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+function fmStep(dt){const I=G.intro,F=I.form;while(F.seg<FMS.length-1&&I.t>=F.at[F.seg+1]){F.seg++;fmSay(FMS[F.seg][0])}const sg=FMS[F.seg][0],t=I.t-F.at[F.seg];
+ if(sg==='title'||sg==='grid')return;
+ G.cars.forEach((c,k)=>{const b=F.box[k],wv=fmWeave(k);
+  if(sg==='go'){const w=t-.35-k*.24,vm=26,ta=vm/6.5;if(w<=0){fmBox(c,k,dt);return}const s=w<ta?3.25*w*w:3.25*ta*ta+vm*(w-ta),d0=(b.idx-T.n)*T.ds;
+   fmPut(c,d0+s,x=>{const m=sm1((x-d0-6)/85);return b.lat*(1-m)+wv(x)*m},Math.min(vm,6.5*w),w<ta?4:0,dt);return}
+  if(sg==='arr'||sg==='you'){const w=2.2+k*F.gap-(sg==='arr'?t:t+FMS[6][1]),tb=FMV/FMA,d1=(b.idx-T.n)*T.ds;if(w<=0){fmBox(c,k,dt);return}
+   const s=w<tb?.5*FMA*w*w:FMV*FMV/(2*FMA)+FMV*(w-tb);fmPut(c,d1-s,x=>{const m=sm1((d1-4-x)/55);return b.lat*(1-m)+fmAt(T.off,x)*.2*m},Math.min(FMV,FMA*w),w<tb?-4:0,dt);return}
+  const X=F[sg],len=FMS[F.seg][1],me=G.cars.indexOf(P),lead=sg==='turn'?X.d-X.v*(len-t)-10+2*FMGAP:sg==='onb'?X.d+X.v*t+me*FMGAP:X.d+X.v*t;
+  fmPut(c,lead-k*FMGAP-Math.sin(k*5.3)*1.6,wv,X.v,0,dt)})}
+function fmRestore(){const F=G.intro.form;fmSay(G.intro.t<G.intro.dur?'skip':'end');G.cars.forEach((c,k)=>{const b=F.box[k];for(const q of fmKey)c[q]=b[q];c.in.thr=c.in.brk=c.in.steer=0;c.ip=null;if(c.m&&c.m.sp){c.m.sp.v=0;c.m.sp.h=c.h}})}
+// the cameras for it. Gives back the time in the normal opening when one of its own shots should be used, or -1 when it has placed the camera
+function fmCam(){const I=G.intro,F=I.form,sg=FMS[F.seg][0],len=FMS[F.seg][1],t=Math.max(0,I.t-STEP+acc-F.at[F.seg]),u=clamp(t/len,0,1);
+ if(sg==='title')return Math.min(3.599,t);if(sg==='grid')return 3.6+Math.min(3.199,t);if(sg==='you')return 8.9+u*1.6;
+ if(I.shot!==sg){I.shot=sg;tvFlash();$('tvTitle').classList.add('hide');$('tvL3').classList.add('hide');I.l3=-1}
+ const sd=-(T.pitSide||1);let fov=45,f=P;
+ if(sg==='go'){const q=trackAt(34),a=trackAt(-16+sm1(u)*34);cam.position.set(q.x+q.nx*sd*(HW+1.4),1.35+u*.5,q.z+q.nz*sd*(HW+1.4));aimCam(a.x,.7,a.z);fov=36+u*14;f=null;
+  if(I.l3!==0){tvL3(0,'Formation lap');$('tvL3t').textContent=fullName(G.cars[0])+' leads them away'}}
+ else if(sg==='turn'){const X=F.turn,q=trackAt(X.d);f=G.cars[Math.min(2,G.cars.length-1)];const d=Math.hypot(f.x-(q.x+q.nx*X.lat),f.z-(q.z+q.nz*X.lat));cam.position.set(q.x+q.nx*X.lat,2.3,q.z+q.nz*X.lat);aimCam(f.x,.7,f.z);fov=clamp(2*Math.atan(6.5/Math.max(d,1))*57.3,9,58);tvL3(G.cars.indexOf(f))}
+ else if(sg==='onb'){const sh=Math.sin(P.h),ch=Math.cos(P.h);cam.position.set(P.x-sh*.95,1.5,P.z-ch*.95);aimCam(P.x+sh*14,.75,P.z+ch*14);fov=62;tvL3(G.cars.indexOf(P),fullName(P))}
+ else if(sg==='heli'){const X=F.heli,d=X.d+X.v*t,q=trackAt(d+30-u*8),a=trackAt(d-32);cam.position.set(q.x+q.nx*2.5,11-u*3.5,q.z+q.nz*2.5);aimCam(a.x,0,a.z);fov=42;f=null}
+ else{const q=trackAt(13-u*4),a=trackAt(-30);cam.position.set(q.x+q.nx*sd*(HW-1.5),2.1-u*.7,q.z+q.nz*sd*(HW-1.5));aimCam(a.x,.5,a.z);fov=40;f=null;if(I.l3!==0){tvL3(0,'Back to the grid');$('tvL3t').textContent='Lights out is next'}}
+ cam.fov=fov;cam.updateProjectionMatrix();if(P.m)(P.m.helmet.visible=true,P.m.helmet.userData.visor.visible=true);
+ const fx=f?f.x:cam.position.x,fz=f?f.z:cam.position.z;sun.position.set(fx+SUNDIR.x*200,SUNDIR.y*200,fz+SUNDIR.z*200);sun.target.position.set(fx,0,fz);return -1}
+function introCam(dt){const I=G.intro;if(I.ct==null||Math.abs(I.ct-I.t)>0.2)I.ct=I.t;else I.ct+=Math.min(dt,0.05)+(I.t-I.ct)*Math.min(1,dt*3);let t=Math.max(0,I.ct);if(I.form){t=fmCam();if(t<0)return}const N=G.cars.length,shot=t<3.6?0:t<6.8?1:t<8.9?2:3;
  if(shot!==I.shot){I.shot=shot;if(shot>0)tvFlash();$('tvTitle').classList.toggle('hide',shot!==0);if(shot===0||shot===3)$('tvL3').classList.add('hide');I.l3=-1}
  const g0=gridPos(0),gN=gridPos(N-1);let fov=50;
  if(shot===0){const u=t/3.6,e=u*u*(3-2*u),cx=(g0.x+gN.x)/2,cz=(g0.z+gN.z)/2,a=Math.atan2(T.nx[g0.i],T.nz[g0.i])+1.1-e*1.2,rr=170-e*60;
@@ -4136,7 +4188,7 @@ function introCam(dt){const I=G.intro;if(I.ct==null||Math.abs(I.ct-I.t)>0.2)I.ct
   let best=0,bd=1e9;G.cars.forEach((c,k)=>{const dx=c.x-cam.position.x,dz=c.z-cam.position.z,fwd=dx*q.tx+dz*q.tz,d=Math.hypot(dx,dz);if(fwd>-1&&d<bd){bd=d;best=k}});tvL3(best)}
  else if(shot===2){const u=clamp((t-6.8)/2.1,0,1),q=trackAt(36-u*8),j=gridPos(Math.min(N-1,6)).i;
   cam.position.set(q.x+q.nx*1.2,0.75,q.z+q.nz*1.2);aimCam(T.px[j],0.6,T.pz[j]);fov=20-u*3;tvL3(G.cars.indexOf(P),fullName(P))}
- else{const u=clamp((t-8.9)/(I.dur-8.9),0,1),e=u*u*(3-2*u),sh=Math.sin(P.h),ch=Math.cos(P.h),bk=28-e*21.4,hg=12-e*10;
+ else{const u=clamp((t-8.9)/1.6,0,1),e=u*u*(3-2*u),sh=Math.sin(P.h),ch=Math.cos(P.h),bk=28-e*21.4,hg=12-e*10;
   cam.position.set(P.x-sh*bk,hg,P.z-ch*bk);cam.lookAt(P.x+sh*4*e,0.9*e,P.z+ch*4*e);fov=60;G.camYaw=P.h}
  cam.fov=fov;cam.updateProjectionMatrix();if(P.m)(P.m.helmet.visible=true,P.m.helmet.userData.visor.visible=true);
  const fx=cam.position.x,fz=cam.position.z;sun.position.set(fx+SUNDIR.x*200,SUNDIR.y*200,fz+SUNDIR.z*200);sun.target.position.set(fx,0,fz)}
