@@ -668,7 +668,8 @@ body.phone .tvbug{top:8px!important;transform:scale(.7);transform-origin:top lef
 body.phone #tvSkip{bottom:10px!important;transform:scale(.8);transform-origin:bottom right}
 body.phone #tvWait{transform:translate(-50%,-50%) scale(.6)!important}
 body.phone #tvL3{transform:scale(.6);transform-origin:bottom left}
-body.phone #msg{font-size:20px!important;top:17%!important}body.phone #msg small{font-size:11px!important}
+@media(max-width:900px) and (orientation:portrait){body:not(.phone) #msg{top:40%!important}}
+body.phone #vscB{font-size:13px;padding:6px 11px}body.phone #msg{font-size:20px!important;top:22%!important}body.phone #msg small{font-size:11px!important}
 
 #menu .pn{display:flex;flex-direction:column;width:min(520px,100%);padding:0;overflow:hidden;background:linear-gradient(90deg,rgba(9,9,13,.97) 72%,rgba(9,9,13,.84))}
 .mtop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 14px}
@@ -3790,7 +3791,7 @@ function hud(dt){
  {const o=P.tow>0.06?1:0,h=Math.round(Math.min(100,P.tow*100))+'%',a=$('tow'),b=$('towI');if(a._o!==o)a.style.opacity=a._o=o;if(b._h!==h){b._h=h;b.style.transform='scaleY('+parseInt(h)/100+')'}}
  if(P.dmgDirty){drawDmg()}
  {const t=P.ty,tc=tyreState(t);$('tyL').textContent=t.c;$('tyL').style.borderColor=TYRE_HEX[t.c];$('tyW').textContent=Math.round(t.wear*100)+'%';const te=$('tyT');te.textContent=tc;te.className=tc.toLowerCase()}
- {const k=G.sc?(G.sc.ph?'SAFETY CAR IN THIS LAP':'SAFETY CAR'):G.vsc>0?'VIRTUAL SAFETY CAR':G.mode==='race'&&G.fY>0&&playing()?'YELLOW FLAG: SLOW CAR AHEAD':G.mode==='race'&&G.fB>0&&playing()?'BLUE FLAG: LET '+String(G.fBn).toUpperCase()+' PAST':'',e=$('vscB');if(G.fK!==k){G.fK=k;e.classList.toggle('hide',!k);if(k)e.textContent=k;e.classList.toggle('blue',k[0]==='B')}}
+ {const k=G.sc?(G.sc.ph?'SAFETY CAR IN THIS LAP':'SAFETY CAR'):G.vsc>0?'VIRTUAL SAFETY CAR':G.mode==='race'&&G.fY>0&&playing()?'YELLOW FLAG: SLOW CAR AHEAD':G.mode==='race'&&G.fB>0&&playing()?'BLUE FLAG: LET '+String(G.fBn).toUpperCase()+' PAST':'',e=$('vscB');if(G.fK!==k){G.fK=k;e.classList.toggle('hide',!k);if(k)e.textContent=k;e.classList.toggle('blue',k[0]==='B');if(k)flagPlace()}}
  if(radioT>0){radioT-=dt;if(radioT<=0)$('radio').classList.remove('show')}
  const pt=$('pitT');if((P.box||(P.inCx&&!P.served))&&!P.pit&&(!P.ai||P.autoPit)&&!P.served){if(!G.nextTyre)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));pt.classList.toggle('hide',G.tyrePick===P);pt.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===G.nextTyre))}else pt.classList.add('hide');
  const po=$('pitO'),dcP=T.pitSide?relD(P.idx):0;let pm='';
@@ -6321,6 +6322,8 @@ function nameWire(){
 const HL={on:null};
 function setTouchMode(on){on=!!on;if(HL.on===on)return;HL.on=on;document.body.classList.toggle('touch',on);
  const racing=!$('hud').classList.contains('hide')&&!G.replay;$('touch').classList.toggle('hide',!(on&&racing));hudLayout()}
+// the flag banner goes under whatever sits at the top middle: the camera and pause buttons, or the dashboard
+function flagPlace(){const e=$('vscB');if(!e||e.classList.contains('hide'))return;const w=e.offsetWidth/2,m=innerWidth/2;let y=14;for(const id of['dash','hudBtns','rushP']){const q=$(id);if(!q)continue;const r=q.getBoundingClientRect();if(r.width&&r.top<y+34&&r.top<innerHeight*.35&&r.right>m-w-6&&r.left<m+w+6)y=Math.max(y,r.bottom+8)}e.style.top=y+'px'}
 function hudLayout(){const d=$('dash'),hb=$('hudBtns'),dm=$('dmg');if(!d||!hb||!dm)return;
  const W=innerWidth,H=innerHeight,vis=e=>e&&!e.classList.contains('hide')&&getComputedStyle(e).display!=='none';
  const box=id=>{const e=$(id);return vis(e)?e.getBoundingClientRect():null};
