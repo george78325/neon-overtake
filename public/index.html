@@ -1265,6 +1265,10 @@ const NATG={
  // painted kerbs: worn, dusty at the back and streaked with tyre rubber; paint: coloured run-off and white lines
  kerb:`vec2 w=vWp.xz;float a=N(w*.23).g,b=N(w*.9).b,k=N(vec2(vUv.x*.55,vUv.y*.23)).g,f=1.-smoothstep(25.,90.,vD);c=mapTexelToLinear(texture2D(map,vUv)).rgb;float wr=smoothstep(.5,.78,a*.55+b*.3+k*.25);c=mix(c*(.78+.34*a),vec3(.15,.145,.135)*(.7+.6*b),wr*.6*(.45+.55*f));c*=1.-.5*smoothstep(.45,.8,k)*(.6+.4*N(vec2(vUv.x*1.7,vUv.y*.06)).b);c*=mix(1.,.62,uWet)*(1.-.28*uNt);rg=mix(.78,.3,uWet);`,
  paint:`vec2 w=vWp.xz;float a=N(w*.19).g,b=N(w*.83).b,d=N(w*.027).r;c=vec3(.72+.45*a)*(.8+.4*b);c=mix(c,vec3(.34),smoothstep(.52,.8,a*.5+b*.3+d*.3)*.55);c*=1.-.34*(1.-smoothstep(8.,40.,vD))*smoothstep(.52,.72,N(w*2.3).g*.6+N(w*.7).r*.4);c*=1.-.25*smoothstep(.5,.7,N(w.yx*.47+.3).g);c*=mix(1.,.62,uWet)*(1.-.28*uNt);rg=mix(.85,.3,uWet);`,
+ // cast concrete: panels with joints, rain streaks running down from the top, and a dirty foot
+ conc:`float h=vWp.x+vWp.z*1.013,y=vWp.y;float a=N(vec2(h,y)*.09).g,b=N(vec2(h*.9,y*.9)).b,k=N(vec2(h*.37,y*.018)).g;c=vec3(.8+.32*a)*(.9+.2*b);c*=1.-.3*smoothstep(.48,.78,k)*(.5+.5*a);c*=mix(.66,1.,smoothstep(-.2,1.5,y+a*.8-.4));float f=1.-smoothstep(25.,110.,vD);vec2 j=abs(fract(vec2(h/3.667,y/1.9))-.5);c*=1.-.4*f*max(smoothstep(.4925,.497,j.x),smoothstep(.487,.495,j.y));c*=mix(1.,.72,uWet);rg=mix(.95,.6,uWet);`,
+ // painted sheet metal roofs: grime between the ribs
+ sheet:`vec2 w=vWp.xz;float a=N(w*vec2(.5,.05)).g,b=N(w*.11).r;c=vec3(.78+.3*a)*(.84+.3*b);c*=1.-.3*smoothstep(.5,.75,N(w*vec2(1.3,.09)+.4).g);rg=mix(.7,.35,uWet);`,
  road:`vec2 w=vWp.xz;vec3 a=NT(w*.31),b=a;if(uHQ>.5&&uSpd<.3)b=NT(w.yx*.87+.3);float m=N(w*.021).r,k=N(w*.13).g,u=vUv.x;c=mix(a,b,.45);
   if(uHQ>.5&&uSpd>.02){float sb=uSpd*(1.-smoothstep(18.,85.,vD)),st=N(vec2(u*3.7,vUv.y*.011)).b*.5+N(vec2(u*1.9,vUv.y*.017+.4)).g*.5;c=mix(c,vec3(.0685,.0672,.0665)*(.74+.5*st)*1.,sb);}
   c*=(.72+.34*m)*(.86+.28*k);
@@ -1670,7 +1674,7 @@ function buildTrackMesh(){
   G.add(b);T.pit={x:b.position.x,z:b.position.z}}
  // grandstands
  const crowdM=new THREE.MeshStandardMaterial({map:texCrowd,roughness:1,alphaTest:.5,side:THREE.DoubleSide});T.crowdM=crowdM;T.paved=!!TH.paved;crowdM.customProgramCacheKey=()=>'crowd';{const lm=leafMat('clump').onBeforeCompile;crowdM.onBeforeCompile=function(sh,r){lm.call(this,sh,r);sh.vertexShader=sh.vertexShader.replace(/\{float w_=[^}]*\}/,'{float w_=uT*5.+position.y*2.3+instanceMatrix[3].x;transformed.y+=abs(sin(w_))*.1*step(.2,sin(uT*.35+instanceMatrix[3].z*.3)+.5);}')}}
- const seatC=new THREE.MeshStandardMaterial({color:SL([0x2a55a0,0xa8232b,0x3c4550,0x1c6e5a][T.n%4]),roughness:.8}),conM=new THREE.MeshStandardMaterial({color:SL(0xa3a19b),roughness:.95}),undM=new THREE.MeshStandardMaterial({color:SL(0x5d6166),roughness:.8,metalness:.2});
+ const seatC=new THREE.MeshStandardMaterial({color:SL([0x2a55a0,0xa8232b,0x3c4550,0x1c6e5a][T.n%4]),roughness:.8}),conM=natural(new THREE.MeshStandardMaterial({color:SL(0xa09d95),roughness:.95}),'conc'),rofM=natural(new THREE.MeshStandardMaterial({color:SL(0xb9bdbf),roughness:.7}),'sheet'),undM=new THREE.MeshStandardMaterial({color:SL(0x5d6166),roughness:.8,metalness:.2});
  const stands=[];
  for(let k=-80;k<=60;k+=15){if(pitSide!==1)stands.push([k,1]);if(pitSide!==-1)stands.push([k,-1])}
  for(let i=60;i<n;i+=Math.round(n/7))stands.push([i,T.ks[i]>0?-1:1]);
@@ -1684,7 +1688,8 @@ function buildTrackMesh(){
   for(let k=0;k<5;k++){const x=-21+k*10.5;stl.push(B(.28,12.4,.28,x,6.2,-6.2),B(.22,.5,15.4,x,12.1,-.6,.07),B(.14,.14,9,x,10.6,-3.4,.32))}stl.push(B(45.6,.3,.2,0,12.6,7),B(44,.06,.06,0,2.7,6.1),B(44,.06,.06,0,2.2,6.1));for(let k=0;k<23;k++)stl.push(B(.06,1.1,.06,-22+k*2,2.15,6.1));
   roo.push(B(46,.22,15.8,0,12.55,-.6,.07),B(46,.75,.12,0,12.75,7.25));for(let k=0;k<12;k++)roo.push(B(.16,.09,15.6,-22+k*4,12.7,-.6,.07));
   const im=(geo,m,sh)=>{const o=new THREE.InstancedMesh(geo,m,stL.length),mt=new THREE.Matrix4();stL.forEach((q,i)=>{mt.makeRotationY(q[2]);mt.setPosition(q[0],0,q[1]);o.setMatrixAt(i,mt)});o.castShadow=sh;o.receiveShadow=true;G.add(o);return o};
-  im(merge(con),conM,true);im(merge(seat),seatC,false);im(merge(stl),undM,false);im(merge(roo),roofM,true);
+  im(merge(con),conM,true);im(merge(seat),seatC,false);im(merge(stl),undM,false);im(merge(roo),rofM,true);
+  {const g=new THREE.PlaneGeometry(45.9,.72),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,u.getX(i)*1.43+.02);im(g.translate(0,12.75,7.33),new THREE.MeshStandardMaterial({map:texBarrier,roughness:.7}),false)} // sponsor boards along the edge of the roof
   for(let r=0;r<NR;r++){const g=new THREE.PlaneGeometry(43.4,1.22),u=g.attributes.uv,o=hash2(r,5),v=(r*3+1)%4;for(let i=0;i<u.count;i++)u.setXY(i,o+u.getX(i)*1.7,(v+u.getY(i)*.985)/4);g.translate(0,ry(r)+.5,rz(r)-.08);const q=g.attributes.normal;for(let i=0;i<q.count;i++)q.setXYZ(i,0,.75,.66);crd.push(g)}
   im(merge(crd),crowdM,false)}
  // destination anchors: water, landmark direction, downtown
@@ -1823,7 +1828,7 @@ function trackside(G,PS,stL,crowdM,r1){
  const im=(geo,m,L,f)=>{if(!L.length)return;const o=new THREE.InstancedMesh(geo,m,L.length),mt=new THREE.Matrix4();L.forEach((q,k)=>{mt.makeRotationY(q[2]);mt.setPosition(q[0],q[3]||0,q[1]);o.setMatrixAt(k,mt);if(f)f(o,k)});o.receiveShadow=true;G.add(o);return o};
  {const sh=new THREE.Shape();if(TH.paved){sh.moveTo(3.4,-.5);sh.lineTo(3.4,.5);sh.lineTo(-3.2,2.5);sh.lineTo(-3.2,-.5)}else{sh.moveTo(4.6,-1);sh.lineTo(3.6,.12);sh.lineTo(-2.6,2.35);sh.lineTo(-3.6,2.3);sh.lineTo(-7.5,-1)}
   const g=new THREE.ExtrudeGeometry(sh,TH.paved?{depth:13.4,bevelEnabled:false,steps:2}:{depth:3,bevelEnabled:false,steps:3});if(TH.paved)g.translate(0,0,-6.7);else{const q=g.attributes.position,Z=[-12,-6.7,6.7,12];for(let i=0;i<q.count;i++){const k=Math.round(q.getZ(i));if(k%3===0)q.setY(i,-1.2);q.setZ(i,Z[k])}g.computeVertexNormals()} // the ends run down into the grass
-  g.rotateY(-Math.PI/2);const m=TH.paved?new THREE.MeshStandardMaterial({color:SL(0x7f8389),roughness:.9}):natural(new THREE.MeshStandardMaterial({map:TH.sand?texSand:texGrass,roughness:1}),TH.sand?'sand':'grass');im(g,m,bk);
+  g.rotateY(-Math.PI/2);const m=TH.paved?natural(new THREE.MeshStandardMaterial({color:SL(0x85878a),roughness:.9}),'conc'):natural(new THREE.MeshStandardMaterial({map:TH.sand?texSand:texGrass,roughness:1}),TH.sand?'sand':'grass');im(g,m,bk);
   const row=[];for(let r=0;r<4;r++){const q=new THREE.PlaneGeometry(12.6,1.8),u=q.attributes.uv,o=hash2(r,8),v=(r*3+2)%4;for(let i=0;i<u.count;i++)u.setXY(i,o+u.getX(i)*.46,(v+u.getY(i)*.985)/4);q.translate(0,.9+(TH.paved?.55+r*.5:.3+r*.56),2.6-r*1.55);const nn=q.attributes.normal;for(let i=0;i<nn.count;i++)nn.setXYZ(i,0,.75,.66);row.push(q)}im(merge(row),crowdM,bk)}
  {const g=new THREE.PlaneGeometry(1.5,.95,6,1).translate(.75,1.25,0),c=new THREE.Color(),cols=[0xe10600,0xffd21a,0x1f5fd0,0xf4f4f4,0xff7a1a,0x0e9f8f,0xff2bd6,0x2a2d34],m=flagMat();
   im(g,m,fl,(o,k)=>o.setColorAt(k,c.copy(SL(cols[k*5%8])))); im(new THREE.CylinderGeometry(.03,.03,1.9,4).translate(0,.8,0),new THREE.MeshStandardMaterial({color:0x8d929a,roughness:.6}),fl)}
@@ -1990,7 +1995,9 @@ function buildDestination(G,TH,cx,cz,Rt,u,along,r1,PS,di){
  if(TH.street){const occ2=new Set();for(let i=0;i<n;i+=6)for(const s of[1,-1]){if(r1()<0.12)continue;if(s===PS&&relD(i)>PIT.E0-60&&relD(i)<PIT.X1+80)continue;
    const w=16+r1()*20,d=14+r1()*16,off=WLs(i,s>0?0:1)+6+d/2+r1()*6,x=T.px[i]+T.nx[i]*s*off,z=T.pz[i]+T.nz[i]*s*off;
    if(inWater(x,z)||distToTrack(x,z)<WALL+4+Math.max(w,d)/2||nearLM(x,z))continue;const key=Math.round(x/24)+','+Math.round(z/24);if(occ2.has(key))continue;occ2.add(key);
-   const h=TH.street.lo+r1()*(TH.street.hi-TH.street.lo),glass=h>70||r1()<C.mix;inst[glass?0:1].push([x,z,w,h,d,Math.atan2(T.tx[i],T.tz[i]),C.col[i%3]]);if(C.roof&&!glass)roofs.push([x,z,w*0.92,6,d*0.92,0])}}
+   const h=TH.street.lo+r1()*(TH.street.hi-TH.street.lo),glass=h>70||r1()<C.mix,hr=Math.max(w,d)*.6;
+   if(T.stands.some(q=>{const a=x-q[0],b=z-q[1],S=Math.sin(q[2]),K=Math.cos(q[2]);return Math.abs(a*K-b*S)<23+hr&&Math.abs(a*S+b*K)<8.5+hr}))continue; // never through a grandstand
+   inst[glass?0:1].push([x,z,w,h,d,Math.atan2(T.tx[i],T.tz[i]),C.col[i%3]]);if(C.roof&&!glass)roofs.push([x,z,w*0.92,6,d*0.92,0])}}
  {const up=[];for(const b of inst[0])if(b[3]>42&&hash2(b[0]|0,b[1]|0)<.62){const h=b[3]*(.1+.16*hash2(b[1]|0,7)),k=.62+.2*hash2(b[0]|0,3);up.push([b[0],b[1],b[2]*k,h,b[4]*k,b[5],b[6],b[3]]);if(hash2(b[0]|0,9)<.5)up.push([b[0],b[1],b[2]*.22,5,b[4]*.3,b[5],b[6],b[3]+h])}else up.push([b[0],b[1],b[2]*.4,4,b[4]*.34,b[5],b[6],b[3]]);inst[0].push(...up)}
  for(const v of T.villas)inst[1].push(v),roofs.push([v[0],v[1],v[2]*1.06,2.6,v[4]*1.06,0]);
  const box=new THREE.BoxGeometry(1,1,1).translate(0,0.5,0),mt=new THREE.Matrix4(),q=new THREE.Quaternion(),cl=new THREE.Color();
