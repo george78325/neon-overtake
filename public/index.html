@@ -1541,7 +1541,7 @@ function buildTrackMesh(){
  const sl=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,1.6),new THREE.MeshBasicMaterial({map:texCheck}));texCheck.repeat.set(4,1);
  sl.rotation.order='YXZ';sl.rotation.y=Math.atan2(T.tx[0],T.tz[0]);sl.rotation.x=-Math.PI/2;sl.position.set(T.px[0],0.05,T.pz[0]);G.add(sl);
  {const L=[],Y=[];for(let s=0;s<PT*2+1;s++){const p=gridPos(s);const sl=(w,d,x,z)=>new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,0,z).rotateY(p.h).translate(p.x,0.05,p.z);L.push(sl(2.7,.22,0,3.05),sl(.18,1.1,1.26,2.4),sl(.18,1.1,-1.26,2.4));Y.push(sl(.16,2.2,1.75,1.9))}G.add(new THREE.Mesh(merge(L),white),new THREE.Mesh(merge(Y),natural(new THREE.MeshStandardMaterial({color:SL(0xe0b224),roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),'paint')))}
- const stM=new THREE.MeshStandardMaterial({color:0x9aa0a8,roughness:.8}),roofM=new THREE.MeshStandardMaterial({color:0xeef0f2,roughness:.6});
+ const stM=new THREE.MeshStandardMaterial({color:0x9aa0a8,roughness:.8}),roofM=new THREE.MeshStandardMaterial({color:0xcdd2d6,roughness:.7});
  // gantry
  const gan=new THREE.Group();const dark=new THREE.MeshStandardMaterial({color:0x1d1e22,roughness:.5,metalness:.4});
  const post=new THREE.BoxGeometry(0.6,7,0.6);for(const s of[-1,1]){const m=new THREE.Mesh(post,dark);m.position.set(s*(HW+2.5),3.5,0);m.castShadow=true;gan.add(m)}
@@ -1601,7 +1601,13 @@ function buildTrackMesh(){
   // pit building behind the garages
   const PL=205,lat=PS*(PIT.OUT+7.5),k=di(-67),b=new THREE.Group(),fx=-T.nx[k]*PS,fz=-T.nz[k]*PS;b.position.set(T.px[k]+T.nx[k]*lat,0,T.pz[k]+T.nz[k]*lat);b.rotation.y=Math.atan2(fx,fz);
   pitBuilding(b,PL,PS,stM,roofM);
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(PL+4,0.6,19,36,1,3),roofM);roof.position.set(0,10.3,2);roof.castShadow=true;b.add(roof);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(PL+4,0.6,19,36,1,3),[roofM,roofM,new THREE.MeshStandardMaterial({color:SL(0x868b8f),roughness:.95}),roofM,roofM,roofM]);roof.position.set(0,10.3,2);roof.castShadow=true;b.add(roof);
+  // what you see from the air: machines, seams and an edge on the roof, windows, doors and shutters along the back
+  {const q=[],B=(w,h,d,x,y,z,c)=>q.push([new THREE.BoxGeometry(w,h,d).translate(x,y,z),c]),W=PL+4;B(W,.55,.25,0,10.85,-7.4,0xd6dade);B(W,.55,.25,0,10.85,11.4,0xd6dade);for(const x of[-1,1])B(.25,.55,19,x*(W/2-.12),10.85,2,0xd6dade);B(W-4,.05,1.3,0,10.63,7.6,0x6f7478);
+   for(let x=-W/2+6;x<W/2-4;x+=6)B(.14,.07,18.4,x,10.63,2,0x747a7e);
+   for(let k=0;k<14;k++){const x=-PL/2+8+k*(PL-16)/13,z=-3+hash2(k,4)*5,w=2+hash2(k,7)*2.4;if(Math.abs(x-PL/2+20)<9)continue;B(w,1.3,2,x,11.25,z,0xb9bec2);B(w*.8,.08,1.5,x,11.94,z,0x2b2f33);if(k%2){B(.5,.5,5.5,x+w/2+.9,10.95,z+2.4,0xa4aaae)}else B(1.1,.9,1.1,x-w/2-1.6,11.05,z+1,0xcfd3d6)}
+   for(let x=-PL/2+2.6,k=0;x<PL/2;x+=5,k++){B(.4,10,.3,x-2.5,5,-7.1,0xc2c7cb);B(4,1.5,.12,x,8.2,-7.03,0x1d2a36);if(k%7!==3)B(4,1.5,.12,x,5.2,-7.03,0x1d2a36);if(k%3)B(3.7,3.1,.12,x,1.55,-7.03,k%3===1?0x737a80:0x5b6268);else B(1.1,2.2,.14,x,1.1,-7.03,0x2f353b)}B(PL,.35,.5,0,3.75,-7.2,0x9aa0a5);B(PL,.35,.3,0,6.7,-7.1,0xaab0b5);
+   const m=new THREE.Mesh(paintMerge(q),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6}));m.receiveShadow=true;b.add(m)}
   const tower=new THREE.Mesh(new THREE.BoxGeometry(12,8,12),[stM,stM,roofM,stM,new THREE.MeshStandardMaterial({color:0x22303c,roughness:.2,metalness:.5}),stM]);tower.position.set(PL/2-20,14.6,0);tower.castShadow=true;b.add(tower);
   G.add(b);T.pit={x:b.position.x,z:b.position.z}}
  // grandstands
@@ -1618,7 +1624,7 @@ function buildTrackMesh(){
  if(stL.length){const B=(w,h,d,x,y,z,rx)=>{const g=new THREE.BoxGeometry(w,h,d);if(rx)g.rotateX(rx);return g.translate(x,y,z)},NR=14,ry=r=>1.6+r*.5,rz=r=>5.6-r*.82,con=[],seat=[],stl=[],roo=[],crd=[];
   con.push(B(44,1.6,.3,0,.8,6.1));for(let r=0;r<NR;r++){con.push(B(44,ry(r),.84,0,ry(r)/2-.1,rz(r)));seat.push(B(43.4,.34,.1,0,ry(r)+.17,rz(r)-.3))}for(const x of[-22.1,22.1])con.push(B(.25,ry(NR)+1,1.2,x,(ry(NR)+1)/2,rz(NR-1)-.4));con.push(B(44.4,ry(NR)+1.6,.3,0,(ry(NR)+1.6)/2,rz(NR-1)-.7));
   for(let k=0;k<5;k++){const x=-21+k*10.5;stl.push(B(.28,12.4,.28,x,6.2,-6.2),B(.22,.5,15.4,x,12.1,-.6,.07),B(.14,.14,9,x,10.6,-3.4,.32))}stl.push(B(45.6,.3,.2,0,12.6,7),B(44,.06,.06,0,2.7,6.1),B(44,.06,.06,0,2.2,6.1));for(let k=0;k<23;k++)stl.push(B(.06,1.1,.06,-22+k*2,2.15,6.1));
-  roo.push(B(46,.22,15.8,0,12.55,-.6,.07),B(46,.75,.12,0,12.75,7.25));
+  roo.push(B(46,.22,15.8,0,12.55,-.6,.07),B(46,.75,.12,0,12.75,7.25));for(let k=0;k<12;k++)roo.push(B(.16,.09,15.6,-22+k*4,12.7,-.6,.07));
   const im=(geo,m,sh)=>{const o=new THREE.InstancedMesh(geo,m,stL.length),mt=new THREE.Matrix4();stL.forEach((q,i)=>{mt.makeRotationY(q[2]);mt.setPosition(q[0],0,q[1]);o.setMatrixAt(i,mt)});o.castShadow=sh;o.receiveShadow=true;G.add(o);return o};
   im(merge(con),conM,true);im(merge(seat),seatC,false);im(merge(stl),undM,false);im(merge(roo),roofM,true);
   for(let r=0;r<NR;r++){const g=new THREE.PlaneGeometry(43.4,1.22),u=g.attributes.uv,o=hash2(r,5),v=(r*3+1)%4;for(let i=0;i<u.count;i++)u.setXY(i,o+u.getX(i)*1.7,(v+u.getY(i)*.985)/4);g.translate(0,ry(r)+.5,rz(r)-.08);const q=g.attributes.normal;for(let i=0;i<q.count;i++)q.setXYZ(i,0,.75,.66);crd.push(g)}
@@ -1668,11 +1674,20 @@ function buildTrackMesh(){
  if(PS){const pk=[],pnt=[],frt=[],atl=ctex(1024,1024,g=>{for(let t=0;t<TEAMS.length;t++){const tm=TEAMS[t];g.save();g.translate(t%2*512,(t>>1)*200);g.fillStyle='#'+tm.c.toString(16).padStart(6,'0');g.fillRect(0,0,512,200);g.fillStyle='#1c2630';g.fillRect(0,38,512,72);g.fillStyle='rgba(255,255,255,.18)';for(let x=0;x<512;x+=64)g.fillRect(x,38,3,72);g.fillStyle='#fff';g.font='700 40px "Titillium Web",sans-serif';g.textAlign='center';g.fillText(tm.name.toUpperCase(),256,164,480);g.restore()}});for(let t=0;t<TEAMS.length;t++){const d=-158+t*25,k=di(d),lat=PS*(PIT.OUT+30);const x=T.px[k]+T.nx[k]*lat,z=T.pz[k]+T.nz[k]*lat;if(distToTrack(x,z)<PIT.OUT+18)continue;pk.push([x,z]);
    const tm=TEAMS[t],ry=Math.atan2(-T.nx[k]*PS,-T.nz[k]*PS),pt=(w,h,d,X,Y,Z,c)=>pnt.push([new THREE.BoxGeometry(w,h,d).translate(X,Y,Z).rotateY(ry).translate(x,0,z),c]);
    const f=new THREE.PlaneGeometry(20,7),u=f.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(t%2+u.getX(i))/2,1-((t>>1)+1-u.getY(i))*200/1024);frt.push(f.translate(0,3.5,5.03).rotateY(ry).translate(x,0,z));
-   pt(20,7,10,0,3.5,0,tm.c);pt(20.3,.25,10.3,0,7.1,0,0xeef0f2);pt(20,.2,4,0,3.3,6.6,0xeef0f2);for(const q of[-9.6,-3.2,3.2,9.6])pt(.1,3.2,.1,q,1.6,8.4,0x9aa0a8);
-   pt(14,3.1,2.6,0,2.35,-9,tm.c);pt(14,.4,2.3,0,.6,-9,0x1b1c20);pt(14.02,.35,2.62,0,1.2,-9,tm.a);pt(2.4,2.7,2.6,8.4,1.95,-9,tm.c);pt(.1,1,2.2,9.62,2.4,-9,0x1c2630);for(const q of[-5.5,-4.2,5,8.6])pt(1,1,2.64,q,.5,-9,0x111215)}
+   const pg=(g,c)=>pnt.push([(g.index?g.toNonIndexed():g).rotateY(ry).translate(x,0,z),c]),dk=new THREE.Color(tm.c).multiplyScalar(.45).getHex(),GL=0x1c2630;
+   pt(20,7,10,0,3.5,0,tm.c);pt(20.08,.6,10.08,0,.3,0,0x2b2e33);pt(19.9,.1,9.9,0,7.02,0,0x8b9094);for(const q of[-1,1]){pt(20.3,.5,.2,0,7.15,q*5.05,0xe4e7e9);pt(.2,.5,10.3,q*10.05,7.15,0,0xe4e7e9);for(const y of[1.9,5.1]){pt(.08,1.6,8.4,q*10.02,y,0,GL);for(const v of[-2.1,0,2.1])pt(.1,1.6,.14,q*10.03,y,v,0xd5d9dc)}}
+   for(const y of[1.9,5.1]){pt(18.4,1.6,.08,0,y,-5.02,GL);for(let q=-4;q<=4;q++)pt(.14,1.6,.1,q*2.05,y,-5.03,0xd5d9dc)}pt(20.1,.3,10.1,0,3.5,0,dk);
+   // on the roof: a sun deck on one side, machines on the other
+   {const o=t%2?1:-1;pt(8.6,.1,8,o*4.8,7.1,0,0x7d6248);for(const[u,v]of[[2.6,-1.8],[5,1.6],[7.2,-1.2]]){pg(new THREE.ConeGeometry(1.35,.55,8).translate(o*u,9.35,v),(t+u|0)%2?0xf0f0ee:tm.a);pg(new THREE.CylinderGeometry(.04,.04,2.1,5).translate(o*u,8.1,v),0xaab0b5);pg(new THREE.CylinderGeometry(.5,.5,.06,8).translate(o*u,7.85,v),0xd8d8d4)}
+    for(const[u,v,w]of[[-2.4,-2.2,2.4],[-5.6,-2.4,1.8],[-7,1.8,2.2]]){pt(w,1.1,1.6,o*u,7.6,v,0xb5babe);pt(w*.78,.06,1.2,o*u,8.18,v,0x2a2e32)}}
+   pt(20,.2,4,0,3.3,6.6,0xe4e7e9);for(const q of[-9.6,-3.2,3.2,9.6])pt(.1,3.2,.1,q,1.6,8.4,0x9aa0a8);
+   // the lorry, and two or three parked cars
+   pt(14,2.9,2.55,0,2.5,-9,tm.c);pt(13.9,.1,2.45,0,4,-9,0xc9ced2);pt(14.02,.32,2.58,0,1.3,-9,tm.a);pt(7,1.1,2.58,-1.6,2.8,-9,dk);pt(13,.35,1.9,.6,.85,-9,0x1b1c20);pt(1.9,2.3,2.45,8.6,1.95,-9,tm.c);pt(1.5,.55,2.3,8.4,3.35,-9,tm.c);pt(.1,.95,2.15,9.56,2.45,-9,GL);pt(.9,.7,2.49,8.9,2.45,-9,GL);pt(.14,.8,1.9,9.58,1.25,-9,0x17191c);pt(.2,.35,2.4,9.6,.65,-9,0x3a3e43);for(const q of[-5.6,-4.4,-3.2,6,9])pg(new THREE.CylinderGeometry(.5,.5,2.62,10).rotateX(Math.PI/2).translate(q,.5,-9),0x111215);
+   for(let q=0;q<3;q++){if(hash2(t,q+2)<.25)continue;const X=-6.5+q*6+hash2(t,q),c=[0x1d2024,0xd9dcde,0x5c636a,0x24384e,0x7a1f22][(hash2(q,t)*5)|0],v=hash2(t+9,q)<.35;if(v){pt(5,1.7,1.9,X,1.3,-14,c);pt(1.2,.7,1.92,X+1.9,1.75,-14,GL);pt(.1,.7,1.6,X+2.5,1.75,-14,GL)}else{pt(4.4,.62,1.8,X,.68,-14,c);pt(2.3,.55,1.6,X-.2,1.25,-14,GL);pt(2,.08,1.5,X-.2,1.54,-14,c)}for(const w of[-1.4,1.4])pg(new THREE.CylinderGeometry(.33,.33,1.84,8).rotateX(Math.PI/2).translate(X+w,.33,-14),0x111215)}}
   if(pnt.length){const a=new THREE.Mesh(paintMerge(pnt),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5}));a.castShadow=a.receiveShadow=true;const b=new THREE.Mesh(merge(frt),new THREE.MeshStandardMaterial({map:atl,roughness:.35,metalness:.2}));b.receiveShadow=true;G.add(a,b)}
   T.paddock=pk;
-  ribbon(PS>0?{a:PIT.OUT+15,b:PIT.OUT+23,ya:0.01,mat:tarM,uv:6,filter:i=>relD(i)>-175&&relD(i)<45}:{a:-PIT.OUT-23,b:-PIT.OUT-15,ya:0.01,mat:tarM,uv:6,filter:i=>relD(i)>-175&&relD(i)<45});
+  {const pf=i=>relD(i)>-175&&relD(i)<45,wide=i=>{const q=(PIT.OUT+50)*PS;return pf(i)&&distToTrack(T.px[i]+T.nx[i]*q,T.pz[i]+T.nz[i]*q)>PIT.OUT+34},W=i=>wide(i)&&wide((i+1)%n)?PIT.OUT+48:PIT.OUT+23;
+   ribbon(PS>0?{a:PIT.OUT+15,b:W,ya:0.03,mat:tarM,uv:6,seg:6,filter:pf}:{a:i=>-W(i),b:-PIT.OUT-15,ya:0.03,mat:tarM,uv:6,seg:6,filter:pf})}
   // team and race flags on the pit building roof
   T.flags=[];const fL=[],cols=[...TEAMS.map(t=>t.c),0xffffff,0xe10600];
   cols.forEach((cl,q)=>{const d=-160+q*20,k=di(d),lat=PS*(PIT.OUT+1.5),x=T.px[k]+T.nx[k]*lat,z=T.pz[k]+T.nz[k]*lat;
