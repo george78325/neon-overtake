@@ -1162,7 +1162,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='2 Jan, version 17';
+const VERSION='2 Jan, version 18';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -2266,7 +2266,7 @@ const PSC=1.05;
 function makePerson(ci,pose,o){const S=PPL.solve(ci,PO[pose]),g=new THREE.Group(),add=(geo,mat)=>{if(!geo)return null;const m=new THREE.Mesh(geo,mat);m.castShadow=true;m.receiveShadow=true;g.add(m);return m};
  g.userData.main=['suit','glove','boot',o.hi?'headHi':'headLo','eyes','hair'].map(k=>{if(k==='hair'&&(!PPL.chars[ci].hairP||(o.cap!=null&&ci!==3)))return null;const gk='g'+ci+pose+k,m=add(PPL.cache[gk]||(PPL.cache[gk]=PPL.bakePart(ci,k,S,PSC)),k==='suit'?o.suit:k==='glove'||k==='boot'?pGear():k==='eyes'?pEye(ci):k==='hair'?pHair(ci):pSkin(ci));if(m)m.userData.k=k;return m}).filter(Boolean);
  const M=PPL.headAt(ci,S,PSC),hb=headBox(ci),at=geo=>geo.clone().translate(...hb.c).applyMatrix4(M);
- if(o.cap!=null){add(at(capGeo(hb)),new THREE.MeshStandardMaterial({color:SL(o.cap),roughness:.8}));add(at(headsetGeo(hb)),pGear())}
+ if(o.cap!=null){const a=add(at(capGeo(hb)),new THREE.MeshStandardMaterial({color:SL(o.cap),roughness:.8})),b=add(at(headsetGeo(hb)),pGear());g.userData.tmp=[a.geometry,a.material,b.geometry]}
  g.userData.S=S;g.userData.hb=hb;g.userData.ci=ci;return g}
 // pit crew in a pose: suit, helmet, and everything dark (gloves, boots, visor, wheel gun) as three meshes
 function crewHi(ci,pose){const key=ci+pose;let e=PPL.cache[key];if(e)return e;const S=PPL.solve(ci,PO[pose==='stand'?'rest':pose]),H=helmetGeo(),hb=headBox(ci),M=PPL.headAt(ci,S,PSC),at=g=>g.clone().translate(hb.c[0],hb.c[1]+0.006,hb.c[2]+0.004).applyMatrix4(M),L=[PPL.bakePart(ci,'glove',S,PSC),PPL.bakePart(ci,'boot',S,PSC),at(H.visor),at(H.rim)];
@@ -4220,7 +4220,7 @@ function buildStudio(){const g=new THREE.Group();g.position.copy(STU);g.visible=
 function studioWalls(){const W=studio.userData.W,x=cam.position.x-STU.x,y=cam.position.y-STU.y,z=cam.position.z-STU.z;W.b.visible=z>-GR.z+0.3;W.f.visible=z<GR.z-0.25;W.l.visible=x>-GR.x+0.3;W.r.visible=x<GR.x-0.3;W.c.visible=y<GR.h-0.1;
  const u=studio.userData.crew;u.children.forEach(c=>c.visible=Math.hypot(c.position.x-x,c.position.z-z)>1.6);const d=G.showDrv;if(d&&d.userData.sway)d.userData.sway()}
 // mechanics and an engineer in the background, in the team's suits
-function studioCrew(team){const u=studio.userData.crew;while(u.children.length)u.remove(u.children[0]);if(u.userData.m){u.userData.m.map.dispose();u.userData.m.dispose()}if(!PPL.ready)return;const m=u.userData.m=suitMat(team,512),me=drvLook(),cap=team.c===0xf2f2f2||lumOf(team.c)>0.8?team.a:team.c;
+function studioCrew(team){const u=studio.userData.crew;while(u.children.length){const q=u.children[0];u.remove(q);q.traverse(o=>{if(o.userData.tmp)o.userData.tmp.forEach(t=>t.dispose())})}if(u.userData.m){u.userData.m.map.dispose();u.userData.m.dispose()}if(!PPL.ready)return;const m=u.userData.m=suitMat(team,512),me=drvLook(),cap=team.c===0xf2f2f2||lumOf(team.c)>0.8?team.a:team.c;
  [['tablet',-3.9,-5.3,0.5],['folded',3.6,-5.0,-0.35],['hips',5.2,0.9,-1.35],['rest',-5.7,-0.4,1.3]].forEach(([p,x,z,r],i)=>{const q=makePerson((me+1+i)%4,p,{suit:m,hi:1,cap});q.position.set(x,0,z);q.rotation.y=r;
   if(p==='tablet'){const S=q.userData.S,a=S.H[PPL.B['wrist.L']].clone().add(S.H[PPL.B['wrist.R']]).multiplyScalar(0.05*PSC),t=new THREE.Mesh(new THREE.BoxGeometry(0.27,0.012,0.19),pGear());t.position.set(a.x-0.02,a.y+0.03,a.z+0.09);t.rotation.x=0.45;q.add(t)}u.add(q)})}
 const drvLook=()=>{const l=garage().look|0;return l>=0&&l<4?l:0};
