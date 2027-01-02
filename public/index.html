@@ -1156,7 +1156,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 11';
+const VERSION='1 Jan, version 12';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3702,8 +3702,8 @@ function camera(dt){
   cam.position.copy(G.camPos);
   if(G.shake>0){G.shake=Math.max(0,G.shake-dt*1.8);const a=G.shake*G.shake,t=G.shake*1.0/1.8;cam.position.x+=Math.sin(t*61)*a*0.13;cam.position.y+=Math.sin(t*47+1)*a*0.15;cam.position.z+=Math.sin(t*53+2)*a*0.13}
   // speed you can feel: a fine tremble that grows with speed
-  if(G.mode!=='demo'&&!G.paused&&c.v>35&&mode!==4){const a=Math.pow(c.v/95,3)*(mode>=2?0.006:0.011),t=(G.trT=(G.trT||0)+dt);cam.position.y+=(Math.sin(t*83)+Math.sin(t*131+1))*a;cam.position.x+=Math.sin(t*97+2)*a*0.6}
-  if(c.surf>=1&&c.v>5&&G.mode!=='demo'){const a=c.surf===1?0.025:0.05;const t=G.trT=(G.trT||0)+dt*.5;cam.position.y+=(Math.sin(t*271)+Math.sin(t*173+1))*a*.27}
+  if(G.mode!=='demo'&&!G.paused&&c.v>35&&mode!==4){const a=Math.pow(c.v/95,3)*(mode>=2?0.0045:0.011),t=(G.trT=(G.trT||0)+dt);/* slow enough that a 60 Hz screen shows it as a tremble, not as a double picture */cam.position.y+=(Math.sin(t*52)+Math.sin(t*71+1))*a;cam.position.x+=Math.sin(t*61+2)*a*0.6}
+  if(c.surf>=1&&c.v>5&&G.mode!=='demo'){const a=c.surf===1?0.025:0.05;const t=G.trT=(G.trT||0)+dt*.5;cam.position.y+=(Math.sin(t*166)+Math.sin(t*118+1))*a*.27}
   if(c===P&&Math.max(...P.D.pun)>0&&c.v>5)cam.position.y+=Math.sin(c.spin)*0.016;
   cam.lookAt(look);cam.fov+=(fov-cam.fov)*(1-Math.exp(-dt*6.3));cam.updateProjectionMatrix();
   if(P&&P.m){P.m.helmet.visible=!(mode===2&&c===P);P.m.helmet.userData.visor.visible=P.m.helmet.visible;if(P.m.ck){for(const o of P.m.ck.all)o.visible=!P.m.helmet.visible;kitSeat(P.m,!P.m.helmet.visible)}}document.body.classList.toggle('cockpit',mode===2&&c===P&&!G.replay);
@@ -7145,7 +7145,7 @@ function mpAIWatch(dt,A){const me=MP.room.myId(),f=mpAIFeed(G.raceId);
 function mpAITick(dt){if(!MP.room)return;if(!G.mp){if(MP.pub&&MP.pub.ai)MP.pub.ai=null;return}const A=G.mp.ai;if(!A)return;mpAIWatch(dt,A);
  if(MP.room.myId()===MP.aiD){MP.aiAcc=(MP.aiAcc||0)+dt;if(MP.aiAcc<0.066)return;MP.aiAcc=0;
   const cs=G.cars.filter(c=>c.aiK!=null).sort((a,b)=>a.aiK-b.aiK),arr=[];
-  for(const c of cs)arr[c.aiK]=[r1(c.x),r1(c.z),Math.round(c.h*100)/100,r2(c.steer),r1(c.v),r2(c.pf),c.done,c.fin==null?null:r2(c.fin),c.best==null?null:r2(c.best),c.dnf?1:0,c.ty.c,c.in.brk>0.3?1:0];
+  for(const c of cs)arr[c.aiK]=[r2(c.x),r2(c.z),Math.round(c.h*1000)/1000,r2(c.steer),r1(c.v),r2(c.pf),c.done,c.fin==null?null:r2(c.fin),c.best==null?null:r2(c.best),c.dnf?1:0,c.ty.c,c.in.brk>0.3?1:0];
   MP.pub=MP.pub||{};MP.pub.ai=[G.raceId,Math.round(performance.now()),arr,MP.aiE|0]; // goes out with the host's next car update
   return}
  const hp=MP.room.peers().find(x=>x.peer===MP.aiD),a=hp&&hp.p&&hp.p.ai;if(!Array.isArray(a)||a[0]!==G.raceId||a[1]===MP.aiSeen)return;MP.aiSeen=a[1];
