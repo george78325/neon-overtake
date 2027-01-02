@@ -2418,6 +2418,7 @@ function dmgVisual(c){const m=c.m,D=c.D;
  m.sts.forEach((st,i)=>{const sg=i%2?-1:1,s=D.sus[i],p=D.pun[i];st.rotation.z=sg*s*0.3;st.position.y=0.353-s*0.05-p*0.06;st.scale.y=1-p*0.15})}
 
 /* ---------- tyres ---------- */
+const HEAT0=0.66,HEAT1=0.66;
 const TYRES={S:{n:'Soft',g:1.035,life:0.62,heat:0.22},M:{n:'Medium',g:1.0,life:0.95,heat:0.16},H:{n:'Hard',g:0.97,life:1.35,heat:0.11},I:{n:'Intermediate',g:0.86,life:1.1,heat:0.16},W:{n:'Wet',g:0.8,life:1.4,heat:0.14}};
 const TYRE_HEX={S:'#e8202a',M:'#ffd21a',H:'#f2f2f2',I:'#2bc24a',W:'#2a7bff'};
 const isWetTyre=k=>k==='I'||k==='W';
@@ -2430,14 +2431,19 @@ function wetAt(c){const L=G.line||0;return L>0.01&&G.wet>0.01?G.wet*(1-0.55*L*cl
 function puddle(x,z){const w=smooth01((G.wet-0.35)/0.5);if(w<=0)return 0;const D=texNoise.image.data,t=(u,v,k)=>D[(((v*256|0)%256+256)%256*256+((u*256|0)%256+256)%256)*4+k]/255;
  return smooth01((t(x*0.034+0.2,z*0.034+0.2,0)*0.6+t(x*0.11,z*0.11,1)*0.4-0.58)/0.2)*w}
 const smooth01=t=>{t=clamp(t,0,1);return t*t*(3-2*t)},AQK={S:0.3,M:0.3,H:0.32,I:0.16,W:0.08};
-function tyreGrip(c){const t=c.ty,d=TYRES[t.c],wf=1-0.08*t.wear-(t.wear>0.72?(t.wear-0.72)*1.1:0),tf=1-0.18*clamp(Math.abs(t.temp-1)-0.08,0,1);return GRIP()*d.g*wetF(t.c,wetAt(c),c.v)*wf*tf}
+// tyre temperature, 1 = ideal. t.temp is the whole tyre: it takes most of a lap to warm up or cool down, softs quickest. t.sf is the skin of it:
+// sliding, wheelspin and locking heat it in a second or two, and it cools again just as fast once you stop. Too cold or too hot and the tyre grips less
+const tyreHeat=t=>t.temp+(t.sf||0),tyreState=t=>{const h=tyreHeat(t);return h<0.86?'COLD':h>1.14?'HOT':'OK'};
+function tempGrip(t){const h=tyreHeat(t);return 1-0.18*clamp(0.9-h,0,0.5)-0.25*clamp(h-1.1,0,0.4)}
+function tyreGrip(c){const t=c.ty,d=TYRES[t.c],wf=1-0.08*t.wear-(t.wear>0.72?(t.wear-0.72)*1.1:0),tf=tempGrip(t);return GRIP()*d.g*wetF(t.c,wetAt(c),c.v)*wf*tf}
 // a tyre only has so much grip to share out. The harder the car is cornering (u, 0 to 1), the less is left for braking (KBR) and for putting the power down (KTR).
 // GRIP makes up the lap time this costs, so times set before it was added are still fair
-const GRIPK=[1.063,1.041,1.041,1.038,1.050,1.063,1.065,1.054,1.046,1.056],GRIP=()=>T.gk||(T.gk=GRIPK[TRACKS.indexOf(T.def)]||1.05),KBR=0.45,KTR=0.5,shareB=u=>1-KBR*u*u*u,shareT=u=>1-KTR*u*u*u;
+const GRIPK=[1.051,1.036,1.028,1.022,1.050,1.062,1.047,1.041,1.043,1.043],GRIP=()=>T.gk||(T.gk=GRIPK[TRACKS.indexOf(T.def)]||1.04),KBR=0.45,KTR=0.5,shareB=u=>1-KBR*u*u*u,shareT=u=>1-KTR*u*u*u;
 function tyreUpd(c,dt){const t=c.ty,d=TYRES[t.c],load=clamp(c.latA/22+c.slip/4+c.in.brk*0.3,0,1.6),dry=isWetTyre(t.c)?1+3*Math.max(0,0.3-lineWet())/0.3:1;
  t.wear=Math.min(1,t.wear+dt*0.7*(0.45+0.55*load)*(c.v/55)*dry*c.spec.wear/(d.life*wearLaps()*T.lapEst));
- const target=0.52+0.06*c.dirty+0.5*Math.min(load,1.2)+0.12*c.v/90-0.35*G.wet*(isWetTyre(t.c)?0.25:1)+(dry>1?0.18:0);
- t.temp+=(target-t.temp)*Math.min(1,dt*d.heat);
+ const target=HEAT0+HEAT1*Math.min(load,1.3)+0.07*c.v/90+0.08*c.dirty-0.35*G.wet*(isWetTyre(t.c)?0.25:1)+(dry>1?0.22:0);
+ t.temp+=(target-t.temp)*Math.min(1,dt*d.heat*0.12);
+ t.sf=Math.max(0,(t.sf||0)+dt*(c.surf<2?Math.max(0,c.slip-1)*0.03+(c.wspin||0)*0.1+(c.lock?0.12:0):0)*(1-0.6*G.wet)-dt*(t.sf||0)/2.2);
  if(t.wear>0.97&&!c.sim&&Math.random()<dt*0.08)hurt(c,'pun',Math.random()*4|0,1)}
 function setCompound(c,k,temp){c.ty={c:k,wear:0,temp:temp==null?0.85:temp};c.used.add(k);if(c.m&&c.m.bands)c.m.bands.forEach(b=>b.material=matBand[k])}
 const ruleActive=()=>G.mode==='race'&&G.laps>=5&&S.weather==='dry';
@@ -2534,6 +2540,8 @@ function radioCoach(dt){
  if(wantSm){RC.said=true;RC.skip++;RC.smT=G.time;radio('Straight Mode now, '+key.sm+'.',true,'sm');return}
  if(race&&G.time>15&&G.time-RC.defT>40&&Math.abs(T.ks[P.idx])<0.004){const[b,d]=behindOnTrack(P,45);
   if(b&&d>6&&!b.inLane&&!b.pitMode&&P.pf-b.pf<n/2&&d/v<0.6){const[q,qd]=nextBend(P);if(q&&qd>60){RC.defT=G.time;radio(b.name+' is '+(d/v).toFixed(1)+'s behind. Cover the inside, on the '+side(q)+'.',true,voN('def.'+side(q)[0],b));return}}}
+ {const ts=tyreState(P.ty),new1=race&&P.stops>0&&ts==='COLD'&&RC.cdS!==P.stops&&!P.inLane;if(new1){RC.cdS=P.stops;radio('New tyres are cold. Be gentle until they warm up.',true);return}
+ if((RC.htA=ts==='HOT'?(RC.htA||0)+st:0)>2&&(RC.htN||0)<3&&G.time-(RC.htT||-99)>60){RC.htT=G.time;RC.htN=(RC.htN||0)+1;radio('Tyres are overheating. Ease off for a few corners and they will cool down.',true);return}}
  if(P.lock&&(RC.lkN||0)<2&&G.time-(RC.lkT||-99)>40){RC.lkT=G.time;RC.lkN=(RC.lkN||0)+1;radio('Front wheels are locking. Ease off the brake as you turn in.',true);return}
  if((RC.wsA=P.wspin>0.28&&P.slip>2?(RC.wsA||0)+st:0)>0.5&&(RC.wsN||0)<2&&G.time-(RC.wsT||-99)>40){RC.wsT=G.time;RC.wsN=(RC.wsN||0)+1;radio('Rear wheels are spinning. Be gentler on the throttle until the car is straight.',true);return}
  if(P.aq>0.5&&v>45&&(RC.aqN||0)<2&&G.time-(RC.aqT||-99)>60){RC.aqT=G.time;RC.aqN=(RC.aqN||0)+1;radio('Standing water. The car floats over puddles, so go round them if you can.',true);return}
@@ -3551,7 +3559,7 @@ function hud(dt){
  const bs=P.boost?'BOOST':P.dep>40?'DEPLOY':P.harv>40?'RECHARGE':'';const B=$('bat');B.className=bs.toLowerCase();$('batS').textContent=bs||'BATTERY';
  {const o=P.tow>0.06?1:0,h=Math.round(Math.min(100,P.tow*100))+'%',a=$('tow'),b=$('towI');if(a._o!==o)a.style.opacity=a._o=o;if(b._h!==h){b._h=h;b.style.transform='scaleY('+parseInt(h)/100+')'}}
  if(P.dmgDirty){drawDmg()}
- {const t=P.ty,tc=t.temp<0.82?'COLD':t.temp>1.18?'HOT':'OK';$('tyL').textContent=t.c;$('tyL').style.borderColor=TYRE_HEX[t.c];$('tyW').textContent=Math.round(t.wear*100)+'%';const te=$('tyT');te.textContent=tc;te.className=tc.toLowerCase()}
+ {const t=P.ty,tc=tyreState(t);$('tyL').textContent=t.c;$('tyL').style.borderColor=TYRE_HEX[t.c];$('tyW').textContent=Math.round(t.wear*100)+'%';const te=$('tyT');te.textContent=tc;te.className=tc.toLowerCase()}
  $('vscB').classList.toggle('hide',!(G.vsc>0));
  if(radioT>0){radioT-=dt;if(radioT<=0)$('radio').classList.remove('show')}
  const pt=$('pitT');if((P.box||(P.inCx&&!P.served))&&!P.pit&&(!P.ai||P.autoPit)&&!P.served){if(!G.nextTyre)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));pt.classList.toggle('hide',G.tyrePick===P);pt.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===G.nextTyre))}else pt.classList.add('hide');
@@ -4257,7 +4265,7 @@ function wheelDisplay(c){const now=performance.now();if(now-wdT<70||!c.m.scr)ret
  const tx=(t,px,py,sz,col,al)=>{x.font='bold '+sz+'px "Titillium Web",sans-serif';x.textAlign=al||'center';x.fillStyle=col;x.fillText(t,px,py)},box=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
  box(0,0,W,H,'#030405');
  for(let i=0;i<15;i++){x.fillStyle=rp*15>i+0.5?(i<5?'#22e36b':i<10?'#ff2b2b':'#5a7dff'):'#1c1e26';x.beginPath();x.arc(20+i*20,13,7,0,7);x.fill()}
- const g=c.gear<0?'R':c.v<0.5?'N':String(c.gear||1),bc=c.boost?'#ffd21a':c.harv>40?'#2bd46f':'#4cc3ff',ln='#343841',tt=c.ty.temp<0.82?['COLD','#4cc3ff']:c.ty.temp>1.18?['HOT','#ff6a3a']:['OK','#2bd46f'];
+ const g=c.gear<0?'R':c.v<0.5?'N':String(c.gear||1),bc=c.boost?'#ffd21a':c.harv>40?'#2bd46f':'#4cc3ff',ln='#343841',tt=({COLD:['COLD','#4cc3ff'],HOT:['HOT','#ff6a3a'],OK:['OK','#2bd46f']})[tyreState(c.ty)];
  box(118,28,2,132,ln);box(200,28,2,132,ln);box(0,126,W,2,ln);
  tx(Math.round(c.v*3.6),59,86,46,'#fff');tx('KM/H',59,110,15,'#a9adb8');
  tx(g,160,111,92,'#fff');
