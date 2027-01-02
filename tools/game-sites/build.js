@@ -105,6 +105,7 @@ if (CRAZY) {
 <script src="three.min.js"></script>`);
   swap('SDK events', /\$\('load'\)\.classList\.add\('hide'\);\nrequestAnimationFrame\(loop\);/g, m => fs.readFileSync(path.join(__dirname, 'crazygames.js'), 'utf8') + m);
   swap('SDK sound', '.connect(sc).connect(x.destination);', '.connect(sc).connect(this.cg=G0(CGS.mute?0:1)).connect(x.destination);');
+  swap('SDK sound for the voices', '.connect(c).connect(x.destination)', '.connect(c).connect(au.cg||x.destination)', 2); // the engineer and the commentators have their own way out
   swap('first play', 'if(!profile())openProfile(true)}', 'if(!store.get(\'cgPlayed\'))CGS.first()}');
   swap('welcome page', "if(!store.get('welcomed')){const iv=", "if(false){const iv="); // it is still in Settings, About the game
   // no online races, chat or shared leaderboards here, so nothing may promise them
