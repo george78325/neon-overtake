@@ -2639,17 +2639,17 @@ function scUpd(dt){const C=G.sc,n=T.n;if(!C)return;if(G.state!=='race'||G.flag){
  if(!C.ph&&lead){const g=C.g0||0;if(g>70)tv*=0.62}
  C.v+=clamp(tv-C.v,-11*dt,7*dt);C.pf+=C.v*dt/T.ds;C.sp=(C.sp||0)+C.v*dt/0.35;
  C.acc+=dt;if(C.acc<0.1)return;C.acc=0;
- const ref=C.ph?C.in:C.pf,q=c=>((((ref-c.pf)%n)+n)%n)*T.ds;
+ C.ord=C.ord.filter(scIn);const ref=C.ph?(C.ord[0]?C.ord[0].pf:C.in):C.pf,q=c=>((((ref-c.pf)%n)+n)%n)*T.ds;
  // the queue keeps its order: a car only loses its place if it is in trouble or in the pits
- C.ord=C.ord.filter(scIn);for(const c of G.cars)if(scIn(c)&&!C.ord.includes(c)){const d=q(c);let k=C.ord.findIndex(o=>q(o)>d);if(k<0)k=C.ord.length;C.ord.splice(k,0,c)}
+ for(const c of G.cars)if(scIn(c)&&!C.ord.includes(c)){const d=q(c);let k=C.ord.findIndex(o=>q(o)>d);if(k<0)k=C.ord.length;C.ord.splice(k,0,c)}
  const O=C.ord,D=new Map(O.map(c=>[c,q(c)]));
  if(!C.ph)for(let k=0;k<O.length-1;k++){const a=O[k],b=O[k+1],da=D.get(a),db=D.get(b);if(db<da-3&&(a.v<14||a.surf>=2||a.pitMode||da-db>45)&&da-db<T.L*0.5){O[k]=b;O[k+1]=a}}
  let pv=C.ph?0:C.v,pd=C.ph?0:0,near=0;
  O.forEach((c,k)=>{const d=D.get(c),far=Math.min(T.vt[c.idx]*(yelAhead(c.idx)<1e9?0.6:0.84),72)*(1-0.2*G.wet);let g=d-pd;if(g<-T.L*0.5)g+=T.L;if(k===0)C.g0=C.ph?C.g0:d;
   if(C.ph&&k===0)c.scL=Math.min(scPace(c.idx),40);else c.scL=clamp(pv+(g-(k?13:26))*0.33,2,far);if(g<40)near++;c.scP=k;pd=d;pv=c.v});
  C.near=near;
- if(!C.ph){const all=O.length<2||near>=O.length*0.93;if(C.t>20&&all||C.t>58){C.ph=1;C.t=0;C.in=O[0]?O[0].pf:C.pf;toast('SAFETY CAR IN','Get ready. Racing again at the line',2.2);radio('Safety car is coming in. Be ready for the restart.',false)}}
- else{const l=O[0];C.in=l?l.pf:C.in;if(!l||C.t>24||C.t>4&&Math.floor(l.pf/n)>Math.floor((C.lp==null?l.pf:C.lp)/n)){scEnd();toast('GREEN FLAG','Racing resumes',1.2);voSay('green');return}C.lp=l.pf}}
+ if(!C.ph){const all=O.length<2||near>=O.length*0.93;if(C.t>20&&all||C.t>58){C.ph=1;C.t=0;C.in=O[0]?O[0].pf:C.pf;const rm=(n-((C.in%n)+n)%n)*T.ds,ln=rm<2000;C.to=ln?75:14;toast('SAFETY CAR IN',ln?'Get ready. Racing again at the line':'Get ready. Racing again at the green flag',2.2);radio('Safety car is coming in. Be ready for the restart.',false)}}
+ else{const l=O[0];C.in=l?l.pf:C.in;if(!l||C.t>C.to||C.t>4&&Math.floor(l.pf/n)>Math.floor((C.lp==null?l.pf:C.lp)/n)){scEnd();toast('GREEN FLAG','Racing resumes',1.2);voSay('green');return}C.lp=l.pf}}
 // the car itself: a low coupe with an orange light bar
 let SCM=null;
 function scMesh(){if(SCM)return SCM;const g=new THREE.Group(),parts=[],ex=(pts,w,x0,c)=>{const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));const e=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelSize:.05,bevelThickness:.06,bevelSegments:2}).translate(0,0,-w/2).rotateY(-Math.PI/2);parts.push([e,c])};
