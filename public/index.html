@@ -1259,7 +1259,7 @@ const NU={uNt:{value:0},uCam:{value:new THREE.Vector3()},uT:{value:0},uHQ:{value
 const NATG={
  // painted kerbs: worn, dusty at the back and streaked with tyre rubber; paint: coloured run-off and white lines
  kerb:`vec2 w=vWp.xz;float a=N(w*.23).g,b=N(w*.9).b,k=N(vec2(vUv.x*.55,vUv.y*.23)).g,f=1.-smoothstep(25.,90.,vD);c=mapTexelToLinear(texture2D(map,vUv)).rgb;float wr=smoothstep(.5,.78,a*.55+b*.3+k*.25);c=mix(c*(.78+.34*a),vec3(.15,.145,.135)*(.7+.6*b),wr*.6*(.45+.55*f));c*=1.-.5*smoothstep(.45,.8,k)*(.6+.4*N(vec2(vUv.x*1.7,vUv.y*.06)).b);c*=mix(1.,.62,uWet)*(1.-.28*uNt);rg=mix(.78,.3,uWet);`,
- paint:`vec2 w=vWp.xz;float a=N(w*.19).g,b=N(w*.83).b,d=N(w*.027).r;c=vec3(.72+.45*a)*(.8+.4*b);c=mix(c,vec3(.34),smoothstep(.52,.8,a*.5+b*.3+d*.3)*.55);c*=mix(1.,.62,uWet)*(1.-.28*uNt);rg=mix(.85,.3,uWet);`,
+ paint:`vec2 w=vWp.xz;float a=N(w*.19).g,b=N(w*.83).b,d=N(w*.027).r;c=vec3(.72+.45*a)*(.8+.4*b);c=mix(c,vec3(.34),smoothstep(.52,.8,a*.5+b*.3+d*.3)*.55);c*=1.-.62*(1.-smoothstep(10.,45.,vD))*smoothstep(.5,.66,N(w*3.7).b*.55+N(w*1.3).g*.45);c*=1.-.25*smoothstep(.5,.7,N(w.yx*.47+.3).g);c*=mix(1.,.62,uWet)*(1.-.28*uNt);rg=mix(.85,.3,uWet);`,
  road:`vec2 w=vWp.xz;vec3 a=NT(w*.31),b=a;if(uHQ>.5&&uSpd<.3)b=NT(w.yx*.87+.3);float m=N(w*.021).r,k=N(w*.13).g,u=vUv.x;c=mix(a,b,.45);
   if(uHQ>.5&&uSpd>.02){float sb=uSpd*(1.-smoothstep(18.,85.,vD)),st=N(vec2(u*3.7,vUv.y*.011)).b*.5+N(vec2(u*1.9,vUv.y*.017+.4)).g*.5;c=mix(c,vec3(.0685,.0672,.0665)*(.74+.5*st)*1.,sb);}
   c*=(.72+.34*m)*(.86+.28*k);
@@ -1540,7 +1540,7 @@ function buildTrackMesh(){
  // start line + grid
  const sl=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,1.6),new THREE.MeshBasicMaterial({map:texCheck}));texCheck.repeat.set(4,1);
  sl.rotation.order='YXZ';sl.rotation.y=Math.atan2(T.tx[0],T.tz[0]);sl.rotation.x=-Math.PI/2;sl.position.set(T.px[0],0.05,T.pz[0]);G.add(sl);
- {const L=[],Y=[];for(let s=0;s<PT*2+1;s++){const p=gridPos(s);const sl=(w,d,x,z)=>new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,0,z).rotateY(p.h).translate(p.x,0.05,p.z);L.push(sl(2.7,.22,0,3.05),sl(.18,1.1,1.26,2.4),sl(.18,1.1,-1.26,2.4));Y.push(sl(.16,2.2,1.75,1.9))}G.add(new THREE.Mesh(merge(L),white),new THREE.Mesh(merge(Y),new THREE.MeshStandardMaterial({color:SL(0xe8b820),roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2})))}
+ {const L=[],Y=[];for(let s=0;s<PT*2+1;s++){const p=gridPos(s);const sl=(w,d,x,z)=>new THREE.PlaneGeometry(w,d).rotateX(-Math.PI/2).translate(x,0,z).rotateY(p.h).translate(p.x,0.05,p.z);L.push(sl(2.7,.22,0,3.05),sl(.18,1.1,1.26,2.4),sl(.18,1.1,-1.26,2.4));Y.push(sl(.16,2.2,1.75,1.9))}G.add(new THREE.Mesh(merge(L),white),new THREE.Mesh(merge(Y),natural(new THREE.MeshStandardMaterial({color:SL(0xe0b224),roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),'paint')))}
  const stM=new THREE.MeshStandardMaterial({color:0x9aa0a8,roughness:.8}),roofM=new THREE.MeshStandardMaterial({color:0xeef0f2,roughness:.6});
  // gantry
  const gan=new THREE.Group();const dark=new THREE.MeshStandardMaterial({color:0x1d1e22,roughness:.5,metalness:.4});
@@ -1945,7 +1945,13 @@ function drawMap(){if(!mapBg)return;mctx.clearRect(0,0,380,380);mctx.drawImage(m
 
 /* ---------- car model: 2026 spec (3.4 m wheelbase, 1.9 m wide, narrower tyres, active front and rear wings) ---------- */
 const matCarbon=new THREE.MeshStandardMaterial({map:texCarbon,roughness:.38,metalness:.45});
-const matTyre=new THREE.MeshStandardMaterial({color:0x0a0a0b,roughness:.74,envMapIntensity:.6,side:THREE.DoubleSide});
+// tyre: across the picture is once round the wheel, down it is one sidewall, the tread, the other sidewall
+const texTyre=ctex(2048,256,(g,w,h)=>{g.fillStyle='#1b1b1d';g.fillRect(0,0,w,h);const a=h*.43,b=h*.57,rn=(x,y)=>x+Math.random()*(y-x);
+ const q=g.createLinearGradient(0,a-10,0,b+10);q.addColorStop(0,'#1f1f20');q.addColorStop(.25,'#2f2e2d');q.addColorStop(.5,'#343230');q.addColorStop(.75,'#2f2e2d');q.addColorStop(1,'#1f1f20');g.fillStyle=q;g.fillRect(0,a-10,w,b-a+20);
+ for(let i=0;i<900;i++){g.fillStyle=Math.random()<.5?'rgba(0,0,0,.16)':'rgba(150,142,132,.07)';g.fillRect(rn(0,w),rn(a,b),rn(10,120),rn(.6,2))}
+ for(const s of[0,1]){g.save();if(s){g.translate(0,h);g.scale(1,-1)}g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,h*.1,w,1.5);g.fillRect(0,h*.335,w,1.5);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,h*.395,w,2);
+  g.textAlign='center';g.textBaseline='middle';for(const[t,x,z,c]of[['OVERTAKE',.433,34,'rgba(226,226,222,.85)'],['OVERTAKE',.933,34,'rgba(226,226,222,.85)'],['RACING  18 INCH',.183,17,'rgba(150,150,150,.4)'],['RACING  18 INCH',.683,17,'rgba(150,150,150,.4)']]){g.save();g.translate(x*w,h*.215);g.fillStyle=c;g.font='italic 900 '+z+'px "Titillium Web",Arial,sans-serif';g.fillText(t,0,0);g.restore()}g.restore()}},true);texTyre.shared=true;
+const matTyre=new THREE.MeshStandardMaterial({color:0xffffff,map:texTyre,roughness:.93,envMapIntensity:.55,side:THREE.DoubleSide});
 const matRim=new THREE.MeshStandardMaterial({color:0x2a2c31,roughness:.36,metalness:.75,side:THREE.DoubleSide});
 const matVisor=new THREE.MeshStandardMaterial({color:0x0b0c10,roughness:.08,metalness:.85,side:THREE.DoubleSide});
 const matHalo=new THREE.MeshStandardMaterial({color:0x1b1b1e,roughness:.3,metalness:.7});
@@ -2305,8 +2311,8 @@ function buildCGq(){const tb=(c,a,r,k)=>new THREE.TubeGeometry(c,CGQ?Math.ceil(a
  const lathe=(q,n)=>new THREE.LatheGeometry(q.map(a=>new THREE.Vector2(a[0],a[1])),CGQ?Math.round(n*.56):n).rotateZ(-Math.PI/2);
  const tyre=w=>{const h=w/2;return lathe([[0.228,-h+0.006],[0.27,-h-0.003],[0.31,-h+0.003],[0.34,-h+0.027],[0.353,-h+0.075],[0.353,h-0.075],[0.34,h-0.027],[0.31,h-0.003],[0.27,h+0.003],[0.228,h-0.006]],32)};
  // the rim is a dished cover with a wheel nut; thin ribs show it turning
- const rim=w=>{const h=w/2,o=[];for(const s of[-1,1]){const q=[[0.229,h-0.006],[0.216,h-0.006],[0.208,h-0.022],[0.07,h-0.05],[0.06,h-0.028],[0.034,h-0.02],[0.001,h-0.006]].map(a=>[a[0],a[1]*s]);o.push(lathe(s>0?q:q.reverse(),24));
-   for(let k=0;k<10;k++)o.push((CGQ?new THREE.PlaneGeometry(0.014,0.125).rotateY(s*Math.PI/2):new THREE.BoxGeometry(0.012,0.125,0.014)).rotateZ(s*0.29).translate(s*(h-0.032),0.139,0).rotateX(k*Math.PI/5))}return merge(o)};
+ const rim=w=>{const h=w/2,o=[];for(const s of[-1,1]){const q=[[0.229,h-0.006],[0.216,h-0.006],[0.206,h-0.022],[0.198,h-0.085],[0.064,h-0.09],[0.058,h-0.03],[0.036,h-0.022],[0.026,h-0.022],[0.024,h-0.004],[0.001,h-0.004]].map(a=>[a[0],a[1]*s]);o.push(lathe(s>0?q:q.reverse(),24));
+   for(let k=0;k<10;k++)o.push((CGQ?new THREE.PlaneGeometry(0.024,0.155).rotateY(s*Math.PI/2):new THREE.BoxGeometry(0.022,0.155,0.02)).rotateZ(-s*0.1).translate(s*(h-0.036),0.13,0).rotateX(k*Math.PI/5))}return merge(o)};
  g.tf=tyre(0.28);g.tr=tyre(0.375);g.rf=rim(0.28);g.rr=rim(0.375);
  g.band=merge([new THREE.TorusGeometry(0.3,0.012,CGQ?3:4,CGQ?12:24,2.3).rotateY(Math.PI/2),new THREE.TorusGeometry(0.3,0.012,CGQ?3:4,CGQ?12:24,2.3).rotateY(Math.PI/2).rotateX(Math.PI)]);
  g.num=new THREE.PlaneGeometry(0.22,0.22);
