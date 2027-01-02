@@ -1294,6 +1294,26 @@ function natural(m,kind,verge){m.userData.nat=kind;m.customProgramCacheKey=funct
    .replace('#include <map_fragment>',`vec3 c=vec3(1.);float rg=1.,vD=length(vViewPosition);{${NATG[kind]}}diffuseColor.rgb*=c;`).replace('#include <roughnessmap_fragment>','float roughnessFactor=rg;').replace('#include <aomap_fragment>',kind==='road'||kind==='tar'||kind==='pave'||kind==='paint'||kind==='kerb'?'reflectedLight.directSpecular*=.35+.65*uWet;':'reflectedLight.directSpecular*=.12;reflectedLight.indirectSpecular*=.25;')
    // a wet track mirrors the bright sky at low angles
    .replace('#include <emissivemap_fragment>',kind==='road'||kind==='tar'||kind==='pave'?'#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uSkyR*uWet*(1.05-rg)*(.05+pow(1.-saturate(dot(normal,normalize(vViewPosition))),4.));':'#include <emissivemap_fragment>')};return m}
+// the sea and the rivers: moving ripples tilt the surface, which mirrors the sky at low angles, shows its own colour from above and glints in the sun. No lights are worked out, so it costs less than the flat sheet it replaced
+const WSU={wZen:{value:new THREE.Color()},wHor:{value:new THREE.Color()},wSun:{value:new THREE.Color()},wDir:{value:new THREE.Vector3(0,1,0)},wY:{value:.3}};
+function waterTOD(r){WSU.wDir.value.copy(SPRDIR);WSU.wY.value=HU.hOn.value&&HM.sea!=null?HM.sea+.3:.3;const t=TODV,q=new THREE.Color(t.night?0x14181f:0x8f989e);WSU.wZen.value.set(t.skyTop).lerp(q,r).convertSRGBToLinear();WSU.wHor.value.set(t.skyHor).lerp(q,r).convertSRGBToLinear();WSU.wSun.value.set(t.night?0xd4e0ff:t.sunCol).convertSRGBToLinear().multiplyScalar((t.night?.35:5)*(1-r)*(1-r))}
+function waterMat(sea,w,cx,cz){const m=new THREE.MeshBasicMaterial({color:0xffffff}),uW={value:new THREE.Vector4(w.u[0],w.u[1],w.u[0]*cx+w.u[1]*cz+w.d0,w.d1>1e8?1e6:w.d1-w.d0)},uD={value:new THREE.Color(sea?0x0c3346:0x2a3f36).convertSRGBToLinear()},uS={value:new THREE.Color(sea?0x2f7f86:0x4a5a42).convertSRGBToLinear()};
+ m.customProgramCacheKey=()=>'water';m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);Object.assign(sh.uniforms,WSU,{uNt:NU.uNt,uT:NU.uT,tN:NU.tN,uW,uD,uS});
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float wY;varying vec3 vWp;').replace('#include <project_vertex>','vWp=(modelMatrix*vec4(transformed,1.)).xyz;vWp.y=wY;vec4 mvPosition=viewMatrix*vec4(vWp,1.);gl_Position=projectionMatrix*mvPosition;'); // water is level, whatever the land does
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tN;uniform float uNt,uT;uniform vec3 wZen,wHor,wSun,wDir,uD,uS;uniform vec4 uW;varying vec3 vWp;').replace('#include <map_fragment>',`
+  vec2 w=vWp.xz;vec3 V=cameraPosition-vWp;float D=length(V);V/=D;
+  vec2 a=texture2D(tN,w*.0043+uT*vec2(.0016,.0011)).rg,b=texture2D(tN,w.yx*.019-uT*vec2(.0052,.0031)).gb,d=texture2D(tN,w*.083+uT*vec2(-.014,.017)).gb;
+  float n1=1.-smoothstep(25.,170.,D),n2=1.-smoothstep(150.,1100.,D);
+  vec2 sl=(a-.5)*.1+(b-.5)*.24*(.15+.85*n2)+(d-.5)*.34*n1;
+  vec3 n=normalize(vec3(sl.x,1.,sl.y));float F=.02+.66*pow(1.-max(dot(n,V),0.),5.);
+  vec3 r=reflect(-V,n);r.y=abs(r.y);vec3 sky=mix(wHor,wZen,pow(clamp(r.y*1.25,0.,1.),.55));
+  float s=dot(w,uW.xy)-uW.z;s=min(s,uW.w-s);float li=mix(1.,.06,uNt)*mix(.45,1.,smoothstep(.0,.5,wSun.g));
+  vec3 c=mix(uS,uD,smoothstep(0.,70.,s+a.x*26.-13.))*li*(.86+.28*a.y);
+  c=mix(c,sky,F);c+=wSun*pow(max(dot(r,normalize(wDir)),0.),mix(240.,520.,n1))*(.12+.9*smoothstep(.5,.75,b.x));
+  float fo=smoothstep(.1,.55,(1.-smoothstep(0.,3.4,s+(b.x-.5)*5.))*(.4+d.x));c=mix(c,vec3(.62,.66,.66)*mix(.95,.05,uNt),fo*.7);
+  // at night the lights of the town lie on the water as long broken streaks
+  c+=uNt*vec3(1.,.72,.4)*.3*smoothstep(.5,.68,texture2D(tN,vec2(atan(V.x,V.z)*2.1,.37)).g)*.9*smoothstep(4.,30.,s)*(1.-smoothstep(60.,900.,D))*smoothstep(.40,.66,b.y*.5+d.x*.5);
+  diffuseColor.rgb=c;`)};return m}
 const texKerb=ctex(128,1024,(g,w,h)=>{for(let i=0;i<6;i++){g.fillStyle=i%2?'#dedbd4':'#b3141a';g.fillRect(0,i*h/6,w,h/6+1)}for(let i=0;i<64;i++){g.fillStyle='rgba(0,0,0,.10)';g.fillRect(0,i*h/64,w,h/190)}
  for(let i=0;i<46;i++){g.fillStyle=`rgba(18,17,18,${0.05+Math.random()*0.16})`;g.fillRect(Math.random()*w*0.62,Math.random()*h,2+Math.random()*9,70+Math.random()*260)}speck(g,w,h,5000,['rgba(30,28,28,.3)','rgba(255,250,240,.18)','rgba(110,100,80,.22)'],3)},true);
 const texGravel=ctex(256,256,(g,w,h)=>{g.fillStyle='#c6b08a';g.fillRect(0,0,w,h);speck(g,w,h,26000,['#a8916b','#dccaa6','#8f7a58','#ebdfc6','#b59e77'],2.2)},true);
@@ -1661,7 +1681,7 @@ function buildTrackMesh(){
  const pink=TH.sakura?brd.filter((t,i)=>i%2===0):[],grn=TH.sakura?brd.filter((t,i)=>i%2):brd;
  if(pink.length)mk(crownG,[0.93,0.03,0.6,0.86,0.06],pink,place,true,clumpM,farG,treeM);
  mk(crownG,[0.165,0.095,0.15,0.36,0.17],grn,placeB,true,clumpM,farG,treeM);
- if(TH.palms){const pl=[];for(let a=0;a<2500&&pl.length<700;a++){const x=T.b.minx-500+r1()*(W0-300),z=T.b.minz-500+r1()*(H0-300);if(okSpot(x,z,10))pl.push([x,z,0.8+r1()*0.5,1,r1()*6.28])}
+ if(TH.palms){const pl=[];for(let a=0;a<2500&&pl.length<700;a++){const x=T.b.minx-500+r1()*(W0-300),z=T.b.minz-500+r1()*(H0-300);if(okSpot(x,z,10))pl.push([x,z,0.8+r1()*0.5,1,r1()*6.28])}if(TH.seaU&&TH.water==='sea')for(let q=-620;q<=620;q+=26){const [x,z]=along(T.water.d0-15,q);if(distToTrack(x,z)>WALL+8)pl.push([x,z,.82+Math.abs(Math.sin(q*3.7))*.3,1,q])}
   pl.forEach(t=>t[5]=distToTrack(t[0],t[1])<160);const fr=[];for(let k=0;k<13;k++){const g=new THREE.PlaneGeometry(1.7,5.2,1,5).translate(0,2.6,0),q=g.attributes.position,up=.95-(k%3)*.42;for(let i=0;i<q.count;i++){const d=q.getY(i),x=q.getX(i);q.setXYZ(i,x,10+Math.sin(up)*d-.105*d*d,Math.cos(up)*d-Math.abs(x)*.1)}g.rotateY(k*2.4);const c=new Float32Array(q.count*3).fill(.85);g.setAttribute('color',new THREE.BufferAttribute(c,3));const nn=g.attributes.normal;for(let i=0;i<nn.count;i++)nn.setXYZ(i,q.getX(i)*.12,1,q.getZ(i)*.12);fr.push(g)}
   const frG=merge(fr);frG.setAttribute('color',new THREE.BufferAttribute(new Float32Array(frG.attributes.position.count*3).fill(.95),3));
   mk(new THREE.CylinderGeometry(0.2,0.34,10,7).translate(0,5,0),[0.08,0.02,0.2,0.42,0.08],pl,place);mk(frG,[0.22,0.05,0.2,0.5,0.1],pl,place,true,leafMat('frond'))}
@@ -1802,8 +1822,8 @@ function buildDestination(G,TH,cx,cz,Rt,u,along,r1,PS,di){
  const n=T.n,glowTex=texLamp,addGlow=(x,y,z,sc,col)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));sp.position.set(x,y,z);sp.scale.set(sc,sc,1);sp.visible=false;G.add(sp);T.glowSpr.push(sp);return sp};
  const face=(o,x,z)=>{o.rotation.y=Math.atan2(cx-x,cz-z)};
  // water: open harbour or a river with bridges
- if(T.water){const w=T.water,wm=new THREE.MeshStandardMaterial({color:TH.water==='sea'?0x1c3a50:0x2a4a52,roughness:0.12,metalness:0.25});
-  const depth=w.d1>1e8?6000:w.d1-w.d0,geo=new THREE.PlaneGeometry(9000,depth).rotateX(-Math.PI/2),mesh=new THREE.Mesh(geo,wm),[x,z]=along(w.d0+depth/2,0);mesh.position.set(x,0.3,z);mesh.rotation.y=Math.atan2(u[0],u[1]);mesh.receiveShadow=true;G.add(mesh);
+ if(T.water){const w=T.water,wm=waterMat(TH.water==='sea',w,cx,cz);
+  const depth=w.d1>1e8?6000:w.d1-w.d0,geo=new THREE.PlaneGeometry(9000,depth).rotateX(-Math.PI/2),mesh=new THREE.Mesh(geo,wm),[x,z]=along(w.d0+depth/2,0);mesh.position.set(x,0.3,z);mesh.rotation.y=Math.atan2(u[0],u[1]);mesh.frustumCulled=false;G.add(mesh);
   if(w.d1<1e8){const stone=new THREE.MeshStandardMaterial({color:0xb9ae98,roughness:.85});for(const off of[-420,380]){const [bx,bz]=along(w.d0+depth/2,off),b=new THREE.Mesh(new THREE.BoxGeometry(16,2,depth+40),stone);b.position.set(bx,7,bz);b.rotation.y=Math.atan2(u[0],u[1]);b.castShadow=true;G.add(b);
    for(let q=-1;q<=1;q++){const [px,pz]=along(w.d0+depth/2+q*depth*0.3,off),pi=new THREE.Mesh(new THREE.BoxGeometry(10,7,4),stone);pi.position.set(px,3.5,pz);pi.rotation.y=Math.atan2(u[0],u[1]);G.add(pi)}}}}
  // landmark
@@ -1834,6 +1854,20 @@ function buildDestination(G,TH,cx,cz,Rt,u,along,r1,PS,di){
  const bake=(tmp,par)=>{tmp.updateMatrixWorld(true);const by=new Map();tmp.traverse(o=>{if(!o.isMesh)return;let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);if(!by.has(o.material))by.set(o.material,[]);by.get(o.material).push(g)});
   for(const [m,gs] of by){let n=0;gs.forEach(g=>n+=g.attributes.position.count);const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let k=0;gs.forEach(g=>{if(!g.attributes.normal)g.computeVertexNormals();pos.set(g.attributes.position.array,k*3);nor.set(g.attributes.normal.array,k*3);k+=g.attributes.position.count;g.dispose()});
    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.BufferAttribute(nor,3));const mesh=new THREE.Mesh(bg,m);mesh.castShadow=true;mesh.receiveShadow=true;par.add(mesh)}};
+ // boats: a pointed hull with flared sides, a teak deck, a cabin with a dark window band, and a rail or a mast
+ const BM={hull:M(0xf3f3f0,{roughness:.3}),navy:M(0x16233c,{roughness:.3}),wht:M(0xe9e9e6,{roughness:.45}),glass:M(0x141b24,{roughness:.15,metalness:.4}),teak:M(0x5f3f27),steel:M(0xa9afb5,{roughness:.35,metalness:.6})};
+ const boat=(par,x,z,ry,len,kd)=>{const y=new THREE.Group(),W=len*.13,H=len*.075+.5,put=(g,m,a,b,c)=>{const o=new THREE.Mesh(g,m);o.position.set(a,b,c);y.add(o);return o};y.position.set(x,.3,z);y.rotation.y=ry;par.add(y);
+  const ol=[[-.84,-.5],[-.95,-.2],[-1,.05],[-.86,.25],[-.5,.41],[0,.5],[.5,.41],[.86,.25],[1,.05],[.95,-.2],[.84,-.5]],V=[],tri=(a,b,c)=>V.push(...a,...b,...c),top=ol.map(q=>[q[0]*W,H*(1+.35*Math.max(0,q[1])*2),q[1]*len]),bot=ol.map(q=>[q[0]*W*.72,-.4,q[1]*len*(q[1]<0?1:.9)]),nq=q=>{const a=q[0],c=Math.max(0,q[1])*2*(1.15-Math.abs(q[0])),l=Math.hypot(a,.22,c)||1;return[a/l,-.22/l,c/l]},NV=[];
+  for(let i=0;i<ol.length;i++){const j=(i+1)%ol.length;tri(top[i],bot[i],bot[j]);tri(top[i],bot[j],top[j]);const A=j?nq(ol[i]):[0,0,-1],B=j?nq(ol[j]):A;NV.push(...A,...A,...B,...A,...B,...B)}const hg=new THREE.BufferGeometry();hg.setAttribute('position',new THREE.Float32BufferAttribute(V,3));hg.setAttribute('normal',new THREE.Float32BufferAttribute(NV,3));put(hg,kd%3===1?BM.navy:BM.hull,0,0,0);
+  const D=[];for(let i=1;i<ol.length-1;i++)D.push(top[0][0]*.94,top[0][1]-.1,top[0][2]*.97,top[i][0]*.94,top[i][1]-.1,top[i][2]*.97,top[i+1][0]*.94,top[i+1][1]-.1,top[i+1][2]*.97);const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(D,3));dg.computeVertexNormals();put(dg,BM.teak,0,0,0);
+  if(kd%4===3){put(new THREE.BoxGeometry(W*1.1,.8,len*.34),BM.wht,0,H+.3,0);put(new THREE.CylinderGeometry(.07,.1,len*1.15,5),BM.steel,0,H+len*.57,len*.06);put(new THREE.CylinderGeometry(.16,.16,len*.42,5).rotateX(Math.PI/2),BM.wht,0,H+1.7,-len*.16)}
+  else for(let d=0;d<(len>26?3:len>15?2:1);d++){const w=W*(1.5-d*.3),l=len*(.5-d*.13),h=len>26?2:1.5,yy=H+d*(h+.18),zz=-len*(.05+d*.045);put(new THREE.BoxGeometry(w,h,l),BM.wht,0,yy+h/2,zz);put(new THREE.BoxGeometry(w+.06,h*.42,l*.9),BM.glass,0,yy+h*.62,zz+l*.06);put(new THREE.BoxGeometry(w*1.08,.16,l*1.12),BM.wht,0,yy+h+.06,zz-l*.02)}return y};
+ // the harbour front of a street circuit: a stone edge, a railing with lamps, and boats tied up along it
+ if(TH.seaU&&T.water){const Q=new THREE.Group(),d0=T.water.d0,ry=Math.atan2(u[0],u[1]),st=M(0xa39a88,{roughness:.9}),ir=M(0x2c3136,{roughness:.5,metalness:.5}),lamp=M(0xe8e4d8,{emissive:0x000000}),sea=TH.water==='sea',put=(g,m,d,y,q)=>{const [x,z]=along(d,q),o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.rotation.y=ry;Q.add(o)};
+  for(let q=-700;q<700;q+=28){const [x,z]=along(d0-4,q);if(distToTrack(x,z)<WALL+6)continue;put(new THREE.BoxGeometry(28,1.5,2.4),st,d0-.6,.35,q);put(new THREE.BoxGeometry(28,.07,.07),ir,d0-1.5,2.1,q);put(new THREE.BoxGeometry(28,.05,.05),ir,d0-1.5,1.6,q);for(let k=-12;k<=12;k+=4)put(new THREE.BoxGeometry(.07,1.05,.07),ir,d0-1.5,1.6,q+k);
+   put(new THREE.CylinderGeometry(.07,.12,5.6,6),ir,d0-5,2.8,q);put(new THREE.SphereGeometry(.3,8,6),lamp,d0-5,5.75,q);{const [gx,gz]=along(d0-5,q);if((q/28)%2===0)addGlow(gx,5.75,gz,5,0xffd9a0)}
+   if(sea)for(let k=0;k<2;k++){const h=Math.abs(Math.sin(q*12.9+k*78.2)*43758.5)%1;if(h<.28)continue;const len=11+h*h*20,[bx,bz]=along(d0+2.5+len/2,q-7+k*14);boat(Q,bx,bz,ry+(h-.5)*.08,len,Math.floor(h*97))}}
+  T.glowMats.push([lamp,0xffdfa8]);bake(Q,G)}
  if(TH.lm==='sail'){const wh=M(0xf4f6f8,{roughness:.35,metalness:.1}),gl=M(0x6d8fb0,{roughness:.1,metalness:.6}),st=M(0xd8d2c4);
   add(new THREE.CylinderGeometry(70,78,6,32),M(0xd9c79c),0,3,0); // island
   const sail=new THREE.Shape();sail.moveTo(0,0);sail.quadraticCurveTo(62,90,8,320);sail.lineTo(-4,320);sail.lineTo(-4,0);sail.closePath();
@@ -1869,9 +1903,7 @@ function buildDestination(G,TH,cx,cz,Rt,u,along,r1,PS,di){
   add(new THREE.BoxGeometry(520,6,16),stone,0,3,0);const lh=add(new THREE.CylinderGeometry(5,7,46,16),wht,250,26,0);add(new THREE.CylinderGeometry(7.5,7.5,4,16),M(0xc0392b),250,50,0);const lamp=M(0xfff2c0,{emissive:0x000000});add(new THREE.CylinderGeometry(4,4,6,12),lamp,250,55,0);T.glowMats.push([lamp,0xffe080]);addGlow(lx,56,lz,20,0xffe8a0);
   // a harbour full of yachts between the breakwater and the circuit
   const YT=new THREE.Group();let placed=0;for(let k=0;k<160&&placed<38;k++){const x=(r1()-.5)*560,z=40+r1()*320,w=L.localToWorld(new THREE.Vector3(x,0,z));if(!inWater(w.x,w.z)||distToTrack(w.x,w.z)<WALL+30)continue;placed++;
-   const len=18+r1()*30,y=new THREE.Group();y.position.set(x,0.6,z);y.rotation.y=(r1()-.5)*0.4;YT.add(y);
-   const hg=new THREE.CylinderGeometry(len*0.17,len*0.12,len,10,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateY(Math.PI/2);const h=new THREE.Mesh(hg,hull);h.rotation.x=Math.PI;h.position.y=1.2;y.add(h);
-   for(let d=0;d<(len>32?3:2);d++){const b=new THREE.Mesh(new THREE.BoxGeometry(len*0.25*(1-d*0.18),2.2,len*(0.55-d*0.14)),d%2?dk:wht);b.position.set(0,2.6+d*2.2,-len*0.06*d);y.add(b)}}bake(YT,L);
+   const len=18+r1()*30;boat(YT,x,z,(r1()-.5)*.4,len,placed)}bake(YT,L);
   // steep hills behind the town: green below, bare limestone on top, with villas on the lower slopes
   {const pos=[],col=[],ix=[],c=new THREE.Color(),A=SL(0x56683a),B=SL(0x79804f),K=SL(0xa9a08e),RS=72,RR=22;
    for(let k=0;k<7;k++){const h=260+r1()*340,r=(300+r1()*240)*1.25,[hx,hz]=along(-(Rt+520+r1()*420),(r1()-.5)*2200),b=pos.length/3;
@@ -2520,7 +2552,7 @@ function lensUpd(dt){const r=G.mode==='demo'?0:G.rain,on=r>0.03&&$('menu').class
 const RBL={x:0,z:0,vx:0,vz:0};
 function roadBlur(dt){const p=cam.position,d=Math.hypot(p.x-RBL.x,p.z-RBL.z);const ox=p.x-RBL.x,oz=p.z-RBL.z;RBL.x=p.x;RBL.z=p.z;if(dt<=0)return;const v=d/dt,u=NU.uSpd;RBL.vx=v<150?ox/dt:0;RBL.vz=v<150?oz/dt:0;if(v<150)u.value+=(clamp((v-14)/62,0,.85)-u.value)*(1-Math.exp(-dt*6));if(G.studio||v>=150)u.value=0}
 function wxVisual(dt){roadBlur(dt);NU.uCam.value.copy(cam.position);if(T&&T.streak){T.streak.visible=!!TODV.night&&G.wet>.2;T.streak.material.color.setScalar(clamp((G.wet-.2)*1.2,0,.62))}NU.uT.value=(NU.uT.value+dt)%3600;if(G.studio){if(lensC.style.display!=='none')lensC.style.display='none';rainCloud.visible=false;return}lensUpd(dt);if(window.__sun){skyMesh.position.copy(cam.position);SKYU.rain.value=G.rain;if(Math.abs(G.rain-envRain)>0.4||(G.rain<0.02&&envRain>0.02))buildEnv();window.__sun.position.copy(cam.position).addScaledVector(SPRDIR,4200);window.__stars.position.copy(cam.position);window.__stars.material.opacity=1-G.rain;window.__sun.material.opacity=1-G.rain}const r=G.rain,w=G.wet;
- _wc.copy(FOG_D).lerp(FOG_W,r);scene.fog.color.copy(_wc);scene.background.copy(_wc);scene.fog.near=140-120*r;scene.fog.far=TODV.night?2600-1900*r:(TODV.far||5000)*(1-r)+900*r;NU.uWet.value=w;NU.uDry.value=G.line||0;NU.uSkyR.value.copy(scene.fog.color).convertSRGBToLinear().multiplyScalar(TODV.night?1.6:.72);
+ if(T&&T.water)waterTOD(r);_wc.copy(FOG_D).lerp(FOG_W,r);scene.fog.color.copy(_wc);scene.background.copy(_wc);scene.fog.near=140-120*r;scene.fog.far=TODV.night?2600-1900*r:(TODV.far||5000)*(1-r)+900*r;NU.uWet.value=w;NU.uDry.value=G.line||0;NU.uSkyR.value.copy(scene.fog.color).convertSRGBToLinear().multiplyScalar(TODV.night?1.6:.72);
  sun.intensity=TODV.sunInt*(1-(TODV.night?0.3:0.85)*Math.min(1,r*1.25));R.toneMappingExposure=TODV.exp+0.12*r;rainCloud.opacity=r*0.95;rainCloud.visible=r>0.02;
  if(r>0.05&&dt>0&&T){const n=Math.min(40,r*S.gfx*900*dt+r*200*dt);for(let k=0;k<n;k++){const a=Math.random()*6.283,dd=2+Math.random()*28;emit(cam.position.x+Math.cos(a)*dd,0.05,cam.position.z+Math.sin(a)*dd,0,1.2,0,0.22,0.08,0.6,0.85,0.88,0.92,0.55*r)}}hemi.intensity=(TODV.hInt+0.55*r*(1-TODV.night))*(SAFE>1?SAFEK:1)+(SAFE>1?SAFEB:0);cloudMat.color.copy(cloudBase).multiplyScalar(1-0.45*r);
  if(T&&T.rubM)T.rubM.opacity=1-.72*w;skMesh.material.opacity=.72*(1-.65*w);if(T&&T.wetMats)for(const [m,r0,c0] of T.wetMats){m.roughness=r0-(r0-0.16)*w*0.9;m.color.copy(c0).multiplyScalar(1-0.38*w)}
@@ -6983,7 +7015,7 @@ function hmBuild(){const n=T.n,M=1250,b=T.b||(()=>{let a=1e9,c=-1e9,d=1e9,e=-1e9
   if(T.wl)for(const [si,sg] of[[0,1],[1,-1]]){const w=T.wl[si],m=new Float32Array(n);for(let i=0;i<n;i++){m[i]=w[i];if(BRi(i))continue;for(let l=HW+KERB+1;l<w[i];l+=0.5)if(Math.abs(at(T.px[i]+T.nx[i]*sg*l,T.pz[i]+T.nz[i]*sg*l)-T.py[i])>0.9){m[i]=Math.max(HW+KERB+1,l-0.5);break}}
    const lo=new Float32Array(n);for(let i=0;i<n;i++){let v=1e9;for(let k=-5;k<=5;k++)v=Math.min(v,m[(i+k+n)%n]);lo[i]=v}const s2=smooth(lo,4);for(let i=0;i<n;i++)w[i]=Math.min(w[i],Math.min(lo[i]+0.5,s2[i]))}}
  Object.assign(HM,{nx,nz,minx,minz,cell,dist,Hn,T,bank:q.length?near:null})}
-function hmFinish(){const {nx,nz,minx,minz,cell,dist,Hn}=HM,N=nx*nz;let lo=1e9;for(let i=0;i<T.n;i++)lo=Math.min(lo,T.py[i]);const Hw=lo-1.6,wet=new Uint8Array(N);
+function hmFinish(){const {nx,nz,minx,minz,cell,dist,Hn}=HM,N=nx*nz;let lo=1e9;for(let i=0;i<T.n;i++)lo=Math.min(lo,T.py[i]);const Hw=HM.sea=lo-1.6,wet=new Uint8Array(N);
  for(let g=0;g<N;g++){if(T.water&&inWater(minx+((g%nx)+0.5)*cell,minz+(((g/nx)|0)+0.5)*cell)&&dist[g]>WALL+20){wet[g]=1;Hn[g]=Hw}}
  // round the bridge: ground away from the roads becomes a smooth slope between them (no steps or ledges)
  if(T.bridge){const B=T.bridge,cx=T.px[B.lo],cz=T.pz[B.lo],Rr=320,gx0=Math.max(1,Math.floor((cx-Rr-minx)/cell)),gx1=Math.min(nx-2,Math.ceil((cx+Rr-minx)/cell)),gz0=Math.max(1,Math.floor((cz-Rr-minz)/cell)),gz1=Math.min(nz-2,Math.ceil((cz+Rr-minz)/cell)),free=[];
