@@ -757,14 +757,14 @@ body.phone #msg{font-size:20px!important;top:17%!important}body.phone #msg small
 #gear{display:grid;place-items:center;font-weight:900;font-size:76px;line-height:1;border-width:0 1px!important;padding-bottom:5px}
 #bat{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;padding-right:16px}
 #batT{font-size:32px;line-height:1.38;height:44px;font-weight:700;color:#4cc3ff}#batT small{font-size:15px;margin-left:3px}
-#batBar{position:absolute;right:7px;top:8px;bottom:8px;width:11px;background:#1e1e1f;overflow:hidden}#batI{position:absolute;left:0;right:0;bottom:0;height:80%;background:#4cc3ff}
+#batBar{position:absolute;right:7px;top:8px;bottom:8px;width:11px;background:#1e1e1f;overflow:hidden}#batI{position:absolute;left:0;right:0;bottom:0;height:100%;transform-origin:50% 100%;background:#4cc3ff}
 #bat.deploy #batS{color:#4cc3ff}#bat.recharge #batS,#bat.recharge #batT{color:#2bd46f}#bat.recharge #batI{background:#2bd46f}#bat.boost #batS,#bat.boost #batT{color:#ffd21a}#bat.boost #batI{background:#ffd21a}
 #tyre,#aero,#ovt{border-top-width:1px!important;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;font-weight:700;white-space:nowrap}
 #tyre{gap:7px}#tyL{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:3px solid #ffd21a;font-size:12px;font-weight:900}
 #aero{border-left-width:1px!important;border-right-width:1px!important}#aero,#ovt{color:#80858f}
 #aero.av{color:var(--green)}#aero.op{background:var(--green);color:#0e1511}
 #ovt.av{color:#ffb020}#ovt.op{background:#ffb020;color:#2a1a00}
-#tow{position:absolute;left:0;top:0;height:74px;width:5px;background:#1e1e1f;opacity:0;transition:opacity .2s}#towI{position:absolute;left:0;right:0;bottom:0;height:0;background:#cfe6ff}
+#tow{position:absolute;left:0;top:0;height:74px;width:5px;background:#1e1e1f;opacity:0;transition:opacity .2s}#towI{position:absolute;left:0;right:0;bottom:0;height:100%;transform:scaleY(0);transform-origin:50% 100%;background:#cfe6ff}
 #tow span{position:absolute;left:10px;bottom:10px;font-size:12px;line-height:1;font-weight:700;color:#cfe6ff}
 #dmg{position:absolute;right:14px;bottom:72px;width:58px;height:96px;background:var(--panel);border-radius:8px;padding:4px}
 #pitO{position:absolute;top:196px;right:14px;max-width:250px;background:var(--panel);border-radius:3px;padding:8px 12px;text-align:left;font-size:16px!important;font:700 22px/1.2 "Titillium Web",sans-serif;font-variant-numeric:tabular-nums}
@@ -1156,7 +1156,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 12';
+const VERSION='1 Jan, version 13';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -3538,6 +3538,7 @@ function drawDmg(){const D=P.D,el=$('dmg');const w=i=>dmgCol(Math.max(D.sus[i],D
  el.querySelector('.fl').setAttribute('fill',dmgCol(D.fw[0]));el.querySelector('.fr').setAttribute('fill',dmgCol(D.fw[1]));el.querySelector('.rw').setAttribute('fill',dmgCol(D.rw));el.querySelector('.bd').setAttribute('fill',dmgCol(D.floor));
  ['w0','w1','w2','w3'].forEach((k,i)=>el.querySelector('.'+k).setAttribute('fill',w(i)))}
 let hudT=0;
+let hudC=0;
 function hud(dt){
  if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').classList.remove('show')}
  if(!P)return;
@@ -3546,9 +3547,9 @@ function hud(dt){
  const fr=clamp((P.rpm-7000)/5000,0,1),on=Math.round(fr*15);ledEls.forEach((e,i)=>{const k=i<on?(i<5?'#22e36b':i<10?'#ff2b2b':'#5a7dff'):'';if(e._k!==k){e._k=k;e.style.background=k;e.style.boxShadow=k?'0 0 7px '+k:''}});
  const A=$('aero');if(P.sm){A.className='op';A.textContent='STRAIGHT'}else if(T.drs[P.idx]&&!P.ai){A.className='av';A.textContent='STRAIGHT'}else{A.className='';A.textContent='CORNER'}
  const O=$('ovt');O.className=P.ovtOn?'op':(P.ovtOK&&P.ovtE>0)?'av':'';O.textContent=P.ovtOn?'OVERTAKE '+P.ovtE.toFixed(2):'OVERTAKE';
- $('batI').style.height=(P.soc/SOCMAX*100)+'%';$('batT').firstChild.data=P.soc.toFixed(1);
+ {const h=Math.round(P.soc/SOCMAX*100)+'%',b=$('batI'),t=$('batT').firstChild,v=P.soc.toFixed(1);if(b._h!==h){b._h=h;b.style.transform='scaleY('+parseInt(h)/100+')'}if(t.data!==v)t.data=v}
  const bs=P.boost?'BOOST':P.dep>40?'DEPLOY':P.harv>40?'RECHARGE':'';const B=$('bat');B.className=bs.toLowerCase();$('batS').textContent=bs||'BATTERY';
- $('tow').style.opacity=P.tow>0.06?1:0;$('towI').style.height=Math.min(100,P.tow*100)+'%';
+ {const o=P.tow>0.06?1:0,h=Math.round(Math.min(100,P.tow*100))+'%',a=$('tow'),b=$('towI');if(a._o!==o)a.style.opacity=a._o=o;if(b._h!==h){b._h=h;b.style.transform='scaleY('+parseInt(h)/100+')'}}
  if(P.dmgDirty){drawDmg()}
  {const t=P.ty,tc=t.temp<0.82?'COLD':t.temp>1.18?'HOT':'OK';$('tyL').textContent=t.c;$('tyL').style.borderColor=TYRE_HEX[t.c];$('tyW').textContent=Math.round(t.wear*100)+'%';const te=$('tyT');te.textContent=tc;te.className=tc.toLowerCase()}
  $('vscB').classList.toggle('hide',!(G.vsc>0));
@@ -3568,7 +3569,8 @@ function hud(dt){
  if(G.state==='lights'){lampEls.forEach((e,i)=>e.querySelectorAll('i').forEach(x=>x.classList.toggle('on',i<G.litN)));if(G.litN!==G.lastLit){if(G.litN>0)au.beep(false);G.lastLit=G.litN}}
  if(T.lamps)T.lamps.forEach(l=>l.m.material.color.setHex(G.state==='lights'&&l.i<G.litN?0xff2200:0x300808));
  if(G.state==='race'&&G.mode!=='tag'&&P.v>6&&!P.ai&&!P.pit&&!P.slide&&!P.air){const dp=Math.sin(P.h)*T.tx[P.idx]+Math.cos(P.h)*T.tz[P.idx];if(dp<-0.3){G.wrongT+=dt;if(G.wrongT>1&&msgT<=0.1)toast('WRONG WAY','Press R to reset',1)}else G.wrongT=0}
- hudT-=dt;if(hudT>0)return;hudT=0.2;if(radioT>0)radioPlace();
+ hudT-=dt;if(hudT>0){if((hudC-=dt)<=0&&G.state==='race'&&(P.done>=0||G.mode==='race')){hudC=.045;const e=$('timing').querySelector('.big');if(e)e.textContent=fmt(G.time-P.lapStart)}return}hudT=0.2; // the running lap time ticks 20 times a second, the rest 5 times
+if(radioT>0)radioPlace();
  const st=standings(),lead=st[0];
  if(G.mode==='race'){
   const lapN=clamp(lead.done+1,1,G.laps);
@@ -7455,6 +7457,17 @@ function shHold(sc,c){try{if(!SHW.p&&!(SHW.want&&shStart(sc,c)))return false;con
 {const a=buildTrack,b=setupSession,d=applyTOD,e=applyGfx;buildTrack=function(){const r=a.apply(this,arguments);SHW.want=true;return r};setupSession=function(){const r=b.apply(this,arguments);SHW.want=true;return r};applyTOD=function(){const r=d.apply(this,arguments);SHW.want=true;return r};applyGfx=function(){const r=e.apply(this,arguments);SHW.want=true;return r}}
 {const _rr=R.render.bind(R);R.render=function(sc,c){if(sc!==scene)return _rr(sc,c);try{cbFill(c);try{kbFill(c)}catch(e){KB.off=true;kbDrop();if(T&&T.crew)for(const r of T.crew)for(const m of r.members)m.g.traverse(o=>{o.layers.mask=1});console.warn('crew batch',e)}sc.autoUpdate=false}catch(e){if(!CB.err){CB.err=e;console.warn('batch',e)}}if(shHold(sc,c)){sc.autoUpdate=true;return}// a car that is skipped has parts still standing where it was last seen, so its lights would float there
  const H=CB.list.filter(x=>x.m.g.off&&x.m.g.visible);for(const x of H)x.m.g.visible=false;try{return _rr(sc,c)}finally{sc.autoUpdate=true;for(const x of H)x.m.g.visible=true}}}
+
+// ---- the display is only touched when something on it changes ----
+// The speed, gear, battery, tyre and timing boxes were written again for every picture, even with the same words in them, and the browser
+// then worked out the layout of the page and painted the whole panel again each time.
+{const TC=Object.getOwnPropertyDescriptor(Node.prototype,'textContent'),CN=Object.getOwnPropertyDescriptor(Element.prototype,'className'),IH=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+ if(TC&&CN&&IH&&$('hud'))for(const e of $('hud').querySelectorAll('div[id],span[id],b[id],i[id]')){let h=null,f=null,n=0;
+  Object.defineProperty(e,'textContent',{configurable:true,get(){return TC.get.call(e)},set(v){v=v==null?'':String(v);const k=e.firstChild;if(k&&k===e.lastChild&&k.nodeType===3?k.data===v:!k&&!v)return;h=null;TC.set.call(e,v)}});
+  Object.defineProperty(e,'className',{configurable:true,get(){return CN.get.call(e)},set(v){v=String(v);if(CN.get.call(e)!==v)CN.set.call(e,v)}});
+  Object.defineProperty(e,'innerHTML',{configurable:true,get(){return IH.get.call(e)},set(v){v=String(v);if(v===h&&e.firstChild===f&&e.childNodes.length===n)return;IH.set.call(e,v);h=v;f=e.firstChild;n=e.childNodes.length}});
+  const c=e.classList,A=c.add,D=c.remove,G_=c.toggle;c.add=function(...a){for(const k of a)if(!c.contains(k))A.call(c,k)};c.remove=function(...a){for(const k of a)if(c.contains(k))D.call(c,k)};
+  c.toggle=function(k,on){if(on!==undefined&&!!on===c.contains(k))return !!on;return on===undefined?G_.call(c,k):G_.call(c,k,on)}}}
 
 // ---- 3. FPS counter (Settings) ----
 const FPSC={n:0,t:0,worst:0};
