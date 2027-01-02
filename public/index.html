@@ -1359,6 +1359,10 @@ function updParts(dt){let sk=0;for(let i=0;i<PN;i++){const p=pData[i];if(p.l>0){
 /* ---------- skid marks ---------- */
 const SKN=2400,skP=new Float32Array(SKN*18),skGeo=new THREE.BufferGeometry();skGeo.setAttribute('position',new THREE.BufferAttribute(skP,3));skGeo.setDrawRange(0,0);
 const skMesh=new THREE.Mesh(skGeo,new THREE.MeshBasicMaterial({color:0x0e0e10,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));skMesh.frustumCulled=false;scene.add(skMesh);
+// skid marks: darker in the middle of the tyre, soft at the edges, patchy along the road
+{const a=new Float32Array(SKN*6);for(let i=0;i<a.length;i++)a[i]=[0,0,1,1,0,1][i%6];skGeo.setAttribute('aU',new THREE.BufferAttribute(a,1));const m=skMesh.material;m.opacity=.72;m.customProgramCacheKey=()=>'skid';
+ m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);sh.uniforms.tN=NU.tN;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aU;varying vec3 vSk;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=vec3(position.xz,aU);');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tN;varying vec3 vSk;').replace('#include <map_fragment>','float e_=min(vSk.z,1.-vSk.z);diffuseColor.a*=smoothstep(0.,.2,e_)*(.72+.28*smoothstep(.5,.3,e_))*(.3+.85*texture2D(tN,vSk.xy*.19).g)*(.72+.45*texture2D(tN,vSk.xy*1.3).b);')}}
 let skH=0,skC=0;
 function skid(ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=Math.hypot(dx,dz);if(l<0.03||l>4)return;const px=-dz/l*0.17,pz=dx/l*0.17,y=0.045,o=skH*18;
  const v=[ax+px,y,az+pz,bx+px,y,bz+pz,ax-px,y,az-pz,ax-px,y,az-pz,bx+px,y,bz+pz,bx-px,y,bz-pz];for(let k=0;k<18;k++)skP[o+k]=v[k];
@@ -1512,7 +1516,7 @@ function buildTrackMesh(){
  ribbon({a:i=>Math.max(-HW,T.off[i]-1.4),b:i=>Math.min(HW,T.off[i]+1.4),ya:0.024,uv:6,mat:new THREE.MeshBasicMaterial({map:texRubber,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})});
  {const tex=ctex(64,256,(g,w,h)=>{for(let k=0;k<14;k++){const x=6+Math.random()*52,a=0.08+Math.random()*0.22;g.fillStyle=`rgba(12,12,14,${a})`;g.fillRect(x,Math.random()*60,1.5+Math.random()*2.5,h)}},true);
   const bz=new Uint8Array(n);for(let i=0;i<n;i++){const a=T.vt[i],b=T.vt[(i+18)%n];bz[i]=a-b>10?1:0}
-  ribbon({a:i=>Math.max(-HW,T.off[i]-1.15),b:i=>Math.min(HW,T.off[i]+1.15),ya:0.026,uv:14,filter:i=>bz[i],mat:new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})})}
+  ribbon({a:i=>Math.max(-HW,T.off[i]-1.15),b:i=>Math.min(HW,T.off[i]+1.15),ya:0.026,uv:14,filter:i=>bz[i],mat:T.rubM=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})})}
  const white=natural(new THREE.MeshStandardMaterial({color:0xdad9d4,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),'paint');
  ribbon({a:HW-0.45,b:HW-0.2,ya:0.034,mat:white});ribbon({a:-HW+0.2,b:-HW+0.45,ya:0.034,mat:white});
  const vc=natural(new THREE.MeshStandardMaterial({map:texKerb,roughness:.62}),'kerb'),kt=new Float32Array(n);
@@ -1522,10 +1526,12 @@ function buildTrackMesh(){
  ribbon({a:HW+0.4,b:kw,ya:0.03,yb:0.085,mat:vc,uv:9,filter:kf});ribbon({a:i=>-kw(i),b:-HW-0.4,ya:0.085,yb:0.03,mat:vc,uv:9,filter:kf});
  {const gp=natural(new THREE.MeshStandardMaterial({color:SL(0x2c5a41),roughness:.85,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),'paint');ribbon({a:kw,b:gw,ya:0.03,mat:gp,filter:kf});ribbon({a:i=>-gw(i),b:i=>-kw(i),ya:0.03,mat:gp,filter:kf})}
  const grv=natural(new THREE.MeshStandardMaterial({map:texGravel,roughness:1}),'gravel');
- ribbon({a:HW+KERB,b:i=>WLs(i,0)-0.5,ya:0.015,mat:grv,uv:4,filter:i=>T.grav[0][i]});ribbon({a:i=>-WLs(i,1)+0.5,b:-HW-KERB,ya:0.015,mat:grv,uv:4,filter:i=>T.grav[1][i]});
+ ribbon({a:HW+KERB,b:i=>WLs(i,0)-0.5,ya:0.02,seg:6,mat:grv,uv:4,filter:i=>T.grav[0][i]});ribbon({a:i=>-WLs(i,1)+0.5,b:-HW-KERB,ya:0.02,seg:6,mat:grv,uv:4,filter:i=>T.grav[1][i]});
  const ro=tarM;
  ribbon({a:HW+KERB,b:HW+4,ya:0.012,mat:ro,uv:6,filter:i=>!T.grav[0][i]});ribbon({a:-HW-4,b:-HW-KERB,ya:0.012,mat:ro,uv:6,filter:i=>!T.grav[1][i]});
  const bm=new THREE.MeshStandardMaterial({map:texBarrier,side:THREE.DoubleSide,roughness:.7});
+ // from behind, the advert boards are plain grey panels instead of adverts in mirror writing (the walls on the two sides of the track are built mirrored: below zero is the left one)
+ bm.customProgramCacheKey=()=>'boards';bm.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nif(gl_FrontFacing==(vUv.x<0.)){float q_=fract(abs(vUv.x)*28.);diffuseColor.rgb=vec3(.13,.135,.14)*(.55+.45*step(.06,q_))*(.7+.3*step(.1,abs(vUv.y-.5)));}')};
  wall(i=>WLs(i,0),0,1.1,bm,false,64,i=>sideOK(1)(i)&&!XC(i));wall(i=>-WLs(i,1),0,1.1,bm,true,64,i=>sideOK(-1)(i)&&!XC(i));
  const fm=new THREE.MeshLambertMaterial({map:texFence,transparent:true,depthWrite:false,side:THREE.DoubleSide});
  wall(i=>WLs(i,0)+0.15,1.1,4.3,fm,false,2.6,i=>sideOK(1)(i)&&!XC(i)).castShadow=false;wall(i=>-WLs(i,1)-0.15,1.1,4.3,fm,false,2.6,i=>sideOK(-1)(i)&&!XC(i)).castShadow=false;
@@ -1549,7 +1555,7 @@ function buildTrackMesh(){
  if(PS){const L=(d,lat)=>{const k=di(d);return[T.px[k]+T.nx[k]*lat*PS,T.pz[k]+T.nz[k]*lat*PS]};
   const pr=(lo,hi,f,ya,mat,uv)=>ribbon(PS>0?{a:i=>lo(relD(i)),b:i=>hi(relD(i)),ya,mat,uv,filter:f}:{a:i=>-hi(relD(i)),b:i=>-lo(relD(i)),ya,mat,uv,filter:f});
   const onRoad=i=>pitPath(relD(i))!=null&&pitPath(relD((i+1)%n))!=null,inLane=i=>inLaneZone(relD(i))&&inLaneZone(relD((i+1)%n)),blend=i=>onRoad(i)&&!inLane(i);
-  pr(pitLo,pitHi,onRoad,0.017,tarM,6);
+  pr(pitLo,pitHi,onRoad,0.017,TH.paved||TH.sand?tarM:natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.9}),'tar'),6);
   pr(d=>pitHi(d)-0.3,d=>pitHi(d)-0.1,blend,0.03,white);pr(d=>pitLo(d)+0.1,d=>pitLo(d)+0.3,blend,0.03,white);
   pr(()=>PIT.LANE+3.4,()=>PIT.LANE+3.6,i=>inLane(i)&&i%5<3,0.03,white);
   pr(()=>PIT.WALLP+0.3,()=>PIT.WALLP+0.5,inLane,0.03,white);
@@ -2473,7 +2479,7 @@ function wxVisual(dt){roadBlur(dt);NU.uCam.value.copy(cam.position);if(T&&T.stre
  _wc.copy(FOG_D).lerp(FOG_W,r);scene.fog.color.copy(_wc);scene.background.copy(_wc);scene.fog.near=140-120*r;scene.fog.far=TODV.night?2600-1900*r:(TODV.far||5000)*(1-r)+900*r;NU.uWet.value=w;NU.uDry.value=G.line||0;NU.uSkyR.value.copy(scene.fog.color).convertSRGBToLinear().multiplyScalar(TODV.night?1.6:.72);
  sun.intensity=TODV.sunInt*(1-(TODV.night?0.3:0.85)*Math.min(1,r*1.25));R.toneMappingExposure=TODV.exp+0.12*r;rainCloud.opacity=r*0.95;rainCloud.visible=r>0.02;
  if(r>0.05&&dt>0&&T){const n=Math.min(40,r*S.gfx*900*dt+r*200*dt);for(let k=0;k<n;k++){const a=Math.random()*6.283,dd=2+Math.random()*28;emit(cam.position.x+Math.cos(a)*dd,0.05,cam.position.z+Math.sin(a)*dd,0,1.2,0,0.22,0.08,0.6,0.85,0.88,0.92,0.55*r)}}hemi.intensity=(TODV.hInt+0.55*r*(1-TODV.night))*(SAFE>1?SAFEK:1)+(SAFE>1?SAFEB:0);cloudMat.color.copy(cloudBase).multiplyScalar(1-0.45*r);
- if(T&&T.wetMats)for(const [m,r0,c0] of T.wetMats){m.roughness=r0-(r0-0.16)*w*0.9;m.color.copy(c0).multiplyScalar(1-0.38*w)}
+ if(T&&T.rubM)T.rubM.opacity=1-.72*w;if(T&&T.wetMats)for(const [m,r0,c0] of T.wetMats){m.roughness=r0-(r0-0.16)*w*0.9;m.color.copy(c0).multiplyScalar(1-0.38*w)}
  rainL.visible=r>0.02;if(!rainL.visible)return;rainMat.opacity=0.55*r;
  const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,f=G.replay?null:P,sx=f?f.vx*0.035:0,sz=f?f.vz*0.035:0,N=Math.floor(RN*Math.min(1,r*1.25)*(S.gfx?1:0.5));
  for(let i=0;i<RN;i++){const d=rDrops[i],o=i*6;if(i>=N){rPos[o+1]=rPos[o+4]=-999;continue}d[1]-=d[4]*dt;d[0]+=3*dt;if(d[0]>35)d[0]-=70;if(d[1]<-3)d[1]+=32;
@@ -6774,7 +6780,9 @@ function hOnNow(){return !NOHILLS&&HM.ok&&HM.T===T&&!G.showcase&&!G.studio&&!G.r
   const VR=(i,s)=>T.vr?T.vr[s][i]:WLs(i,s)+30,mid=(i,s)=>Math.min(WLs(i,s)+8,VR(i,s));
   // the strip between the road and the run-off: without it the lower grass sheet showed through as a dark trench
   ribbon({a:HW-0.1,b:HW+4,ya:-0.06,mat:vm,uv:40});ribbon({a:-HW-4,b:-HW+0.1,ya:-0.06,mat:vm,uv:40});
-  ribbon({a:HW+3.95,b:i=>mid(i,0),ya:-0.012,yb:-0.15,mat:vm,uv:40});ribbon({a:i=>-mid(i,1),b:-HW-3.95,ya:-0.15,yb:-0.012,mat:vm,uv:40});
+  // beside a gravel trap the grass only starts behind the gravel, or it pokes through it on a slope
+  const gs=(i,s)=>T.grav[s][i]&&T.grav[s][(i+1)%T.n]&&T.grav[s][(i-1+T.n)%T.n]?WLs(i,s)-0.7:HW+3.95;
+  ribbon({a:i=>gs(i,0),b:i=>mid(i,0),ya:-0.012,yb:-0.15,mat:vm,uv:40});ribbon({a:i=>-mid(i,1),b:i=>-gs(i,1),ya:-0.15,yb:-0.012,mat:vm,uv:40});
   ribbon({a:i=>mid(i,0),b:i=>VR(i,0),ya:-0.15,yb:-0.5,mat:vm,uv:40,filter:i=>VR(i,0)-mid(i,0)>1});vm.side=THREE.DoubleSide;
   {const SK=16,ok=(i,s)=>{if(BRi(i))return false;const sg=s?-1:1,L=VR(i,s)+SK,x=T.px[i]+T.nx[i]*sg*L,z=T.pz[i]+T.nz[i]*sg*L;return hmDist(x,z)>L-3};
    ribbon({a:i=>VR(i,0),b:i=>VR(i,0)+SK,ya:-0.5,yb:-40,mat:vm,uv:40,filter:i=>ok(i,0)});ribbon({a:i=>-VR(i,1)-SK,b:i=>-VR(i,1),ya:-40,yb:-0.5,mat:vm,uv:40,filter:i=>ok(i,1)});
