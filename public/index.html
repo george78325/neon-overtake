@@ -3459,20 +3459,22 @@ const SYN={sr:32000,
  kerb(){const sr=this.sr,N=48,g=Math.round(sr/88),n=N*g,d=new Float32Array(n);for(let k=0;k<N;k++){const a=.7+Math.random()*.5,f=82+Math.random()*26,t0=k*g+Math.round((Math.random()-.5)*g*.12);
    for(let j=0;j<g*2.6;j++){const t=j/sr;d[(t0+j+n)%n]+=a*(Math.sin(2*Math.PI*f*t)*Math.exp(-t/.010)+(Math.random()*2-1)*.5*Math.exp(-t/.0016))}}
   const o=d.slice();this.bp(d,240,2,.8,o);this.bp(d,1300,3,.6,o);return this.norm(o,.24)},
- // lots of tiny knocks: stones under the floor, raindrops, bits of carbon fibre
- grains(sec,rate,f0,f1,dc,env){const sr=this.sr,n=Math.round(sec*sr),d=new Float32Array(n),N=Math.round(sec*rate);for(let k=0;k<N;k++){const u=Math.random(),t0=Math.floor(u*n),e=env?env(u):1;if(e<.004)continue;const f=f0*Math.pow(f1/f0,Math.random()),a=Math.pow(Math.random(),2.2)*e,ph=Math.random()*6.28,tau=dc*(.5+Math.random())*sr,L=Math.min(tau*6,env?n-t0:n)|0,w=2*Math.PI*f/sr;
-   for(let j=0;j<L;j++)d[(t0+j)%n]+=a*Math.sin(w*j+ph)*Math.exp(-j/tau)}return d},
+ // splinters of carbon fibre: dry little knocks that thin out. env says how many and how loud, from start (0) to end (1)
+ shards(sec,rate,env){const sr=this.sr,n=Math.round(sec*sr),o=new Float32Array(n);for(const [f,q,g,ms] of[[950,1.1,.9,2.6],[2300,1,1,1.3],[4800,.9,.8,.7]]){const d=new Float32Array(n),N=Math.round(sec*rate/2.2);for(let k=0;k<N;k++){const u=Math.random(),e=env(u);if(e<.004)continue;const t0=u*n|0,a=Math.pow(Math.random(),2.4)*e*3,tau=ms*sr/1000*(.5+Math.random()),L=Math.min(n-t0,tau*6)|0;for(let j=0;j<L;j++)d[t0+j]+=a*(Math.random()*2-1)*Math.exp(-j/tau)}this.bp(d,f,q,g,o,1)}return o},
  // dry grit: every grain is a tiny burst of plain noise. It must never be a ringing tone, because lots of short ringing tones sound like bubbles in water
  grit(sec,parts){const sr=this.sr,n=Math.round(sec*sr),o=new Float32Array(n);for(const [rate,ms,f,q,g,pw] of parts){const d=new Float32Array(n),N=Math.round(sec*rate);for(let k=0;k<N;k++){const t0=Math.random()*n|0,a=Math.pow(Math.random(),pw),tau=ms*sr/1000*(.4+Math.random()*1.2),L=Math.min(n,tau*5)|0;for(let j=0;j<L;j++)d[(t0+j)%n]+=a*(Math.random()*2-1)*Math.exp(-j/tau)}
    const e=new Float32Array(n);this.bp(d,f,q,1,e);this.norm(e,.2);for(let i=0;i<n;i++)o[i]+=e[i]*g}return this.norm(o,.16)},
- // rubber on the limit: a tone that wobbles and tears
- squeal(){const sr=this.sr,n=sr*2,d=new Float32Array(n),W=[1,3,7,13].map(k=>[k*(1+(Math.random()*3|0)),Math.random()*6.28]);let ph=0;const fr=i=>840*(1+.035*W.reduce((s,[k,p])=>s+Math.sin(2*Math.PI*k*i/n+p),0));let tot=0;for(let i=0;i<n;i++)tot+=fr(i)/sr;const fix=Math.round(tot)/tot;let r=0;
-  for(let i=0;i<n;i++){ph+=fr(i)*fix/sr*2*Math.PI;r+=(Math.random()*2-1-r)*.25;d[i]=(Math.sin(ph)+.5*Math.sin(2*ph+.6)+.34*Math.sin(3*ph)+.16*Math.sin(5*ph))*(.55+r*.9)+(Math.random()*2-1)*.22}
-  const o=new Float32Array(n);this.bp(d,1000,1.1,1,o);this.bp(d,2300,1.4,.6,o);return this.norm(o,.2)},
+ // rubber on the limit. The pitch shakes and tears all the time, so it is never a clean whistle. lock: a wheel that has stopped turning, lower, rougher and juddering
+ squeal(lock){const sr=this.sr,n=sr*2.2|0,d=new Float32Array(n),f0=lock?560:760,jt=new Float32Array(n),am=new Float32Array(n);{const z=new Float32Array(n),y=new Float32Array(n);for(let i=0;i<n;i++){z[i]=Math.random()*2-1;y[i]=Math.random()*2-1}this.bp(z,lock?34:46,.6,1,jt);this.bp(y,lock?27:60,.7,1,am);this.norm(jt,.3);this.norm(am,.3)}
+  let tot=0;const fr=i=>f0*(1+(lock?.22:.16)*jt[i]);for(let i=0;i<n;i++)tot+=fr(i)/sr;const fix=Math.round(tot)/tot;let ph=0;for(let i=0;i<n;i++){ph+=fr(i)*fix/sr*2*Math.PI;d[i]=(Math.sin(ph)+.6*Math.sin(2*ph+.6)+.45*Math.sin(3*ph)+.25*Math.sin(4*ph+1)+.2*Math.sin(5*ph))*clamp(.55+am[i]*(lock?1.5:1.1),0,2)*.6+(Math.random()*2-1)*(lock?.9:.75)*clamp(.6+am[i],.1,2)}
+  const o=new Float32Array(n);for(const [f,q,g] of lock?[[620,.9,1],[1500,1.1,.8],[3000,.9,.4]]:[[950,1,1],[2100,1.1,.7],[4200,.9,.25]])this.bp(d,f,q,g,o);return this.norm(o,.2)},
+ // one-shots: driving into standing water, and the plank under the car slapping the road
+ splash(){const sr=this.sr,n=sr*.75|0,z=new Float32Array(n),o=new Float32Array(n);let w=1;for(let i=0;i<n;i++){const t=i/sr;if(i%160===0)w=.5+Math.random();z[i]=(Math.random()*2-1)*w*Math.min(1,t/.012)*(Math.exp(-t/.07)+.35*Math.exp(-t/.22))*Math.min(1,(n-i)/900)}this.bp(z,210,.7,1.6,o,1);this.bp(z,900,.5,.8,o,1);this.bp(z,3600,.5,.9,o,1);return this.norm(o,.16)},
+ plank(){const sr=this.sr,n=sr*.24|0,z=new Float32Array(n),o=new Float32Array(n);let w=1;for(let i=0;i<n;i++){const t=i/sr;if(i%110===0)w=.2+Math.random()*1.5;z[i]=(Math.random()*2-1)*w*Math.min(1,t/.002)*(Math.exp(-t/.05)+2*Math.exp(-t/.006))*Math.min(1,(n-i)/600)}for(const [f,q,g] of[[170,1,1.5],[1900,2,.8],[3300,3,.9],[6000,1.2,.5]])this.bp(z,f,q,g,o,1);return this.norm(o,.16)},
  // bodywork dragging along a barrier
  scrape(){const sr=this.sr,n=sr*1.5|0,d=new Float32Array(n);let g=0;for(let i=0;i<n;i++){if(i%90===0)g=.25+Math.random()*Math.random()*1.6;d[i]=(Math.random()*2-1)*g}const o=new Float32Array(n);for(const [f,q,a] of[[420,2,.9],[1350,7,1.3],[2240,10,1.3],[3650,9,1],[5400,6,.5]])this.bp(d,f,q,a,o);return this.norm(o,.2)},
  // a hit: the crunch of carbon fibre, ringing metal and, for a big one, pieces landing afterwards
- crash(big){const sr=this.sr,s=big?1.9:.55,n=sr*s|0,o=this.grains(s,big?900:1100,700,5200,.0035,u=>{const t=u*s;return Math.exp(-t/(big?.16:.07))+(big&&t>.22?.16*Math.exp(-(t-.22)/.5):0)}),z=new Float32Array(n);
+ crash(big){const sr=this.sr,s=big?1.9:.55,n=sr*s|0,o=this.shards(s,big?900:1100,u=>{const t=u*s;return Math.exp(-t/(big?.16:.07))+(big&&t>.22?.16*Math.exp(-(t-.22)/.5):0)}),z=new Float32Array(n);
   for(let i=0;i<n;i++)z[i]=(Math.random()*2-1)*Math.exp(-i/sr/(big?.11:.045));this.bp(z,260,.8,1.9,o,1);this.bp(z,900,.9,1.3,o,1);this.bp(z,2600,1,.6,o,1);
   const md=big?[213,347,518,731,1123,1587,2210]:[388,702,1240];for(const f0 of md){const f=f0*(.93+Math.random()*.14),a=(big?.17:.10)*(.5+Math.random()*.5),tau=(big?.32:.08)*(.5+Math.random())*Math.pow(300/f0,.25);for(let i=0;i<n;i++){const t=i/sr;o[i]+=a*Math.sin(2*Math.PI*f*t)*Math.exp(-t/tau)}}
   let m=0;for(let i=0;i<n;i++){o[i]=Math.tanh(o[i]*1.5);m=Math.max(m,Math.abs(o[i]))}for(let i=0;i<n;i++)o[i]*=.9/m*Math.min(1,(n-i)/800);return o},
@@ -3518,12 +3520,16 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   // tyres, floor, wind and rain
   const noise=(ty,f,q,soft)=>{const g=G0(0,W),b=F(ty,f,q,g);ns(b,1,soft);return{g,b}};
   this.wn=noise('bandpass',600,.6,1);this.gr=noise('lowpass',240,.8);this.sp=noise('bandpass',3200,.5);this.bk=noise('bandpass',260,1.4);this.scB=noise('bandpass',900,2);
-  this.loops={};this.gvF=F('lowpass',6000,.5,W);for(const k of['sq','kb','gv','sc','dr','cr'])this.loops[k]={g:G0(0,k==='cr'?0:k==='gv'?this.gvF:W),s:null};
+  this.loops={};this.gvF=F('lowpass',6000,.5,W);for(const k of['sq','lk','kb','gv','sc','dr','cr'])this.loops[k]={g:G0(0,k==='cr'?0:k==='gv'?this.gvF:W),s:null};
   this.crP=PN(W);this.crF=F('lowpass',5000,.5,this.crP);this.loops.cr.g.connect(this.crF);
   // the crowd and the rain are wide: two different stretches of the same loop, one on each side
   this.wide=(b,to)=>{for(const q of[-.8,.8]){const p=PN(to);if(p.pan)p.pan.value=q;else p.gain.value=.6;const s=x.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=1+q*.03;s.connect(p);s.start(0,b.duration*(q<0?.05:.55));to._s=s}return to._s};this.rn={g:G0(0,W)};this.wide(pb,F('highpass',1500,.5,this.rn.g));
   // the cars around you. Each one keeps its own voice for as long as it is close
   this.vo=[];const nv=matchMedia('(any-pointer:fine)').matches?5:4;for(let i=0;i<nv;i++){const pn=PN(W),g=G0(0,pn),lp=F('lowpass',5000,.5,g),on=G0(0,lp),off=G0(0,lp),ag=G0(0,pn),af=F('bandpass',700,.6,ag);ns(af,.8+i*.1,1);this.vo.push({pn,g,lp,on,off,ag,af,c:null,vr:0,so:null,sf:null})}
+  this.skP=PN(W);this.skG=G0(0,this.skP);this.skF=F('lowpass',5000,.5,this.skG); // another car's tyres
+  // outdoors every sound comes back from stands, trees and walls: a few early echoes and a short dark tail, kept low
+  {const n=x.sampleRate*1.1|0,ir=x.createBuffer(2,n,x.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){const u=i/n;l+=((Math.random()*2-1)-l)*(.5-.38*u);q[i]=i<x.sampleRate*.02?0:l*.35*Math.pow(1-u,3.5)}for(let k=0;k<16;k++){const at=(.016+Math.random()*Math.random()*.2)*x.sampleRate|0,a=(Math.random()<.5?-1:1)*.9*Math.exp(-at/x.sampleRate/.09);for(let j=0;j<24;j++)q[at+j]+=a*Math.exp(-j/6)}}
+   const cv=x.createConvolver();cv.buffer=ir;this.rvG=G0(0,this.fx);W.connect(cv).connect(this.rvG)}
   this.pkG=G0(0,W);this.pkF=F('lowpass',900,.5,this.pkG);
   this.jobs(x)},
  // makes the sounds one by one between frames
@@ -3531,8 +3537,8 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   const J=[];for(const [r,on] of[[10000,1],[4300,1],[7600,0],[7200,1],[12200,1],[5700,1],[4300,0],[8500,1],[12200,0]])J.push(()=>{const b=buf(SYN.engine(r,on)),g=x.createGain();g.gain.value=0;g.connect(this.f);this.lay.push({r,on,g,s:loop(b,g)});this.lay.sort((a,b)=>a.r-b.r);
    if(r===10000)this.vo.forEach((v,i)=>{v.so=loop(b,v.on)});if(r===10000)this.pk=[loop(b,this.pkF,.81),loop(b,this.pkF,.93)];if(r===7600)this.vo.forEach(v=>{v.sf=loop(b,v.off)})});
   const lp=(k,f)=>J.push(()=>{this.loops[k].s=(k==='dr'||k==='gv'?this.wide:loop)(buf(f()),this.loops[k].g)});
-  lp('kb',()=>SYN.kerb());lp('sq',()=>SYN.squeal());lp('gv',()=>SYN.grit(2.6,[[7000,.5,4300,.4,.85,2],[2200,1.8,1400,.35,.75,2.6],[420,6,420,.4,.7,2],[9,1.6,2300,.4,.3,1]]));lp('sc',()=>SYN.scrape());lp('dr',()=>SYN.norm(SYN.grit(2.3,[[330,.9,3200,.6,1,2.5]]),.13));
-  const one=(k,f)=>J.push(()=>{B[k]=buf(f())});one('c0',()=>SYN.crash(0));one('c1',()=>SYN.crash(0));one('c2',()=>SYN.crash(1));one('g0',()=>SYN.gun(0));one('g1',()=>SYN.gun(1));J.push(()=>{B.th=buf(SYN.thunder(),8000)});
+  lp('kb',()=>SYN.kerb());J.push(()=>{const b=buf(SYN.squeal());this.loops.sq.s=loop(b,this.loops.sq.g);this.skS=loop(b,this.skF)});lp('lk',()=>SYN.squeal(1));lp('gv',()=>SYN.grit(2.6,[[7000,.5,4300,.4,.85,2],[2200,1.8,1400,.35,.75,2.6],[420,6,420,.4,.7,2],[9,1.6,2300,.4,.3,1]]));lp('sc',()=>SYN.scrape());lp('dr',()=>SYN.norm(SYN.grit(2.3,[[330,.9,3200,.6,1,2.5]]),.13));
+  const one=(k,f)=>J.push(()=>{B[k]=buf(f())});one('c0',()=>SYN.crash(0));one('c1',()=>SYN.crash(0));one('c2',()=>SYN.crash(1));one('g0',()=>SYN.gun(0));one('g1',()=>SYN.gun(1));one('sp',()=>SYN.splash());one('pk',()=>SYN.plank());J.push(()=>{B.th=buf(SYN.thunder(),8000)});
   const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(OC)for(const [k,s] of[['bed',6.8],['cheer',4.6],['ooh',1.9]])J.push(()=>SYN.crowd(OC,s,k).then(([d,sr])=>{const b=buf(d,sr);if(k==='bed')this.loops.cr.s=this.wide(b,this.loops.cr.g);else B[k]=b}));
   const go=()=>{const j=J.shift();if(!j){this.ready=true;return}let r;try{r=j()}catch(e){}Promise.resolve(r).catch(()=>{}).then(()=>setTimeout(go,12))};go()},
  // turns a knob smoothly, and leaves it alone if nothing changed
@@ -3560,12 +3566,18 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   for(const [d,c] of keep)if(!this.vo.some(v=>v.c===c)){let v=this.vo.find(v=>!v.c);if(!v)v=this.vo.reduce((a,b)=>(a.d||0)>(b.d||0)?a:b);v.c=c;v.vr=0;v.nw=1;v.tu=1+((c.num||G.cars.indexOf(c))%7-3)*.012}
   for(const v of this.vo){const c=v.c;if(!c){S(v.g.gain,0,.08);S(v.ag.gain,0,.06);v.d=999;continue}
    const dx=cp.x-c.x,dz=cp.z-c.z,d=v.d=Math.hypot(dx,dz)||1,ux=dx/d,uz=dz/d,rvx=c.vx-L.vx,rvz=c.vz-L.vz,vr=cut?0:rvx*ux+rvz*uz;v.vr=cut||v.nw?vr:v.vr+(vr-v.vr)*(1-Math.exp(-dt/.05));v.nw=0;
-   const grid=G.state==='lights'&&!G.intro&&!c.remote,rv=grid?clamp(Math.sin(t*(1.1+v.tu*.9)+v.tu*260)*1.5,0,1):0,dop=clamp(343/(343-clamp(v.vr,-200,200)),.62,1.7),rt=(grid?4300+rv*5200:Math.max(c.rpm,3500))*dop*v.tu*pit,thr=grid?rv:c.in.thr,sp=Math.hypot(rvx,rvz),fade=clamp((260-d)/80,0,1),gh=c.ghostT?.4:1;
-   if(v.so)S(v.so.playbackRate,rt/10000,.03);if(v.sf)S(v.sf.playbackRate,rt/7600,.03);S(v.on.gain,.25+.75*thr,.05);S(v.off.gain,1-.8*thr,.05);
-   S(v.g.gain,.43*fade*gh*(ckp?.7:1)/(1+Math.pow(d/10,1.5)),.05);S(v.lp.frequency,700+7000*Math.exp(-d/50)*(ckp?.45:1),.06);
+   const grid=G.state==='lights'&&!G.intro&&!c.remote,rv=grid?(G.litN>=3?.80+.06*Math.sin(t*(7+v.tu)+v.tu*260):clamp(Math.sin(t*(1.1+v.tu*.9)+v.tu*260)*2.2-1.2,0,1)*.8):0,dop=clamp(343/(343-clamp(v.vr,-200,200)),.62,1.7),rt=(grid?4300+rv*5200:Math.min(12700,Math.max(c.rpm,3500)*(1+(c.wspin||0)*.25)))*dop*v.tu*pit,thr=grid?rv:c.in.thr,wm=this.warm(c,t),sp=Math.hypot(rvx,rvz),fade=clamp((260-d)/80,0,1),gh=c.ghostT?.4:1;
+   const r2=wm?wm[0]*dop*v.tu:rt,th2=wm?wm[1]:thr;if(v.so)S(v.so.playbackRate,r2/10000,.03);if(v.sf)S(v.sf.playbackRate,r2/7600,.03);S(v.on.gain,.25+.75*th2,.05);S(v.off.gain,1-.8*th2,.05);
+   S(v.g.gain,.43*(c.v>3?1+1.4*ext:1)*fade*gh*(ckp?.7:1)/(1+Math.pow(d/10,1.5)),.05);S(v.lp.frequency,700+7000*Math.exp(-d/50)*(ckp?.45:1),.06);
    // the whoosh of air as a car rushes past: loud only when it is very close and much faster or slower than you
    S(v.ag.gain,clamp(Math.pow(sp/45,1.5),0,1.6)*.85*gh*fade/(1+Math.pow(d/7.5,2)),.03);S(v.af.frequency,(380+sp*13)*dop,.04);
+   // their gear changes crack too, and they pop when they lift off for a corner
+   if(d<70&&!grid){const pa=-(ux*rx+uz*rz)*.85,pg=.30*gh/(1+Math.pow(d/10,1.5))*(ckp?.7:1);if(v.gc===c&&c.gear!==v.gr&&c.gear>1&&v.gr>0&&c.v>12)this.pop(pg*(c.gear>v.gr?1:.5),c.gear>v.gr?780:460,0,pa);else if(thr<.1&&c.rpm>9000&&c.v>25&&Math.random()<dt*4)this.pop(pg*(.3+Math.random()*.6),300+Math.random()*420,0,pa)}v.gc=c;v.gr=c.gear;
    if(v.pn.pan)S(v.pn.pan,clamp(-(ux*rx+uz*rz),-1,1)*.85*Math.min(1,d/4),.04)}
+  // the closest rival that is locking up, spinning or sliding
+  {let b=null,bd=75;for(const [d,c] of near){if(d>=bd)break;if(c.v>7&&c.surf<2&&!c.air&&(c.lock||c.slide||c.slip>3.5||(c.wspin||0)>.25&&c.v<50||c.err&&(c.err.k==='spin'||c.err.k==='lock'&&c.in.brk>.5))){b=c;bd=d}}
+   S(this.skG.gain,b?.30*(1-.75*wet)*(ckp?.6:1)/(1+Math.pow(bd/13,1.5)):0,b?.04:.09);if(b){if(this.skS)S(this.skS.playbackRate,(.62+b.v*.005)*pit,.06);S(this.skF.frequency,900+5000*Math.exp(-bd/40),.06);if(this.skP.pan)S(this.skP.pan,clamp((b.x-cp.x)*rx+(b.z-cp.z)*rz,-bd,bd)/(bd||1)*.85,.05)}}
+  S(this.rvG.gain,live?(ckp?.07:.15)*open:0,.3);
   const more=clamp((pack-2)/7,0,1);S(this.pkG.gain,live?more*.06*(ckp?.6:1):0,.25);if(this.pk&&F){const a=(F.rpm||8000)/10000*pit;S(this.pk[0].playbackRate,.25+a*.62,.3);S(this.pk[1].playbackRate,.30+a*.70,.4)}
   this.crowd(dt,t,live,F,cp,rx,rz,open);
   const rg=live?rain*open:0;S(this.rn.g.gain,rg*(ckp?.10:.15),.3);S(this.loops.dr.g.gain,rg*(ckp?.32:.15),.3);
@@ -3573,15 +3585,18 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   this.pitStop(t,live,F,cp);
   if(!F){S(this.eg.gain,0,.05);return}
   // ---- your car ----
-  const v=Math.abs(F.v)||0,I=F.in,thr=clamp(I.thr||0,0,1),surf=F.air?0:F.surf,same=this.lF===F&&!cut;this.ld+=(thr-this.ld)*(1-Math.exp(-dt/(thr>this.ld?.035:.06)));const ld=this.ld;
-  const ux=(cp.x-F.x)/(d0||1),uz=(cp.z-F.z)/(d0||1);this.fv=(cut||!same)?0:(this.fv||0)+(((F.vx-L.vx)*ux+(F.vz-L.vz)*uz)-(this.fv||0))*(1-Math.exp(-dt/.06));const dop=1+(clamp(343/(343-clamp(this.fv,-200,200)),.62,1.7)-1)*ext,att=1/(1+ext*Math.pow(Math.max(0,d0-12)/22,1.2)),loud=run?att:0;
+  const v=Math.abs(F.v)||0,I=F.in,wm=this.warm(F,t),thr=wm?wm[1]:clamp(I.thr||0,0,1),eR=wm?wm[0]:F.rpm,surf=F.air?0:F.surf,same=this.lF===F&&!cut;this.ld+=(thr-this.ld)*(1-Math.exp(-dt/(thr>this.ld?.035:.06)));const ld=this.ld;
+  const ux=(cp.x-F.x)/(d0||1),uz=(cp.z-F.z)/(d0||1);this.fv=(cut||!same)?0:(this.fv||0)+(((F.vx-L.vx)*ux+(F.vz-L.vz)*uz)-(this.fv||0))*(1-Math.exp(-dt/.06));const dop=1+(clamp(343/(343-clamp(this.fv,-200,200)),.62,1.7)-1)*ext,att=(v>3?1+.8*ext:1)/(1+ext*Math.pow(Math.max(0,d0-12)/22,1.2)), // (a trackside TV camera has a microphone pointed at the cars)
+  loud=run?att:0;
   // gear changes: the drive cuts for a moment with a crack from the exhaust, and going down a gear blips the throttle. Lifting off at high revs pops and bangs
   if(!same||F.gear!==this.lG){if(run&&same&&v>12&&F.gear>0&&this.lG>0){const up=F.gear>this.lG;this.cut=t+(up?.045:.03);if(!up)this.blip=t+.14;this.pop((up?.26:.14)*att,up?820:480);if(up&&thr>.5)this.thud(.16*att)}this.lG=F.gear}
-  if(run&&thr<.1&&F.rpm>8600&&v>22&&Math.random()<dt*7){const n=1+(Math.random()*3|0);for(let i=0;i<n;i++)this.pop((.07+Math.random()*.15)*att,300+Math.random()*520,i*(.035+Math.random()*.04))}
-  const bl=t<(this.blip||0)?1:0,rpm=clamp(F.rpm,3600,13200)*(1+bl*.05+Math.sin(t*5.3)*.0022+Math.sin(t*13.7)*.0016)*dop*pit,on=Math.min(1,ld+bl*.6);
+  if(run&&thr<.1&&eR>8600&&v>22&&Math.random()<dt*7){const n=1+(Math.random()*3|0);for(let i=0;i<n;i++)this.pop((.07+Math.random()*.15)*att,300+Math.random()*520,i*(.035+Math.random()*.04))}
+  const bl=t<(this.blip||0)?1:0,ws=this.ws=(this.ws||0)+((run&&surf<2&&thr>.2?F.wspin||0:0)-(this.ws||0))*(1-Math.exp(-dt/.05)),fl=eR*(1+ws*.34),hitL=fl>12650&&ws>.08,rpm=clamp(fl,3600,12750)*(1+bl*.05+Math.sin(t*5.3)*.0022+Math.sin(t*13.7)*.0016)*dop*pit,on=Math.min(1,ld+bl*.6);
   this.layers(rpm,on,bl);
-  S(this.eg.gain,loud*(t<(this.cut||0)?.10:(.42+.56*on)*(ckp?.95:1)),t<(this.cut||0)?.006:.022);
-  S(this.f.frequency,(1100+on*4200+F.rpm*.13)*(1-ext*.45*(1-att)),.05);S(this.eHi.gain,ckp?-7:on*3-6,.08);if(this.ePan.pan)S(this.ePan.pan,clamp(-(ux*rx+uz*rz),-1,1)*.8*ext,.05);
+  // wheels that spin let the engine race up until the rev limiter chops it
+  const bump=this.bu=(this.bu||0)+((Math.random()*2-1)*clamp(v/70,0,1)-(this.bu||0))*(1-Math.exp(-dt/.03)),chop=hitL&&Math.sin(t*2*Math.PI*19)>.1?.35:1;
+  S(this.eg.gain,loud*(t<(this.cut||0)?.10:(.42+.56*on)*(ckp?.95:1)*(1+bump*.10)*chop),t<(this.cut||0)?.006:.022);
+  S(this.f.frequency,(1100+on*4200+F.rpm*.13)*(1-ext*.45*(1-Math.min(1,att))),.05);S(this.eHi.gain,ckp?-7:on*3-6,.08);if(this.ePan.pan)S(this.ePan.pan,clamp(-(ux*rx+uz*rz),-1,1)*.8*ext,.05);
   // the pit lane speed limiter: the engine stutters to hold 80 km/h
   const lim=run&&(F.pitMode||F.inLane)&&F.inLane&&!F.pit&&v>PIT.LIM-3&&v<PIT.LIM+3?1:0;S(this.lfoG.gain,lim*.36,.03);S(this.eLim.gain,1-lim*.36,.03);
   const gap=G.mode==='tag'||!T.wl?9:WLs(F.idx,F.lat>0?0:1)-Math.abs(F.lat);S(this.rf.gain,run?clamp(1-(gap-1)/6,0,1)*.45*(1-ext)*open:0,.08);
@@ -3590,9 +3605,12 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   S(this.gw.frequency,F.rpm/60*9.2*dop*pit,.02);S(this.gwG.gain,loud*(ckp?.030:.011)*clamp(v/25,0,1),.06);
   const K=clamp(Math.max(F.dep||0,F.harv||0)/KMAX,0,1),kf=((F.dep>F.harv?520:380)+v*20)*dop*pit;S(this.kw.frequency,kf,.05);S(this.kw2.frequency,kf*2.01,.05);S(this.kg.gain,loud*K*(F.ovtOn||F.boost?.040:.020),.08);
   if(same&&run){if((F.ovtOn||F.boost)&&!this.lB)this.sweep(500,2600,.45,.16*att);if(!!F.sm!==!!this.lS)this.sweep(F.sm?1400:2600,F.sm?3200:1100,.16,.10*att)}this.lB=F.ovtOn||F.boost;this.lS=F.sm;
-  const near1=run?att*(1-ext*.6):0,sl=surf<2&&!F.air?Math.max(clamp(((F.slip||0)-1.5)/6,0,1),F.lock?.42:0,v<65?clamp(((F.wspin||0)-.12)*.9,0,.3):0):0,lp=this.loops,ty=v*.006;
-  S(lp.sq.g.gain,near1*Math.pow(sl,.8)*.30*(1-.75*wet),.05);if(lp.sq.s)S(lp.sq.s.playbackRate,(.72+ty*.7+sl*.18)*pit,.07);
-  S(this.scB.g.gain,near1*(sl*.20+(surf<2?clamp(Math.abs(F.steer||0)*v/22,0,1)*.012:0)),.06);S(this.scB.b.frequency,700+v*9,.08);
+  const near1=run?att*(1-ext*.6):0,sl=surf<2&&!F.air?Math.max(clamp(((F.slip||0)-1.5)/6,0,1),v<65?clamp(((F.wspin||0)-.10)*1.1,0,.5):0):0,lkd=surf<2&&!F.air&&v>6&&(F.lock||F.err&&F.err.k==='lock'&&I.brk>.5)?1:0,lp=this.loops,ty=v*.006;
+  S(lp.sq.g.gain,near1*Math.pow(sl,.8)*.30*(1-.75*wet),.05);if(lp.sq.s)S(lp.sq.s.playbackRate,(.74+ty*.6+sl*.18)*pit,.07);
+  S(lp.lk.g.gain,near1*lkd*(.28+.16*clamp(v/50,0,1))*(1-.7*wet),lkd?.03:.07);if(lp.lk.s)S(lp.lk.s.playbackRate,(.62+v*.0075)*pit,.05);
+  // ploughing into standing water, and the plank hitting the road at full speed
+  {const aq=F.aq||0;if(same&&run&&aq>.16&&!(this.aqL>.16)&&t-(this.aqT||-9)>.3){this.aqT=t;this.play('sp',(.45+.9*aq)*near1,.85+Math.random()*.3);this.thud(.25*near1)}this.aqL=aq;const k=(F.spk||0)>0&&v>50;if(same&&run&&k&&!this.skL)this.play('pk',(.28+Math.random()*.2)*near1,.85+Math.random()*.3);this.skL=k}
+  S(this.scB.g.gain,near1*(sl*.20+lkd*.10+(surf<2?clamp(Math.abs(F.steer||0)*v/22,0,1)*.012:0)),.06);S(this.scB.b.frequency,700+v*9,.08);
   S(this.bk.g.gain,near1*(I.brk>.3&&v>12&&!F.air?I.brk*clamp(v/70,.2,1)*.17:0),.05);S(this.bk.b.frequency,170+v*5,.06);
   const pun=F.D&&F.D.pun&&Math.max(...F.D.pun)>0;S(lp.kb.g.gain,near1*(v>4?surf===1?.50*clamp(v/22,.35,1):pun?.28:0:0),.018);if(lp.kb.s)S(lp.kb.s.playbackRate,(surf===1?clamp(v/40,.25,2):clamp(v/190,.08,.5))*pit,.04);
   S(this.gr.g.gain,near1*(surf>=2&&v>2?clamp(v/25,.2,1)*(surf===3?.60:.85):0),.05);// sand and gravel: heavier and brighter the faster you go, with an extra burst as you plough in
@@ -3604,6 +3622,8 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
   if(run&&T.fbr&&G.mode!=='tag'){const u=T.fbr.find(i=>idxNear(i,F.idx,3));if(u==null)this.br=null;else if(this.br!==u){this.br=u;if(same&&v>25)this.sweep(260,900,.22,.55*near1*clamp(v/80,.3,1))}}
   if(!R&&F===P&&!F.ai&&live){if(same&&this.lBe!==undefined&&F.best&&F.best===F.last&&F.best!==this.lBe&&(this.lBe||F.done>1))this.chime();this.lBe=F.best}else this.lBe=undefined;
   this.lF=F},
+ // on the formation lap the drivers work the tyres: short bursts of throttle up to high revs, then off it, each car in its own rhythm
+ warm(c,t){if(!(G.intro&&G.intro.form&&c.v>12&&c.in.thr===.28))return null;const k=G.cars.indexOf(c),T1=1.9+k%5*.23,u=(t/T1+k*.37)%1;return u<.62?[5400+5600*Math.pow(u/.62,.8),1]:[11000-5600*Math.pow((u-.62)/.38,.6),0]},
  // blends the two loops closest to the engine's speed, both for on and off the throttle
  layers(rpm,on){for(const k of[1,0]){const A=this.lay.filter(l=>l.on===k);if(!A.length)continue;let i=0;while(i<A.length-2&&A[i+1].r<rpm)i++;const a=A[i],b=A[i+1]||a,u=a===b?0:clamp(Math.log(rpm/a.r)/Math.log(b.r/a.r),0,1),m=k?Math.sin(on*Math.PI/2):Math.cos(on*Math.PI/2);
    for(const l of A){const g=l===a?Math.cos(u*Math.PI/2):l===b?Math.sin(u*Math.PI/2):0;this.S(l.g.gain,g*m,.02);if(g>.001)this.S(l.s.playbackRate,rpm/l.r,.016)}}},
@@ -3625,7 +3645,7 @@ const au={ctx:null,muted:store.get('mute')||false,B:{},vol:clamp(store.get('vFx'
  thud(a){const x=this.ctx;if(!x||a<.003)return;const t=x.currentTime,o=x.createOscillator(),g=x.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(46,t+.09);g.gain.setValueAtTime(a,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.connect(g).connect(this.mf);o.start(t);o.stop(t+.14)},
  sweep(f0,f1,d,a){const x=this.ctx;if(!x||a<.003)return;const t=x.currentTime,s=x.createBufferSource(),b=x.createBiquadFilter(),g=x.createGain();s.buffer=this.nb;b.type='bandpass';b.Q.value=1.6;b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0005,t);g.gain.linearRampToValueAtTime(a,t+d*.35);g.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b).connect(g).connect(this.mf);s.start(t,Math.random()*1.2);s.stop(t+d+.02)},
  puff(a){this.sweep(4200,1900,.22,a)},
- pop(a,fr,dl){const x=this.ctx;if(!x||!this.nb||a<.003)return;const t=x.currentTime+(dl||0),s=x.createBufferSource(),g=x.createGain(),b=x.createBiquadFilter(),d=.05+Math.random()*.04;s.buffer=this.nb;b.type='bandpass';b.frequency.setValueAtTime(fr*2.2,t);b.frequency.exponentialRampToValueAtTime(fr*.6,t+d);b.Q.value=.8;g.gain.setValueAtTime(a*1.6,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b).connect(g).connect(this.mf);s.start(t,Math.random()*1.8);s.stop(t+d+.01)},
+ pop(a,fr,dl,pan){const x=this.ctx;if(!x||!this.nb||a<.003)return;const t=x.currentTime+(dl||0),s=x.createBufferSource(),g=x.createGain(),b=x.createBiquadFilter(),d=.05+Math.random()*.04;s.buffer=this.nb;b.type='bandpass';b.frequency.setValueAtTime(fr*2.2,t);b.frequency.exponentialRampToValueAtTime(fr*.6,t+d);b.Q.value=.8;g.gain.setValueAtTime(a*1.6,t);g.gain.exponentialRampToValueAtTime(.001,t+d);let o=this.mf;if(pan&&x.createStereoPanner){o=x.createStereoPanner();o.pan.value=clamp(pan,-1,1);o.connect(this.mf)}s.connect(b).connect(g).connect(o);s.start(t,Math.random()*1.8);s.stop(t+d+.01)},
  // a hit: a deep thump and the crunch of carbon fibre. A big one also rings, rains bits, makes the crowd gasp, and leaves your ears muffled for a moment
  hit(s){const x=this.ctx;if(!x||!this.nb)return;const t=x.currentTime,a=clamp(s/16,.07,1);if(t-(this.hT||-1)<.07&&a<=(this.hA||0)*1.3)return;this.hT=t;this.hA=a;
   const o=x.createOscillator(),og=x.createGain();o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(34,t+.24);og.gain.setValueAtTime(a*.95,t);og.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(og).connect(this.fx);o.start(t);o.stop(t+.32);
