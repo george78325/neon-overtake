@@ -43,6 +43,13 @@ LINES = {
     'comebackx': ('B', 0, ['What a recovery this is. So many places gained since the start.']),
     'half': ('A', 0, ['We are halfway through this race.']),
     'wetx': ('B', 0, ['So slippery out there. Stay away from the white lines and the kerbs.']),
+    # you and your career rival, a made-up driver who is the same in every version. Each is said at most once in a race, in place of another line
+    'rvgrid': ('B', 0, ['Keep an eye on Voss today. There is one driver he really wants to beat.', 'Voss has been talking all week. Now he has to do it on the track.']),
+    'rvpast': ('A', 2, ['Straight past Voss! Oh, he is going to hate that!', 'And that is the big rival, done! Voss will be furious!']),
+    'rvby': ('A', 2, ['Voss goes through! And he will have enjoyed that one!', 'Oh, Voss gets his rival! We are going to hear all about that!']),
+    'rvfight': ('A', 1, ['Here we go again! Voss and his big rival, nose to tail!', 'These two cannot stand each other, and there is nothing between them!']),
+    'rvwinx': ('B', 0, ['And finishing ahead of Voss. That will feel very good tonight.']),
+    'rvlosex': ('B', 0, ['Beaten by Voss as well. He is not going to keep quiet about that.']),
     # the end
     'last': ('A', 2, ['This is it! The final lap!', 'Just one lap to go!']),
     'lastclose': ('A', 2, ['Final lap, and it is nose to tail! Who wants it more?']),
@@ -69,6 +76,7 @@ NAMED = {
     'fast': ('A', 1, '{N} sets the fastest lap!'),
     'win': ('A', 2, '{N} wins the race!'),
 }
+RIVAL = 'vˈɒs' # the career rival gets the NAMED lines too (key.v), in tv.bin with the lines that have no real names
 TRACK_REAL = ['Monaco', 'Silverstone', 'Spa', 'Monza', 'Suzuka', 'Interlagos', 'Singapore', 'the Red Bull Ring', 'Barcelona', 'Montreal']
 TRACK_MADE = ['Port Azure', 'Ashfield Park', 'Hollowpine', 'Velora', 'Kazemori', 'Serra Verde', 'Neon Harbour', 'the Steinhorn Ring', 'Costa Brisa', 'Maple Island']
 WELCOME = 'Hello, and welcome to {T}!'

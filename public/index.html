@@ -743,6 +743,7 @@ body.phone #vscB{font-size:13px;padding:6px 11px}body.phone #msg{font-size:20px!
 #tower .r q{quotes:none;text-align:center;font:900 14px/1 "Titillium Web",sans-serif}
 #tower .r.me{background:rgba(255,255,255,.2)}
 #tower .r.me .n strong>span{color:#ffd400}
+#tower .r.nem .n small{color:#ff7a7a}
 #tower .r.gapd{border-top:3px solid rgba(255,255,255,.3);height:30px}
 #timing{position:absolute;right:14px;top:14px;background:var(--panel);border-radius:3px;padding:8px 12px;min-width:184px;font-variant-numeric:tabular-nums}
 #timing div{display:flex;justify-content:space-between;gap:14px;font-size:14px;color:var(--muted);font-weight:600}
@@ -2900,7 +2901,7 @@ function simRefLap(){const key=S.track+'-'+(G.wet>0.62?'W':G.wet>0.28?'I':'D');i
  G.cars=sv.cars;G.time=sv.time;P=sv.P;G.mode=sv.mode;G.vsc=sv.vsc;G.sim=false;rngS=rs0;Math.random=mr0;return simCache[key]=res}
 function qualiField(){const ref=simRefLap(),base=[0.86,0.935,0.985][S.diff],rows=[];
  const perf=s=>0.6*s.grip+0.4*Math.cbrt(s.pw*Math.pow(s.ers,0.4)/s.cd);
- TEAMS.forEach((t,ti)=>{if(ti!==PT)[0,1].forEach(q=>{const i=ti*2+q;if(XS&&XS.skip===i)return;const nm=DRIVERS[i],tal=TALENT[nm]||0,sk=Math.min(1,base+0.035*tal);rows.push({name:nm,team:t,t:ref/(Math.pow(sk,0.85)*Math.sqrt(1+0.1*tal)*perf(t.car.s))*(1+(rnd()-.5)*0.012)})})});
+ TEAMS.forEach((t,ti)=>{if(ti!==PT)[0,1].forEach(q=>{const i=ti*2+q;if(XS&&XS.skip===i)return;const nm=DRIVERS[i],tal=TALENT[nm]||0,sk=Math.min(1,base+0.035*tal);rows.push({name:nm,team:t,t:ref/(Math.pow(sk,0.85)*Math.sqrt(1+0.1*tal)*perf(t.car.s)*(nm===RV.n?Math.sqrt(rvGm()):1))*(1+(rnd()-.5)*0.012)})})});
  rows.push({name:'You',team:TEAMS[PT],t:G.qTime,me:true});
  rows.sort((a,b)=>(a.t==null)-(b.t==null)||a.t-b.t);return rows}
 
@@ -2954,7 +2955,9 @@ function setupSession(mode,grid,mp){
   else{for(let i=cars.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[cars[i],cars[j]]=[cars[j],cars[i]]}
   // roughly in the order of a qualifying session: the good teams towards the front, with plenty of surprises
   if(mode==='race'){const q=cars.filter(c=>c!==P).sort((a,b)=>racePace(b)-racePace(a)),k=new Map(q.map((c,i)=>[c,i+(rnd()-0.5)*GRIDMIX[S.diff|0]]));if(P)k.set(P,99);q.forEach(c=>c.rpc=0);cars.sort((a,b)=>k.get(a)-k.get(b))}
-  if(P){cars.splice(cars.indexOf(P),1);cars.splice([7,11,15][S.diff],0,P)}}
+  if(P){cars.splice(cars.indexOf(P),1);cars.splice([7,11,15][S.diff],0,P);
+  // without qualifying, your career rival starts right next to you
+  const ri=XS&&XS.career?cars.findIndex(c=>c.name===RV.n):-1;if(ri>=0){const r=cars.splice(ri,1)[0];cars.splice(cars.indexOf(P)+(rnd()<0.5?0:1),0,r)}}}
   cars.forEach((c,s)=>{const gp=gridPos(s);placeAt(c,gp.i,(s%2?-1:1)*3.4,gp.back,0);c.x=gp.x;c.z=gp.z});
   G.cars=cars;G.laps=mode==='race'?S.laps:9999;
   if(mode==='race'){G.state='lights';G.lightsT=0;G.outAt=4.8+0.4+rnd()*1.8}else G.state='race';
@@ -3214,7 +3217,7 @@ function fightGrip(){if(G.fgC!==G.cars){G.fgC=G.cars;const a=G.cars.filter(c=>c!
 const GRIDMIX=[24,30,40]; // how mixed up the grid is on each difficulty: harder means more fast cars starting behind you
 // how much quicker car a is than car b all round, -1 to +1: a clearly faster car finds a way past sooner, and the slower one doesn't fight it to the end
 const racePace=c=>c.rpc||(c.rpc=paceOf(c.spec)*Math.pow((c.gm||1),0.22)*Math.pow(c.skill||1,0.6)),tyrePace=c=>{const t=c.ty;return 1+0.45*(TYRES[t.c].g*wetF(t.c,lineWet(),55)*(1-0.08*t.wear-(t.wear>0.72?(t.wear-0.72)*1.1:0))-1)-0.02*(c.D.fw[0]+c.D.fw[1])-0.04*c.D.rw},paceGap=(a,b)=>a===P||b===P||!a.ai||!b.ai?0:clamp((racePace(a)*tyrePace(a)/(racePace(b)*tyrePace(b))-1)*45,-1,1);
-function aiStyle(c){const s=STYLES[DRIVERS.indexOf(c.name)]||[0,0,0],r=()=>(Math.random()+Math.random()-1)*0.25;
+function aiStyle(c){const s=c.name===RV.n?RV.style:STYLES[DRIVERS.indexOf(c.name)]||[0,0,0],r=()=>(Math.random()+Math.random()-1)*0.25;
  // racing side by side without touching costs a little time, so in a race everybody gets a touch more grip to keep each difficulty where it was
  if(c!==P&&G.mode==='race'&&c.gm)c.gm*=1+(fightGrip()-1)*(1-0.7*G.wet);
  // in your career, a rival you have wound up races you harder
@@ -3283,7 +3286,7 @@ function ai(c,dt){
   const st=G.time<16,pg=Math.max(0,paceGap(c,o),back?0.45+0.3*sty.atk:0),run=cl>(st?0.25:back?-0.2:0.6-0.5*pg)&&d<(st?13:9+5*pg)+cl*(1.25+0.35*sty.atk)&&(d-5)/Math.max(0.8,cl+1.2+1.5*pg)<(dc-brakeD*0.8)/v+(st?1.5:0.4)&&(dc>brakeD*0.9+v*0.35||Math.abs(o.lat-c.lat)>2.3&&dc>brakeD*0.8)&&(G.time>2.5||cl>4);
   let dive=false;const ci=(c.idx+T.bdD[c.idx])%n;
   // or a late lunge down the inside under braking: one thought about it for each corner
-  if(!run&&d<10.5+3*pg&&cl>-2&&G.time>12&&dc<brakeD+v*1.0&&dc>brakeD+v*0.25&&brakeD>26&&c.dvC!==ci){c.dvC=ci;dive=Math.random()<(mate?0.06:0.24+0.12*last+0.3*pg)*(1+0.8*sty.atk)*(1-0.5*G.wet)&&fits(bs)}
+  if(!run&&d<10.5+3*pg&&cl>-2&&G.time>12&&dc<brakeD+v*1.0&&dc>brakeD+v*0.25&&brakeD>26&&c.dvC!==ci){c.dvC=ci;dive=Math.random()<(mate?0.06:0.24+0.12*last+0.3*pg+(o===P&&c.nem||0)*0.3)*(1+0.8*sty.atk)*(1-0.5*G.wet)&&fits(bs)}
   if(run||dive){let q=0;if(fits(bs)&&!sideBusy(c,bs))q=bs;else if(!dive&&fits(-bs)&&!sideBusy(c,-bs)&&dc>brakeD+30)q=-bs;
    if(!dive&&Math.abs(o.lat-c.lat)>2.3){const z=Math.sign(c.lat-o.lat);if(fits(z))q=z}
    if(q)c.atk={o,s:q,t:dive?3:6,dive};else c.noAtk=0.5}}
@@ -3303,7 +3306,7 @@ function ai(c,dt){
  {const b=L.b,bd=L.bd;c.press=b&&!b.pitMode&&bd/Math.max(v,20)<0.7?(c.press||0)+dt:0;
   if(dc<=0)c.defd=false;
   else if(!c.defd&&!c.atk&&c.press>0.5&&race&&!c.pitMode&&!c.inCx&&!(G.vsc>0)&&G.time>15&&v>40&&!(o&&d<20)&&!L.side&&dc>45&&dc<v*2.5&&(b.v>v-0.5||bd<14)){
-   c.defd=true;const mt=b.team===c.team,p=(mt?0.15:0.55)+0.35*sty.def+0.15*last-0.4*Math.max(0,paceGap(b,c));
+   c.defd=true;const mt=b.team===c.team,p=(mt?0.15:0.55)+(b===P&&c.nem||0)*0.25+0.35*sty.def+0.15*last-0.4*Math.max(0,paceGap(b,c));
    // once the other car is already on the inside it's too late to close the door
    if(Math.random()<p&&bs*(b.lat-c.lat)<(bd<9?0.8:2)){c.laneT=clamp(bs*HW*(0.34+0.12*sty.def),-(HW-1.6),HW-1.6)-T.off[c.idx];c.laneHold=dc/v+0.25}}
   // a lapped car lets the leaders through
@@ -3420,7 +3423,7 @@ function collide(){
  const cs=G.cars;for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++){const a=cs[i],b=cs[j];if(a.remote&&b.remote)continue;if(a.ghostT||b.ghostT||a.rGhost||b.rGhost||a.air||b.air||a.rAir||b.rAir)continue;const ka=a.remote?0:b.remote?2:1,kb=b.remote?0:a.remote?2:1;const dx0=b.x-a.x,dz0=b.z-a.z;if(dx0*dx0+dz0*dz0>49)continue;if(T&&T.xc&&T.xc.some&&T.def.elev){let di2=Math.abs(a.idx-b.idx);di2=Math.min(di2,T.n-di2);if(di2>60)continue}
   for(const sa of[1.4,-1.4])for(const sb of[1.4,-1.4]){const ax=a.x+Math.sin(a.h)*sa,az=a.z+Math.cos(a.h)*sa,bx=b.x+Math.sin(b.h)*sb,bz=b.z+Math.cos(b.h)*sb;
    const dx=bx-ax,dz=bz-az,dd=Math.hypot(dx,dz),r=2.0;if(dd<r&&dd>0.001){const nx=dx/dd,nz=dz/dd,ov=(r-dd)/2;a.x-=nx*ov*ka;a.z-=nz*ov*ka;b.x+=nx*ov*kb;b.z+=nz*ov*kb;
-    const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(rv<0){if((a===P||b===P)&&G.tk)G.tk.lapContact=true;const jj=-1.15*rv/2;a.vx-=jj*nx*ka;a.vz-=jj*nz*ka;b.vx+=jj*nx*kb;b.vz+=jj*nz*kb;
+    const rv=(b.vx-a.vx)*nx+(b.vz-a.vz)*nz;if(rv<0){if((a===P||b===P)&&G.tk){G.tk.lapContact=true;if(a.nem||b.nem)G.tk.nemHit=Math.max(G.tk.nemHit||0,-rv)}const jj=-1.15*rv/2;a.vx-=jj*nx*ka;a.vz-=jj*nz*ka;b.vx+=jj*nx*kb;b.vz+=jj*nz*kb;
      // a loose car is turned by where it is hit
      if(a.slide)a.slide.w=clamp(a.slide.w-jj*sa*(nx*Math.cos(a.h)-nz*Math.sin(a.h))/SL_I,-7.5,7.5);if(b.slide)b.slide.w=clamp(b.slide.w+jj*sb*(nx*Math.cos(b.h)-nz*Math.sin(b.h))/SL_I,-7.5,7.5);
      const pl=a===P||b===P,q=clamp((-rv-(pl?8.5:7))/(pl?17:26),0,1),sev=(pl?Math.pow(q,1.4):q)*0.8; // hits on or by you: nothing below 30 km/h, a damaged wing from about 60, full damage as before at 90+
@@ -3768,7 +3771,7 @@ function towerRow(c,i,lead){
  // the position lights up green or red for a moment when a car gains or loses a place
  if(c.twP!==i){if(c.twP!=null&&G.state==='race'){c.twD=i<c.twP?'up':'dn';c.twT=G.time+2.5}c.twP=i}
  const mv=!c.dnf&&c.twT>G.time?c.twD:'',nm=c.isP&&!c.remote?profName():c.name;
- return `<div class="r${c===P?' me':''}${c.dnf?' out':''}${c===P&&i>10?' gapd':''}"><b class="${mv}">${c.dnf?'—':i+1}</b>${tmBadge(c)}<div class="n"><strong><span class="fn">${esc(nm.toUpperCase())}</span><span class="cd">${esc(c.code)}</span>${c.rt&&G.ranked&&!G.mp?'<i class="aiRt">'+c.rt+'</i>':''}${c.ovtOn?'<u>OT</u>':''}${c.pen?`<s>+${c.pen}s</s>`:''}</strong><small>${esc(towerTeam(c))}</small></div><em class="${c.pit||c.inLane?'pit':G.fastest&&G.fastest.c===c?'fl':''}">${towerGap(c,lead)}</em><q style="color:${TYRE_HEX[c.ty.c]}">${c.ty.c}</q></div>`}
+ return `<div class="r${c===P?' me':c.nem?' nem':''}${c.dnf?' out':''}${(c===P||c.nem)&&i>10?' gapd':''}"><b class="${mv}">${c.dnf?'—':i+1}</b>${tmBadge(c)}<div class="n"><strong><span class="fn">${esc(nm.toUpperCase())}</span><span class="cd">${esc(c.code)}</span>${c.rt&&G.ranked&&!G.mp?'<i class="aiRt">'+c.rt+'</i>':''}${c.ovtOn?'<u>OT</u>':''}${c.pen?`<s>+${c.pen}s</s>`:''}</strong><small>${c.nem?'Your rival':esc(towerTeam(c))}</small></div><em class="${c.pit||c.inLane?'pit':G.fastest&&G.fastest.c===c?'fl':''}">${towerGap(c,lead)}</em><q style="color:${TYRE_HEX[c.ty.c]}">${c.ty.c}</q></div>`}
 const dmgCol=v=>v<0.12?'#2bd46f':v<0.45?'#ffd21a':v<0.75?'#ff8a1a':'#ff2a2a';
 function drawDmg(){const D=P.D,el=$('dmg');const w=i=>dmgCol(Math.max(D.sus[i],D.pun[i]));
  el.querySelector('.fl').setAttribute('fill',dmgCol(D.fw[0]));el.querySelector('.fr').setAttribute('fill',dmgCol(D.fw[1]));el.querySelector('.rw').setAttribute('fill',dmgCol(D.rw));el.querySelector('.bd').setAttribute('fill',dmgCol(D.floor));
@@ -3810,7 +3813,7 @@ if(radioT>0)radioPlace();
  const st=standings(),lead=st[0];
  if(G.mode==='race'){
   const lapN=clamp(lead.done+1,1,G.laps);
-  $('tower').innerHTML=towerHd('RACE')+`<div class="lp">LAP <b>${lapN}</b>/${G.laps}</div>`+st.map((c,i)=>towerRow(c,i,lead)).filter((x,i)=>i<10||st[i]===P).join('');
+  $('tower').innerHTML=towerHd('RACE')+`<div class="lp">LAP <b>${lapN}</b>/${G.laps}</div>`+st.map((c,i)=>towerRow(c,i,lead)).filter((x,i)=>i<10||st[i]===P||st[i].nem).join('');
  }else $('tower').innerHTML=towerHd(G.quali?'QUALIFYING':G.practice?'PRACTICE':S.mode==='rush'?'DAILY RUSH':'PRACTICE')+`<div class="lp">LAP <b>${Math.max(1,P.done+1)}</b></div>`;
  const pos=st.indexOf(P)+1,cur=P.done>=0||G.mode==='race'?G.time-P.lapStart:null,pb=store.get('pb-'+S.track);
  $('timing').innerHTML=(G.mode==='race'?`<div><span class="pos">${P.dnf?'DNF':'P'+pos}</span><span style="align-self:center">of ${G.cars.length}</span></div>`:'')+
@@ -4324,7 +4327,7 @@ $('pfCancel').onclick=()=>$('prof').classList.add('hide');
 $('pfSave').onclick=()=>{const name=$('pfName').value.replace(/\s+/g,' ').trim(),num=parseInt($('pfNum').value,10),country=$('pfCountry').value;
  if(name.length<2){$('pfErr').textContent='Type a name of at least 2 letters.';return}
  if(!(num>=1&&num<=99)){$('pfErr').textContent='Pick a race number from 1 to 99.';return}
- const taken=Object.keys(DRV).find(k=>DRV[k][2]===num);if(taken&&!(profile()&&profile().num===num)){$('pfErr').textContent='#'+num+' belongs to '+DRV[taken][0]+' '+taken+'. Pick another number.';return}
+ const taken=Object.keys(DRV).find(k=>k!==RV.n&&DRV[k][2]===num);if(taken&&!(profile()&&profile().num===num)){$('pfErr').textContent='#'+num+' belongs to '+DRV[taken][0]+' '+taken+'. Pick another number.';return}
  const old=profile()||{};store.set('profile',{name,country,num,stats:old.stats||{races:0,wins:0,podiums:0,poles:0,best:0}});store.set('mpname',name);
  applyProfile();renderDriver();if($('mpName'))$('mpName').value=name;$('prof').classList.add('hide');toast('WELCOME, '+name.toUpperCase(),'#'+num+' · '+country,1.6)};
 $('pfName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('pfSave').click()}});
@@ -5121,6 +5124,10 @@ function onlineRating(s){const p=progGet(),me=p.rating||1000,st=s.st,mi=st.index
 const SALARY=[900,1100,1350,1600,1900,2300,2800,3300,3700,4200],CDIFF=['Rookie','Pro','Legend'],CFMT=['Race only','One-lap qualifying','Full weekend'];
 const STAFF=[['Helen Marsh','Owen Pike'],['Paolo Ricci','Sara Conti'],['Irina Volkova','Max Brandt'],['Grant Tulloch','Priya Nair'],['Camille Roux','Leo Hartmann'],['Astrid Berg','Tom Whitlock'],['Victor Sandoval','Mei Tanaka'],['Ingrid Solheim','Marco Bellini'],['Desmond Achebe','Julia Kranz'],['Pierre Lemaire','Hana Okuda']]; // team boss, race engineer
 const HOME={MON:0,GBR:1,ENG:1,SCO:1,WAL:1,NIR:1,BEL:2,ITA:3,JPN:4,BRA:5,SGP:6,SIN:6,AUT:7,ESP:8,CAN:9};
+// Your career rival: one made-up driver, the same on every version of the game, so nobody real is ever made to say these things. He only races in Career, and every season he takes
+// a seat in the team next to yours, so he is always around you. c.riv: w and l this season, aw and al in all, h how wound up he is (0 to 5), f how much he has found or lost to
+// stay near you, out whose seat he took, st the races in a row you beat him (or he beat you, below 0)
+const RV={n:'Voss',style:[0.7,0.6,0.4]};DRV[RV.n]=['Jax','GBR',13];TALENT[RV.n]=0.12;
 const DRV0=DRIVERS.slice(),CAR0=TEAMS.slice(0,PT).map(t=>t.car),TAL0=Object.assign({},TALENT);
 const teamExp=ti=>PT*2-ti*2,cap1=v=>Math.round(clamp(v,0,100)*10)/10,gain=(v,d)=>cap1(v+(d>0?d*(1.1-v/110):d)),cr_=v=>Math.round(v).toLocaleString(),pickR=a=>a[Math.random()*a.length|0];
 const trk=i=>TRACKS[i].name,trkS=i=>['Monaco','Silverstone','Spa','Monza','Suzuka','Interlagos','Marina Bay','Red Bull Ring','Barcelona','Montreal'][i]||trk(i);
@@ -5148,10 +5155,17 @@ function careerUp(c){if(c.v>=4)return c;if(c.v===3)return careerReal(c);if(c.v==
  for(const h of c.hist||[]){if(h.pos){if(h.pos===1){c.tot.w++;c.wins[h.tr]=(c.wins[h.tr]||0)+1}if(h.pos<=3)c.tot.p++;c.tot.pts+=PTS[h.pos-1]||0;c.best[h.tr]=Math.min(c.best[h.tr]||99,h.pos)}else c.tot.dnf++}
  for(const l of c.log||[]){const m=/^Season (\d+): P(\d+) in the championship with (.+)\.$/.exec(l);if(m&&+m[1]<c.season)c.book.push({s:+m[1],pos:+m[2],team:m[3],pts:null,w:null})}
  c.v=neu?4:2;if(!c.mail.length)cMail(c,'hub');return neu?c:careerTo10(c)}
-function careerGet(){const c=progGet().career;return c?careerUp(c):null}
+function careerGet(){const c=progGet().career;if(!c)return null;const u=careerUp(c);if(rvJoin(u))careerSet(u);return u}
+// careers from before he arrived: he takes over a seat before the next race. Your old rival goes back to being just another driver
+function rvJoin(c){if(c.riv&&c.riv.v||c.round>=NR)return false;rvSeat(c);cMail(c,'rvhi');cNews(c,c.round?`${cName(RV.n)} joins ${TEAMS[cTeamOf(c,RV.n)].name} for the rest of the season`:`${TEAMS[cTeamOf(c,RV.n)].name} sign ${cName(RV.n)}, who says ${profName()} should be worried`);return true}
+// gives back the seat he had
+function rvLeave(c){const i=c.ros.indexOf(RV.n);if(i>=0)c.ros[i]=c.riv.out}
+// one team up from yours, or one down if you are at the top
+function rvSeat(c){rvLeave(c);const o=c.riv||{},i=(c.team<PT-1?c.team+1:c.team-1)*2+1;c.riv={v:1,n:RV.n,w:0,l:0,h:2,f:o.f||0,aw:o.aw||0,al:o.al||0,st:0,out:c.ros[i]};c.ros[i]=RV.n}
+const rvGm=()=>{const r=XS&&XS.career&&XS.career.riv;return r&&r.v?1+r.h*0.006+(r.f||0):1};
 function careerSet(c){const p=progGet();p.career=c;progSet(p)}
-function careerNew(team,diff,laps,fmt){const c=careerUp({neu:1,season:1,round:0,team,diff,laps,fmt,rep:30,contract:1,ch:{pts:{},tpts:{}},h2h:{q:[0,0],r:[0,0]},offers:[],next:null,hist:[],titles:0,cal:careerCal(1),log:['Signed for '+TEAMS[team].full+'.'],mail:[]});
- c.mail=[];cMail(c,'welcome');cMail(c,'family0');cNews(c,`${TEAMS[team].name} announce rookie ${profName()} for the new season`);careerSet(c);return c}
+function careerNew(team,diff,laps,fmt){const c=careerUp({neu:1,season:1,round:0,team,diff,laps,fmt,rep:30,contract:1,ch:{pts:{},tpts:{}},h2h:{q:[0,0],r:[0,0]},offers:[],next:null,hist:[],titles:0,cal:careerCal(1),log:['Signed for '+TEAMS[team].full+'.'],mail:[]});rvSeat(c);
+ c.mail=[];cMail(c,'rvhi');cMail(c,'welcome');cMail(c,'family0');cNews(c,`${TEAMS[team].name} announce rookie ${profName()} for the new season`);careerSet(c);return c}
 
 // the career world: driver moves, driver form and each team's car form only apply while a career session is running
 function careerWorld(c){DRV0.forEach((n,i)=>{DRIVERS[i]=c?c.ros[i]:n;TALENT[n]=TAL0[n]+(c?c.td[n]||0:0)});
@@ -5201,7 +5215,7 @@ const MAILS={
  ppod:{f:press,s:(c,a)=>'On the podium in P'+a.p,b:(c,a)=>`P${a.p} at the ${gpN(a.t)}, and there is still champagne in your hair.${raceTxt(a)} Is this a good result, or was the win possible?`,ch:[['It’s a great result for the whole team','The engineers and mechanics loved hearing that.',{rep:3}],['The win was there. I wanted it','Fans like a driver who is never happy with P2 or P3.',{fame:4}]]},
  pbad:{f:press,s:(c,a)=>'A tough '+gpN(a.t),b:(c,a)=>a.d?`Your car is on the back of a truck and your race ended early at ${trkS(a.t)}. Tell us what happened.`:`You finished P${a.p} at the ${gpN(a.t)}.${raceTxt(a)}${mateTxt(a)} What went wrong today?`,ch:[['That was my mistake','It takes courage to say that on live TV. The team respects it.',{rep:3,fame:-1}],['The car had no pace today','It is a big headline, and the factory reads it too.',{rep:-3,fame:3},c=>{cLater(c,1,'slam')}],['I’ll look at the data first','You leave the interviews early and get some rest.',{energy:5}]]},
  pmid:{f:press,s:(c,a)=>'Interview: P'+a.p+' at '+trkS(a.t),b:(c,a)=>`You finished P${a.p} at the ${gpN(a.t)}.${raceTxt(a)}${mateTxt(a)} What do you need to move further up the grid?`,ch:[['We need more pace from the car','The engineers take that home and find a small upgrade.',{dev:0.5}],['I have to be braver when I overtake','Fans like that answer.',{fame:2}],['Nothing. We are where we should be','Calm and professional. Your team principal nods.',{rep:1}]]},
- rtalk:{f:press,s:(c,a)=>'A question about '+cName(a.n||a.rv||c.riv.n||'You'),b:(c,a)=>`You and ${cName(a.n)} keep meeting on track, and the fans have noticed. In the paddock they told us: “${pick2(a.q,['We are fighting for the same points, so I expect a hard race again.','They are quick, so we have to be at our best on Sunday.','It is close between us. That is what racing should be.'])}” What do you say?`,ch:[['I’ll do my talking on track','You go straight back to the engineers and prepare.',{setup:1}],['I’m going to finish ahead of them','The clip is everywhere within an hour.',{fame:5,heat:1}],['They’re a great driver. I enjoy the fight','A handshake in the paddock follows.',{rep:2,heat:-1}]]},
+ rtalk:{f:press,s:(c,a)=>'A question about '+cName(a.n||a.rv||c.riv.n||'You'),b:(c,a)=>`You and ${cName(a.n)} keep meeting on track, and the fans have noticed. In the paddock they told us: “${pick2(a.q,a.n===RV.n?['Who? Oh, them. Lovely person. Terrible at braking.','I do not think about them at all. Write that down. Twice.','It is not a rivalry. In a rivalry, both of you win sometimes.']:['We are fighting for the same points, so I expect a hard race again.','They are quick, so we have to be at our best on Sunday.','It is close between us. That is what racing should be.'])}” What do you say?`,ch:[['I’ll do my talking on track','You go straight back to the engineers and prepare.',{setup:1}],['I’m going to finish ahead of them','The clip is everywhere within an hour.',{fame:5,heat:1}],['They’re a great driver. I enjoy the fight','A handshake in the paddock follows.',{rep:2,heat:-1}]]},
  deal:{f:spons,s:()=>'Sponsor bonus for the next race',b:(c,a)=>`One of our sponsors is bringing guests to the next race and wants something to cheer for. The deal: ${dealTxt(a)} and they pay you ${cr_(a.cr)} credits. If you miss it, you lose 2 fame. Do you want it?`,ch:[['Deal, I’ll do it',"Signed. Their guests will be watching you.",{hint:'the bonus is on for the next race'},(c,a)=>{c.deal={k:a.k,n:a.n,cr:a.cr}}],['Not this time','No problem. There will be other weekends.']]},
  tune:{f:engr,s:(c,a)=>'Which rear wing for '+trkS(a.t)+'?',b:(c,a)=>`We have two rear wings ready for ${trkS(a.t)}. ${TRKN[a.t]||''} The big wing gives you more grip in the corners. The small wing makes you quicker on the straights. Your choice.`,ch:[['Big wing: more grip','Copy that. The car will feel planted in the corners.',{tune:'grip'}],['Small wing: more top speed','Copy that. You will be hard to catch on the straights.',{tune:'speed'}]]},
  tired:{f:coach,s:()=>'Your energy is too low',b:()=>'I checked your numbers this morning. Your reactions are slower and your neck is still sore from the last race. Below 40 energy you lose grip, because you cannot hold the car on the limit. I want you to take a day off.',ch:[['OK, I’ll take a day off','Phone off, feet up. Your numbers look better already.',{energy:25,slot:-1}],['I’m fine to race','It is your decision. Please be careful out there.',{hint:'you stay tired, so the car has less grip'}]]},
@@ -5251,9 +5265,36 @@ Object.assign(MAILS,{
  oldk:{f:()=>['Ray Dobson','Your first kart coach'],s:()=>'I watched your onboard laps',b:()=>'I still have your lap times from when you were eight. You always braked too early when you were nervous, and I can still see it now. Come and do some laps with me, or give me a call.',ch:[['Drive some laps with Ray','You brake later than you have in years.',{slot:-1,setup:2,energy:4}],['Call him','He talks about one corner for forty minutes. He is right.',{setup:1,energy:-3}]]},
  track:{f:engr,s:(c,a)=>'Getting ready for '+trkS(a.t),b:(c,a)=>`Next up is the ${gpN(a.t)}. ${TRKN[a.t]||''} How do you want to spend Thursday evening?`,ch:[['Walk the track with you','You check every kerb and bump together.',{setup:1,energy:-5}],['Sign autographs for the fans','You stay until everyone has a photo.',{fame:3,energy:-3}],['Get an early night','You wake up fresh.',{energy:7}]]},
  thurs:{f:press,s:(c,a)=>'Press conference: '+trkS(a.t),b:(c,a)=>`It is media day at the ${gpN(a.t)}, and you are in the press conference. What is your goal this weekend?`,ch:[['Get everything out of the car','The engineers nod at the back of the room.',{rep:2}],['Surprise some people','It gets a big smile, and a big headline.',{fame:3}],['One session at a time','The shortest press conference of the year. You go and rest.',{energy:4}]]}});
+// ---- your rival: made-up, cocky and never short of an opinion. The q in a message picks the wording, so you don't read the same one twice in a row ----
+const voss=()=>[cName(RV.n),'Your rival'],rvQ=(a,l)=>l[(a.q|0)%l.length],rvLast=c=>{const m=c.mail.find(m=>m.k.startsWith('rv')&&MAILS[m.k]);return m?MAILS[m.k].s(c,m.a):''};
+Object.assign(MAILS,{
+ rvhi:{f:voss,s:()=>'So you’re the one they keep talking about',b:(c,a)=>`Jax Voss. Remember the name, you’ll be reading it off the back of my car all year. I’ve seen your laps, ${cFirst()}. I’ve seen quicker shopping trolleys. Everyone here is being nice to you, so let me be the honest one: you don’t belong on this grid, and I’m going to prove it every single Sunday.`,ch:[['Talk is cheap. See you on track','He sends back a yawning face.',{fame:3,heat:1}],['Sorry, who is this?','He did not enjoy that. At all.',{fame:4,heat:2}],['Good luck this season, Jax','He screenshots it and posts it with a crying face. Your team likes how you handled it.',{rep:3}]]},
+ rvnew:{f:voss,s:()=>'Miss me?',b:(c,a)=>`New season, new car, same me. I asked for a team close to yours so I don’t have to look far to find you. ${(a.ww|0)>(a.ll|0)?`And yes, I know it’s ${a.ww}–${a.ll} to you all time. I’ve had that number on my gym wall all winter.`:(a.ww|0)<(a.ll|0)?`It’s ${a.ll}–${a.ww} to me all time, in case you blocked it out.`:`It’s ${a.ww|0}–${a.ll|0} all time. I hate a draw.`} Ready to lose again?`,ch:[['Bring it on','He replies with one word: “Finally.”',{fame:3,heat:1}],['You asked to sit near me? That’s sweet','The screenshot gets a million likes.',{fame:5,heat:2}],['Let’s have a clean fight this year','“Boring. But fine.”',{rep:3,heat:-1}]]},
+ // he finished ahead
+ rvwin1:{f:voss,s:(c,a)=>rvQ(a,['Nice view of my rear wing?','Did you get my car’s good side?','You were in my mirrors. Then you weren’t']),b:(c,a)=>rvQ(a,[`P${a.rp} for me, P${a.p} for you. I kept checking my mirrors for you at ${trkS(a.t)} and then I remembered: you don’t get that close.`,`P${a.rp} plays P${a.p}. I had time to park, wave at the crowd and order food before you got to the line. Hope the drive was scenic.`,`P${a.rp}. You were P${a.p}. My engineer asked if we should worry about you today and the whole garage laughed. I felt bad. For about a second.`]),ch:[['Enjoy it. It won’t last','“That’s what you said last time.”',{heat:1,fame:2}],['You got lucky and you know it','He likes your message. That is somehow worse.',{heat:1,fame:3}],['Well driven','He has no idea what to do with that.',{rep:2,heat:-1}]]},
+ rvwin2:{f:voss,s:(c,a)=>rvQ(a,['Free driving lessons, message me','I made you a slideshow','Quick question about your right foot']),b:(c,a)=>rvQ(a,[`I’m starting a driving school for people who finish P${a.p}. First lesson is free: the pedal on the right makes it go faster.`,`I made a slideshow of everywhere you lost time at ${trkS(a.t)}. It’s forty slides. Slide one is the start. Slide forty is the finish.`,`Does your car have an accelerator, or is it more of a suggestion? I finished P${a.rp} and I was being careful.`]),ch:[['I’ll send you a slideshow next week','Your engineer is already making the title page.',{setup:1,heat:1}],['Post this. I want everyone to see it','He does. Now everyone is waiting for your answer on track.',{fame:5,heat:1}],['Leave him on read','Two blue ticks. He sends three more messages.',{energy:5}]]},
+ rvwin3:{f:voss,s:(c,a)=>rvQ(a,[`That’s ${a.l} for me`,'Your fans asked me for an autograph','I’ve seen parked cars put up more of a fight']),b:(c,a)=>rvQ(a,[`It’s ${a.l}–${a.w} to me this season, if anyone at your place can count that high. Do you want me to slow down a bit? I can ask the team for a smaller engine.`,`A kid in your cap asked me to sign it today. I did. Big letters. You can hardly see your name any more.`,`I finished P${a.rp} and you turned up P${a.p}. Be honest, do you brake for the corners or for the view?`]),ch:[['Next race you’re mine','“Promises, promises.”',{fame:3,heat:1}],['Count the trophies at the end, Jax','Someone prints it on a T-shirt.',{fame:4,heat:1}],['Talk to my data. I’m busy fixing it','You find two corners where the time went.',{setup:1,energy:-4}]]},
+ // you finished ahead
+ rvlose1:{f:voss,s:(c,a)=>rvQ(a,['Don’t get used to it','Doesn’t count','My car was broken, obviously']),b:(c,a)=>rvQ(a,[`Fine. P${a.p} for you, P${a.rp} for me. I had a headache, the sun was in my eyes and my tyres were the wrong shape. Enjoy your little moment.`,`Nobody remembers ${trkS(a.t)}. I’ve already forgotten it. I’ve forgotten it so much that I’m writing to you about it at two in the morning.`,`My team checked the car and found the problem. They said it was “the driver”. I’m getting a new team.`]),ch:[['How did my rear wing look?','He leaves the group chat. There was no group chat.',{fame:4,heat:1}],['I’ll get used to it just fine','Your mechanics stick the message on the garage wall.',{rep:2,heat:1}],['Good race, Jax','“Don’t be nice. I can’t work with nice.”',{rep:2,heat:-1}]]},
+ rvlose2:{f:voss,s:(c,a)=>rvQ(a,['I let you have that one','Charity work','You’re welcome']),b:(c,a)=>rvQ(a,[`I let you go because I felt sorry for you. P${a.p}, well done, put it on the fridge. Next time I’m not being kind.`,`I do a lot for charity and today that was you. P${a.rp} was a gift. Please send a thank-you card to my garage.`,`The sport needs a story where the underdog wins one. I read the script, I played my part. Next week we go back to real life.`]),ch:[['Do you practise these excuses?','“They come naturally.” He deletes it, but not fast enough.',{fame:5,heat:1}],['Thank-you card is in the post','Your team really sends one, with a photo of the finish.',{rep:2,fame:2,heat:1}],['See you next week','Short and calm. It annoys him more than anything.',{energy:5}]]},
+ rvlose3:{f:voss,s:(c,a)=>rvQ(a,['Stop smiling','My mum saw that','Everybody gets one']),b:(c,a)=>rvQ(a,[`I can see you smiling in the photos from ${trkS(a.t)}. Stop it. It’s ${a.w}–${a.l} this season and I’m only just warming up.`,`My own mum sent me your overtake with a clapping hand. My own mum. This is personal now.`,`Everybody gets one. That was yours. Frame it, hang it up, tell your grandkids. There won’t be another.`]),ch:[['Say hi to your mum from me','She says hi back. He is furious.',{fame:5,heat:2}],['That’s not one. Check the score','He checks. He goes quiet.',{fame:3,heat:1}],['You pushed me hard out there','“I know. I’m brilliant.” It might be the nicest thing he has ever said.',{rep:3,heat:-1}]]},
+ rvbig:{f:voss,s:(c,a)=>rvQ(a,['They’ll give a trophy to anyone','Turn that anthem off','Lovely trophy. Shame about the driver']),b:(c,a)=>rvQ(a,[`You won a Grand Prix. I’ve asked for a recount. I had to stand there and listen to your anthem, and the whole time I was thinking about how I’m going to ruin your next one.`,`P1 at ${trkS(a.t)}. I could hear your garage singing from mine. With the door shut. And headphones on. Enjoy it, because you’ve just made yourself my whole job.`,`All right, you won. Even a broken clock is right twice a day, and you’ve only got one left.`]),ch:[['Want to hold it?','You send a photo of the trophy. He blocks you for an hour.',{fame:6,heat:2}],['Get used to the song','Your fans start humming it at him in the paddock.',{fame:4,heat:1}],['You’ll get there one day','It reads as kind. It was not meant kindly.',{rep:2,heat:1}]]},
+ rvdnf:{f:voss,s:(c,a)=>rvQ(a,['The finish line is the one with the squares','You forgot the last bit of the race','Your car asked me for a lift home']),b:(c,a)=>rvQ(a,[`Little tip: you have to drive all the way to the end. I know, nobody tells you these things. I got P${a.rp}, by the way.`,`I came round the next lap and you were gone. I thought you’d gone for a snack. Glad you’re in one piece. I’d hate to win this without you there to see it.`,`I drove past your car at ${trkS(a.t)} and it looked relieved. P${a.rp} for me. Get it fixed, I get bored without you.`]),ch:[['I’ll be back. Worry about that','“I’m counting on it.”',{fame:3,heat:1}],['Were you worried about me, Jax?','A very long pause. “No.”',{fame:4}],['Get back to work with the mechanics','You rebuild the car together, and it comes out a bit better.',{setup:1,rep:2,energy:-5}]]},
+ rvout:{f:voss,s:(c,a)=>rvQ(a,['Not a word','Don’t you dare','I was winning that']),b:(c,a)=>rvQ(a,[`My car stops, and who drives past? You. You waved. I saw you wave. I don’t care what your onboard says.`,`I know you’re typing. Stop typing. A car breaking down is not you beating me. I’m not counting it, even if everybody else is.`,`Until my race ended I was ahead in every way that matters: style, hair and attitude. You only won because you finished.`]),ch:[['I did wave','It becomes the most shared clip of the weekend.',{fame:5,heat:2}],['Finishing is part of racing','He hates that it is true.',{rep:2,heat:1}],['Unlucky. See you at the next one','“…Yeah. Cheers.” Wait, was that manners?',{rep:3,heat:-1}]]},
+ rvhit:{f:voss,s:(c,a)=>rvQ(a,['You owe me some paint','Did you leave your eyes at home?','That was MY corner']),b:(c,a)=>rvQ(a,[`I’ve got your paint all over the side of my car and it’s ruining the colour. There are twenty cars out there and you keep picking mine. Obsessed.`,`We touched at ${trkS(a.t)}, and before you say anything: it was your fault. It’s always your fault. I’ve told my team to print that and frame it.`,`Everybody knows that corner belongs to me. Put your car there again and I’m not lifting.`]),ch:[['Then don’t lift. I won’t either','Now everyone wants to see the next race.',{fame:5,heat:2}],['Send me the bill','He does. It says: “One apology. Large.”',{fame:2,cr:-200}],['That one was on me. Sorry','He reads it four times to find the joke.',{rep:3,heat:-1}]]},
+ rvpre:{f:voss,s:(c,a)=>rvQ(a,['About '+trkS(a.n2)+'…','I walked your braking points','A friendly warning','Bring tissues to '+trkS(a.n2)]),b:(c,a)=>rvQ(a,[`I was born for ${trkS(a.n2)}. You were born for the gravel next to it. See you Sunday, for as long as you can keep up.`,`I walked ${trkS(a.n2)} today and found all your braking points. They’re the ones with picnic tables. Nobody has ever braked that early.`,`If you see me in your mirrors at ${trkS(a.n2)}, save us both some time and move over. You know how it ends.`,`I’ve told the cameras to follow me at ${trkS(a.n2)}. They asked about you. I said you’d be in the background of every shot.`]),ch:[['Save it for Sunday','Your engineer grins. “Let’s get to work.”',{setup:1,heat:1}],['I’ll wave when I pass you','It ends up on the big screen at the track.',{fame:4,heat:1}],['Turn your phone off','Best sleep you have had in weeks.',{energy:7}]]},
+ rvbet:{f:voss,s:(c,a)=>cr_(a.cr)+' credits says I beat you',b:(c,a)=>rvQ(a,[`Let’s make ${trkS(a.n2)} interesting. Whoever finishes behind pays ${cr_(a.cr)} credits. Unless you’re scared, which I would understand.`,`I want a new watch and you’re going to buy it for me. ${cr_(a.cr)} credits, you against me at ${trkS(a.n2)}. Finish ahead and it’s yours. You won’t.`]),ch:[['You’re on','“Cash is fine. Or tears.”',{hint:'finish ahead of him in the next race to win the credits, or you pay him',heat:1},(c,a)=>{c.riv.bet=a.cr}],['I don’t take money from children','He is older than you. That makes it worse.',{fame:4,heat:1}],['No thanks','He makes chicken noises for an hour. You sleep well.',{energy:4}]]},
+ rvbetw:{f:voss,s:()=>'Take your money and go',b:(c,a)=>`${cr_(a.cr)} credits. Sent. I paid it in the smallest amounts the bank would let me, so enjoy the notifications. I want that back, with interest.`,ch:[['Lovely doing business with you','You order the team pizza with it and send him a photo.',{rep:3,heat:1}],['Any time, Jax','“Soon.” He means it.',{fame:2,heat:1}]]},
+ rvbetl:{f:voss,s:()=>'Thanks for the watch',b:(c,a)=>`${cr_(a.cr)} credits, and it looks great on me. Every time I check the time, I think of you being late to the finish line.`,ch:[['Wear it while you can','“I’m never taking it off.”',{fame:2,heat:1}],['Fair enough. You earned it','He sends a thumbs up. Just the one.',{rep:3,heat:-1}]]},
+ rvstw:{f:voss,s:()=>'OK. What are you doing differently?',b:(c,a)=>`Three in a row. THREE. I’ve changed my seat, my helmet and my breakfast and you’re still in front of me. I’m not asking for help. I’m asking so I can copy it and then beat you with it.`,ch:[['It’s called talent. Look it up','He looks it up. He sends you his own photo.',{fame:5,heat:2}],['Try the pedal on the right','He told you that joke first, and now it is yours.',{fame:4,heat:1}],['Hard work. Nothing else','No comeback. He goes straight to the simulator.',{rep:4}]]},
+ rvstl:{f:voss,s:()=>'Three in a row. Should I be worried about you?',b:(c,a)=>`That’s three straight. I’ve started to miss you out there. I even told the press you’re “trying your best”, and I said it in the sad voice. Come on, ${cFirst()}. This is no fun if you don’t fight back.`,ch:[['You’ve just woken me up','Your whole team reads it. Nobody goes home early tonight.',{setup:2,energy:-8,heat:1}],['Keep talking. I’m listening','“That’s all you can do from back there.”',{fame:3,heat:1}],['Put the phone in a drawer','A long walk and no Jax. Perfect.',{energy:9}]]},
+ rvhalf:{f:voss,s:(c,a)=>'Half-time report',b:(c,a)=>(a.w>a.l?`Halfway through and it’s ${a.w}–${a.l} to you. I’ve been nice. I’ve been patient. That’s over. The second half of this season is going to be very loud.`:a.w<a.l?`Halfway through and it’s ${a.l}–${a.w} to me. I’ve written your half-time report. Effort: some. Speed: a bit. Chances of beating me: I ran out of small numbers.`:`Halfway through and it’s ${a.w}–${a.l}. Level. With YOU. I’ve never been so insulted by a number in my life.`),ch:[['The second half is mine','It is on every racing site by the evening.',{fame:4,heat:1}],['Settle it on track, no messages','He manages eleven minutes.',{setup:1}],['It’s been a good fight, Jax','“It has.” Then: “Delete that.”',{rep:3,heat:-1}]]},
+ rvendw:{f:voss,s:(c,a)=>`${a.w}–${a.l}. Fine. You win`,b:(c,a)=>`I’m only writing this once, so read it slowly. You were better than me this season. ${a.w}–${a.l}. I said you didn’t belong here and I was wrong. Right, that’s enough of that. I’m going to train all winter and next year I’m taking it all back.`,ch:[['That means a lot. See you next year','“Don’t make it weird.”',{rep:4,energy:8}],['Can I get that in writing?','“You just did, you clown.” You frame it.',{fame:6}]]},
+ rvendl:{f:voss,s:(c,a)=>`${a.l}–${a.w}. I did tell you`,b:(c,a)=>`Season over, ${a.l}–${a.w} to me. I said I’d prove it and I did. But I’ll tell you something, and if you repeat it I’ll deny it: you made me work for it. Don’t quit over the winter. I need somebody to beat.`,ch:[['Next year it’s my turn','“I’ll be waiting. In front.”',{fame:4,energy:5}],['Congratulations, Jax. You were better','He goes quiet, then sends a photo of his old kart. It is nearly the same as yours.',{rep:5}]]},
+ rvendd:{f:voss,s:(c,a)=>`${a.w}–${a.l}. We are NOT finishing level`,b:()=>`All those races and we’re level? No. I refuse. I’ve asked for one more race, in the car park, in rental cars. They said no. So next year we finish this properly.`,ch:[['Car park. Midnight. Bring snacks','He turns up. So do two hundred fans. You are both asked to leave.',{fame:7}],['Next year, then','“Next year.”',{rep:3,energy:6}]]}});
 const PRESS={pwin:['pwin','pwin2','pwin3','pwin4'],ppod:['ppod','ppod2','ppod3'],pbad:['pbad','pbad2','pbad3'],pmid:['pmid','pmid2','pmid3','pmid4']};
 // messages about one race close after it, others after two
-const MAIL1=['deal','tune','home','tired','sick','peace','rtalk','track','thurs'],cLast=(c,m)=>c.tot.st+1-(m.at==null?c.tot.st:m.at)>=(MAIL1.includes(m.k)?1:2);
+const MAIL1=['deal','tune','home','tired','sick','peace','rtalk','track','thurs','rvbet'],cLast=(c,m)=>c.tot.st+1-(m.at==null?c.tot.st:m.at)>=(MAIL1.includes(m.k)?1:2);
 // the one you have not had for the longest time
 const cFresh=(c,a)=>{const v=k=>(c.seen||{})[k]==null?-99:c.seen[k];const lo=Math.min(...a.map(v));return pickR(a.filter(k=>v(k)===lo))};
 const pick2=(i,a)=>a[(i|0)%a.length];
@@ -5271,7 +5312,7 @@ function careerBuy(c,id){const l=LIFE.find(x=>x[0]===id);if(!l||c.life[id])retur
 const nWin=c=>Object.keys(c.wins).length;
 const CMS=[['pts','','First points','Finish in the top ten',c=>c.tot.pts>0,1000],['pod','','First podium','Finish in the top three',c=>c.tot.p>0,2500],['pole','','First pole','Start a race from P1 after qualifying',c=>c.tot.pole>0,2500],['win','','First win','Win a race',c=>c.tot.w>0,5000],
  ['home','','Home hero','Win your home race',c=>homeTr()>=0&&c.wins[homeTr()]>0,6000],['mate','','Team leader','Beat your teammate over a season',c=>!!c.ms_mate,3000],['w10','','Ten wins','Win ten races',c=>c.tot.w>=10,8000],['s50','','Fifty races','Start fifty races',c=>c.tot.st>=50,8000],
- ['all','','Won everywhere','Win at all ten circuits',c=>nWin(c)>=NTRK,20000],['title','','World champion','Win the drivers’ championship',c=>c.tot.title>0,10000],['cons','','Best team','Win the teams’ championship',c=>c.tot.team>0,8000],['small','','Giant killer','Win a race with one of the two slowest teams',c=>!!c.ms_small,10000],
+ ['all','','Won everywhere','Win at all ten circuits',c=>nWin(c)>=NTRK,20000],['title','','World champion','Win the drivers’ championship',c=>c.tot.title>0,10000],['cons','','Best team','Win the teams’ championship',c=>c.tot.team>0,8000],['riv','','Shut him up','Beat Jax Voss over a season',c=>!!c.ms_riv,6000],['small','','Giant killer','Win a race with one of the two slowest teams',c=>!!c.ms_small,10000],
  ['t3','','Dynasty','Win three championships',c=>c.tot.title>=3,25000],['star','','Superstar','Reach 80 fame',c=>c.fame>=80,10000]];
 function careerMiles(c){const got=[];for(const m of CMS)if(!c.ms[m[0]]){let ok=false;try{ok=m[4](c)}catch(e){}if(ok){c.ms[m[0]]=c.season;cPay(m[5]);got.push(m)}}return got}
 function goalNow(c,g){const ds=cStand(c),me=ds.findIndex(d=>d[0]==='You')+1||PT*2+1;if(g.k==='pos')return{t:'Finish P'+g.n+' or better in the championship',v:c.hist.length?'P'+me+' now':'',ok:me<=g.n&&c.hist.length>0};if(g.k==='mate')return{t:'Beat '+cName(cMate(c))+' in races',v:c.h2h.r[0]+'–'+c.h2h.r[1],ok:c.h2h.r[0]>c.h2h.r[1]};
@@ -5283,7 +5324,7 @@ function startCareerRound(){const c=careerGet();if(!c||c.round>=NR)return toMenu
  rollConditions();applyTOD(S.tod);au.init();if(au.ctx&&au.ctx.state==='suspended')au.ctx.resume();applyGfx();if(!T||T.def!==TRACKS[S.track])buildTrack(S.track);
  if(c.fmt===2)startPractice();else if(c.fmt===1)startQuali();else startRace(null)}
 // a rival you have wound up drives harder against you
-{const _sr=startRace;startRace=function(grid){_sr(grid);const c=XS.career;if(!c||G.mode!=='race')return;const r=G.cars.find(x=>x.name===c.riv.n);if(r){r.skill=Math.min(1,r.skill+c.riv.h*0.004);r.gm*=1+c.riv.h*0.006}
+{const _sr=startRace;startRace=function(grid){_sr(grid);const c=XS.career;if(!c||G.mode!=='race')return;const r=G.cars.find(x=>x.name===c.riv.n);if(r){r.skill=Math.min(1,r.skill+c.riv.h*0.004);r.gm*=rvGm();r.nem=0.4+c.riv.h*0.12}
   const say=c.deal?'Remember the bonus: '+dealTxt(c.deal)+'.':r?'Your rival '+fullName(r)+' starts P'+(G.cars.indexOf(r)+1)+'.':c.energy<30?'You sound tired. Keep it clean today and look after the car.':'Radio check, all good here. Have a good race, '+cFirst()+'.';setTimeout(()=>{if(G.mode==='race'&&XS.career)radio(say,false,c.deal?'bonus':r?'rivalstart':c.energy<30?'tired':'check')},11500)}}
 
 function careerAfterRace(s){const c=careerGet();if(!c||c.round>=NR||G.careerDone)return;G.careerDone=true;const st=s.st,tm=cMate(c),tmC=st.find(x=>x.name===tm),before=cStand(c).findIndex(d=>d[0]==='You')+1,lines=[];
@@ -5298,7 +5339,7 @@ function careerAfterRace(s){const c=careerGet();if(!c||c.round>=NR||G.careerDone
   if(ok){pay+=d.cr;lines.push('Sponsor bonus: '+dealTxt(d)+'. +'+cr_(d.cr)+' credits');cMail(c,'dealok',{cr:d.cr})}else{c.fame=cap1(c.fame-2);lines.push('Sponsor bonus missed: '+dealTxt(d))}c.deal=null}
  cPay(pay);
  // rival
- if(c.riv.n&&c.riv.n!==tm){const rc=st.find(x=>x.name===c.riv.n);if(rc){const ahead=!s.dnf&&(rc.dnf||st.indexOf(rc)+1>s.pos);ahead?c.riv.w++:c.riv.l++;lines.push((ahead?'You beat your rival ':'Your rival ')+cName(c.riv.n)+(ahead?'':' beat you')+' ('+c.riv.w+'–'+c.riv.l+')')}}
+ if(c.riv.n&&c.riv.n!==tm){const rc=st.find(x=>x.name===c.riv.n);if(rc){const ahead=!s.dnf&&(rc.dnf||st.indexOf(rc)+1>s.pos);rvRace(c,rc,s,ahead,lines);lines.push((ahead?'You beat your rival ':'Your rival ')+cName(c.riv.n)+(ahead?'':' beat you')+' ('+c.riv.w+'–'+c.riv.l+')')}}
  c.hist.push({tr,pos:s.dnf?0:s.pos,tm:tmP<99?tmP:0});c.round++;
  c.energy=cap1(c.energy+cCost(c,-24)+10+(c.life.flat?4:0)+(c.life.villa?8:0));c.setup=c.life.rig?1:0;c.tune=null;c.slots=c.life.jet?3:2;c.did=[];
  // news and messages
@@ -5309,8 +5350,9 @@ function careerAfterRace(s){const c=careerGet();if(!c||c.round>=NR||G.careerDone
  // people do not wait for ever: messages about one race close after it, others after two
  for(const m of c.mail)if(cOpen(m)&&c.tot.st-(m.at==null?c.tot.st-1:m.at)>=(MAIL1.includes(m.k)?1:2)){m.d=-1;m.o=1}
  const A={t:tr,p:s.pos,d:s.dnf?1:0,tm:tmP<99?tmP:0};if(!s.dnf&&s.start)A.g=s.start-s.pos;const comeback=A.g>=6&&s.pos>3&&!(c.tot.st-((c.seen||{}).pgain==null?-99:c.seen.pgain)<6);
+ const rvm=rvPost(c,A,st,end);
  if(!end){cMail(c,comeback?'pgain':cFresh(c,PRESS[s.dnf||s.pos>=Math.min(exp+2,PT*2-1)?'pbad':s.pos===1?'pwin':s.pos<=3?'ppod':'pmid']),A);
-  if(!c.riv.n&&c.round>=2)cRival(c);careerPost(c,me,ds,exp-(s.dnf?PT*2+2:s.pos))}
+  careerPost(c,me,ds,exp-(s.dnf?PT*2+2:s.pos),rvm)}
  const got=careerMiles(c),msgs=[];
  // offers: half way and at the end of the season
  if(c.round===Math.ceil(NR/2)||end)for(const o of careerOffers(c)){c.offers.push(o);msgs.push(''+(o.team===c.team?'Contract offer from '+TEAMS[o.team].name:'Offer from '+TEAMS[o.team].full)+'!');cMail(c,'offer',{t:o.team})}
@@ -5329,15 +5371,34 @@ function careerAfterRace(s){const c=careerGet();if(!c||c.round>=NR||G.careerDone
   <div class="cbat"><div><small>TEAMMATE BATTLE vs ${esc(cName(tm))}</small><b>Races ${c.h2h.r[0]}–${c.h2h.r[1]} · Qualifying ${c.h2h.q[0]}–${c.h2h.q[1]}</b></div><div><small>REPUTATION ${dRep>=0?'+':''}${dRep}</small><div class="xpbar sm"><i style="width:${c.rep}%"></i></div></div></div>${msgs.map(m=>`<div class="rwriv">${esc(m)} Open the career hub to answer.</div>`).join('')}`);
  if(seasonEnd)$('resT').textContent=seasonEnd.pos===1?'World champion!':'Season '+c.season+' complete — P'+seasonEnd.pos;
  const un=cUnread(c);setBtns([['chub','Career hub'+(un?' · '+un+' new message'+(un>1?'s':''):''),1]].concat(end?[]:[['cnext','Straight to '+trkS(c.cal[c.round%NR])]],[['highlights','Watch highlights']]))}
-// your rival: whoever is closest to you on points and not in your team
-function cRival(c){const ds=cStand(c),y=ds.find(d=>d[0]==='You')[1],mate=cMate(c),l=ds.filter(d=>d[0]!=='You'&&d[0]!==mate).sort((a,b)=>Math.abs(a[1]-y)-Math.abs(b[1]-y)||(TALENT[b[0]]-TALENT[a[0]]));if(!l.length)return;c.riv={n:l[0][0],w:0,l:0,h:1};cNews(c,`One to watch: ${profName()} and ${cName(c.riv.n)} are close on points`)}
+// your rival, straight after a race: the score, the bet, and how hard he works to stay near you
+function rvRace(c,rc,s,ahead,lines){const r=c.riv,rp=s.st.indexOf(rc)+1,d=rp-s.pos;if(ahead){r.w++;r.aw=(r.aw||0)+1;r.st=Math.max(0,r.st||0)+1}else{r.l++;r.al=(r.al||0)+1;r.st=Math.min(0,r.st||0)-1}
+ // he finds a little speed when you leave him behind, and eases off when he is far ahead
+ if(!s.dnf&&!rc.dnf)r.f=Math.round(clamp((r.f||0)+(d>=3?0.012:d<=-3?-0.012:0),-0.05,0.06)*1e3)/1e3;
+ r.win=0;if(r.bet){const m=ahead?r.bet:Math.min(r.bet,garage().credits);cPay(ahead?m:-m);r.win=ahead?m:-m;lines.push(ahead?'You won the bet with '+cName(r.n)+': +'+cr_(m)+' credits':'You lost the bet with '+cName(r.n)+': -'+cr_(m)+' credits');r.bet=0;r.bd=1}}
+// what he writes to you about it. One message after most races, none after some. True if he wrote
+function rvPost(c,A,st,end){const r=c.riv,rc=r.v&&st.find(x=>x.name===r.n);if(!rc)return false;const rp=rc.dnf?0:st.indexOf(rc)+1,a=Object.assign({},A,{rp,w:r.w,l:r.l,ww:r.aw,ll:r.al}),won=!A.d&&(!rp||A.p<rp),hit=G.tk&&G.tk.nemHit||0,
+  say=(k,x)=>{r.u=r.u||{};const q=r.u[k]=r.u[k]==null?Math.random()*12|0:r.u[k]+1;cMail(c,k,Object.assign(a,{q},x));return true};
+ if(r.bd){const m=r.win;r.bd=r.win=0;if(!end)return say(m>0?'rvbetw':'rvbetl',{cr:Math.abs(m)})}
+ if(end){if(r.w>r.l&&!c.ms_riv)c.ms_riv=1;c.log.push((r.w>r.l?'Beat ':r.w<r.l?'Lost to ':'Drew with ')+cName(r.n)+' '+r.w+'–'+r.l+' in season '+c.season+'.');return say(r.w>r.l?'rvendw':r.w<r.l?'rvendl':'rvendd')}
+ if(hit>4&&!A.d&&Math.random()<0.7)return say('rvhit');
+ if(A.p===1&&!A.d)return say('rvbig');
+ if(r.st===3)return say('rvstw');if(r.st===-3)return say('rvstl');
+ if(c.round===Math.ceil(NR/2))return say('rvhalf');
+ if(A.d&&!rp)return false;if(A.d)return say('rvdnf');if(!rp)return say('rvout');
+ // he would rather bet on the next one, now and then
+ const cr=Math.min(5000,500+c.team*400);if(c.tot.st-((c.seen||{}).rvbet==null?-99:c.seen.rvbet)>4&&garage().credits>=cr&&Math.random()<0.35)return say('rvbet',{cr,n2:c.cal[c.round%NR]});
+ if(Math.random()<0.22)return false;
+ if(Math.random()<0.25)return say('rvpre',{n2:c.cal[c.round%NR]});
+ return say(cFresh(c,won?['rvlose1','rvlose2','rvlose3']:['rvwin1','rvwin2','rvwin3']))}
 // one more message between races, picked to fit how things are going
-function careerPost(c,me,ds,df){const nt=c.cal[c.round%NR],seen=c.seen||{},CD={easier:6,harder:22,deal:2,tune:3,rtalk:4,tired:3,title:9,matedn:6,mateup:9,tv:14,book:25,char:12,fam1:7,test:7,floor:9,rumour:10,sick:16,peace:12,oldk:16,kid:999,track:5,thurs:5,upg:12},recent={includes:k=>seen[k]!=null&&c.tot.st-seen[k]<(CD[k]||6)},left=NR-c.round,lead=me===1?ds[0][1]-ds[1][1]:ds[0][1]-(c.ch.pts.You||0),add=(k,a)=>{cMail(c,k,a);return true},exp=teamExp(c.team);
+function careerPost(c,me,ds,df,rvm){const nt=c.cal[c.round%NR],seen=c.seen||{},CD={easier:6,harder:22,deal:2,tune:3,rtalk:4,tired:3,title:9,matedn:6,mateup:9,tv:14,book:25,char:12,fam1:7,test:7,floor:9,rumour:10,sick:16,peace:12,oldk:16,kid:999,track:5,thurs:5,upg:12},recent={includes:k=>seen[k]!=null&&c.tot.st-seen[k]<(CD[k]||6)},left=NR-c.round,lead=me===1?ds[0][1]-ds[1][1]:ds[0][1]-(c.ch.pts.You||0),add=(k,a)=>{cMail(c,k,a);return true},exp=teamExp(c.team);
  // things you decided earlier
  const due=(c.fu||[]).filter(f=>f.at<=c.tot.st);if(due.length){c.fu=c.fu.filter(f=>f.at>c.tot.st);for(const f of due){const a=f.a;if(f.k==='trust'){if(a.s!==c.season)continue;a.ok=c.h2h.r[0]-c.h2h.r[1]>a.r?1:0;c.rep=gain(c.rep,a.ok?6:-5)}if(f.k==='prove'){a.ok=df>=0?1:0;c.rep=gain(c.rep,a.ok?5:-3);if(a.ok)c.fame=gain(c.fame,3)}add(f.k,a)}if(due.length>1)return}
  const l3=c.hist.slice(-3);if(l3.length===3&&c.diff>0&&l3.every(h=>!h.pos||h.pos>=PT*2-2)&&!recent.includes('easier'))return add('easier');if(l3.length===3&&c.diff<2&&l3.every(h=>h.pos&&h.pos<=Math.max(1,exp-12))&&!recent.includes('harder'))return add('harder');
  if(nt===homeTr())add('home',{t:nt});if(c.energy<35&&!recent.includes('tired'))return add('tired');
  if(left<=3&&lead<=left*20&&!recent.includes('title'))return add('title',{p:me,g:lead});
+ if(rvm&&Math.random()<0.6)return; // your rival wrote already, so this week is not all messages
  const pool=[];const w=(k,n,a)=>{if(!recent.includes(k))for(let i=0;i<n;i++)pool.push([k,a])};
  const dk=[{k:'top',n:clamp(exp-3,1,10)},{k:'gain',n:2+(Math.random()*3|0)},{k:'clean'},{k:'fl'}];if(c.riv.n)dk.push({k:'beat',n:c.riv.n},{k:'beat',n:c.riv.n});const d=Object.assign({},pickR(dk));d.cr=Math.round((1200+c.team*270+c.fame*18)*(d.k==='fl'?1.8:d.k==='clean'?0.7:1)/100)*100;
  w('deal',5,d);w('tune',4,{t:nt});if(c.riv.n)w('rtalk',3,{n:c.riv.n,q:Math.random()*3|0});w('track',3,{t:nt});w('thurs',3,{t:nt});w('upg',c.dev<9?2:0);w('fam1',2);w('kid',2);w('char',1);w('test',2);w('floor',c.dev<9?2:0);w('oldk',1);w('sick',1);if(c.fame>=15)w('tv',2);if(c.fame>=30)w('book',2);if(c.riv.n&&c.riv.h>=1)w('peace',2);if(c.rep>=45&&c.next==null)w('rumour',2,{t:c.team<PT-1?c.team+1:PT-2});
@@ -5351,10 +5412,10 @@ function careerNextSeason(){const c=careerGet();if(!c||c.round<NR)return;const e
  if(c.next!=null){if(c.next!==c.team){c.log.push('Moved to '+TEAMS[c.next].full+'.');c.rep=Math.max(c.rep-10,35)}c.team=c.next;c.sal=c.nextSal||SALARY[c.team];c.contract=c.season+(c.nextYrs||1)}
  else if(exp){if(c.rep<22&&c.team>0){c.team--;c.log.push('Contract not renewed. Dropped to '+TEAMS[c.team].full+'.')}else c.log.push('Contract renewed with '+TEAMS[c.team].full+'.');c.sal=SALARY[c.team];c.contract=c.season+1}
  // winter: drivers move, some improve, teams find speed or lose it. Everybody drifts back towards normal, so the order never gets stuck
- const seat=c.team*2+1,free=c.ros.map((n,i)=>i).filter(i=>i!==seat),moves=1+(Math.random()*2|0);for(let k=0;k<moves;k++){const a=pickR(free),b=pickR(free);if((a>>1)===(b>>1))continue;[c.ros[a],c.ros[b]]=[c.ros[b],c.ros[a]]}
+ rvLeave(c);const seat=c.team*2+1,free=c.ros.map((n,i)=>i).filter(i=>i!==seat),moves=1+(Math.random()*2|0);for(let k=0;k<moves;k++){const a=pickR(free),b=pickR(free);if((a>>1)===(b>>1))continue;[c.ros[a],c.ros[b]]=[c.ros[b],c.ros[a]]}
  c.season++;c.age++;c.round=0;for(const n of DRV0)c.td[n]=Math.round(clamp((c.td[n]||0)*0.7+(Math.random()-0.5)*0.5,-0.5,0.5)*100)/100;c.form=c.form.map(f=>Math.round(clamp(f*0.5+(Math.random()-0.5)*0.024,-0.018,0.018)*1e4)/1e4);
- c.ch={pts:{},tpts:{}};c.h2h={q:[0,0],r:[0,0]};c.offers=[];c.next=null;c.nextSal=null;c.hist=[];c.cal=careerCal(c.season);c.goals=careerGoals(c.team);c.deal=null;c.riv={n:null,w:0,l:0,h:0};c.dev=Math.round((was===c.team?c.dev*0.3:0)*10)/10;c.energy=cap1(Math.max(c.energy,85));c.setup=c.life.rig?1:0;c.tune=null;c.slots=c.life.jet?3:2;c.did=[];
- const up=c.form.indexOf(Math.max(...c.form));cNews(c,`Winter testing: ${TEAMS[up].name} look quicker than last year`);cMail(c,'newyr');c.log=c.log.slice(-40);careerSet(c)}
+ c.ch={pts:{},tpts:{}};c.h2h={q:[0,0],r:[0,0]};c.offers=[];c.next=null;c.nextSal=null;c.hist=[];c.cal=careerCal(c.season);c.goals=careerGoals(c.team);c.deal=null;rvSeat(c);c.dev=Math.round((was===c.team?c.dev*0.3:0)*10)/10;c.energy=cap1(Math.max(c.energy,85));c.setup=c.life.rig?1:0;c.tune=null;c.slots=c.life.jet?3:2;c.did=[];
+ const up=c.form.indexOf(Math.max(...c.form));cNews(c,`Winter testing: ${TEAMS[up].name} look quicker than last year`);cNews(c,`${cName(RV.n)} moves to ${TEAMS[cTeamOf(c,RV.n)].name}, right next to ${profName()} again`);cMail(c,'rvnew',{ww:c.riv.aw,ll:c.riv.al});cMail(c,'newyr');c.log=c.log.slice(-40);careerSet(c)}
 function careerRetire(){const p=progGet(),c=p.career&&careerUp(p.career);if(!c)return;const b=c.book.reduce((m,x)=>Math.min(m,x.pos),99);p.cHall=(p.cHall||[]).concat({n:profName(),s:c.book.length||c.season,t:c.tot.title,w:c.tot.w,p:c.tot.p,st:c.tot.st,b:b<99?b:0,tm:TEAMS[c.team].name}).slice(-10);p.career=null;progSet(p)}
 
 // ---- the hub: a full section with your car in the garage and everything about your career ----
@@ -5404,7 +5465,7 @@ const CV={
    perf=TEAMS.slice(0,PT).map((t,i)=>perfOf(i===c.team?careerCar(c).s:t.car.s)),rk=1+perf.filter(v=>v>perf[c.team]).length,buy=LIFE.filter(l=>!c.life[l[0]]).sort((a,b)=>a[3]-b[3])[0],cash=garage().credits;
   return top+`<div class="crtiles">
    ${tile('season','Championship',ds.slice(s0,s0+3).map(([n,p],i)=>`<span class="crln ${n==='You'?'me':''}"><i>${s0+i+1}</i><span>${esc(cName(n))}</span><b>${p}</b></span>`).join(''))}
-   ${tile('season','You against',duel(c.h2h.r[0],c.h2h.r[1],cMate(c),'teammate')+(c.riv.n?duel(c.riv.w,c.riv.l,c.riv.n,'rival'+(c.riv.h>=3?', racing you hard':'')):'<span class="crnote">You get a rival after two races: the driver closest to you on points.</span>'))}
+   ${tile('season','You against',duel(c.h2h.r[0],c.h2h.r[1],cMate(c),'teammate')+(c.riv.n?duel(c.riv.w,c.riv.l,c.riv.n,'rival'+(c.riv.h>=4?', furious with you':c.riv.h>=3?', racing you hard':''))+(c.riv.bet?`<span class="crnote">Your bet: ${cr_(c.riv.bet)} credits on the next race</span>`:rvLast(c)?`<span class="crnote">“${esc(rvLast(c))}”</span>`:''):'<span class="crnote">Your rival joins next season.</span>'))}
    ${tile('deal','Team and contract',c.goals.map(g=>{const x=goalNow(c,g);return`<span class="crgoal ${x.ok?'ok':''}"><i>${x.ok?'✓':''}</i><span>${esc(x.t)}</span></span>`}).join('')+`<span class="crnote">${c.next!=null?'Signed with '+esc(TEAMS[c.next].name)+' for next season':'Contract until the end of season '+c.contract}</span>`,c.offers.length?pl(c.offers.length,'offer'):'')}
    ${tile('car','Your car',`<span class="crbign">${rk===1?'Fastest':rk+['th','st','nd','rd'][rk<4?rk:0]}<small>${rk===1?'car on the grid':'fastest car of '+PT}</small></span><span class="crm"><span>Development</span>${cBar(c.dev*10,'#f1f2f4')}<b>${+c.dev.toFixed(1)}/10</b></span><span class="crnote">Use free days at the factory to make it faster.</span>`)}
    ${tile('life','Life and fame',`<span class="crbign">${fans(c.fame)}<small>followers</small></span><span class="crnote">${!buy?'You own everything there is to buy.':cash>=buy[3]?'You can afford: '+buy[2].toLowerCase():'Next: '+buy[2].toLowerCase()+', '+cr_(buy[3])+' credits'}</span>`)}
@@ -6453,16 +6514,18 @@ function voWire(){$('voSel').onclick=e=>{const b=e.target.closest('button');if(b
 // The recordings are only fetched once a race with commentary is starting. cmSay(say, pri): `say` is one key or several, played one after the other.
 // pri 3 cuts in on other commentary, 2 waits a moment for its turn, 1 is only said when nobody has talked for a while. They never talk over the engineer.
 if(S.tv==null)S.tv=2;
-const CM_V=1; // raise this when the recordings change
+const CM_V={tv:2,'tv-names':1}; // raise a file's number when its recordings change
 const CM={pk:[],ld:null,buf:new Map(),last:{},cur:null,next:null,id:0,quiet:-99,at:{},mvT:-99};
 const CM_LV=[0,0.3,0.55,0.95];
 const CM_GAP={atk:110,def:110,fight:120,crash:20,spin:45,out:12,fast:60,lead:25,by:30,past:22,move:22,again:30,past2:22,pcrash:20,pbump:25,pit:40,tyrex:150,calmx:110,on:100,freshx:200,wetx:150,track:900,comebackx:900,half:900};
 const cmPick=(...a)=>a[Math.random()*a.length|0],cmHas=k=>voHas(k,CM);
 function cmOn(){return S.tv>0&&!au.muted&&!!au.ctx&&G.mode==='race'&&!G.sim&&!G.lesson&&!G.replay&&!G.paused}
-function cmLoad(){if(CM.ld||!S.tv)return CM.ld;return CM.ld=Promise.all(['tv-names','tv'].map(async f=>{try{const r=await fetch('voice/'+f+'.bin?v='+CM_V);if(!r.ok)return;const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true);
+function cmLoad(){if(CM.ld||!S.tv)return CM.ld;return CM.ld=Promise.all(['tv-names','tv'].map(async f=>{try{const r=await fetch('voice/'+f+'.bin?v='+CM_V[f]);if(!r.ok)return;const b=await r.arrayBuffer(),n=new DataView(b).getUint32(0,true);
   CM.pk.push({b,o:4+n,x:JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)))})}catch(e){}})).then(()=>{if(CM.pk.length<2){CM.pk=[];CM.ld=null}})}
 // the key for a line about this driver, or null for other people, whose names were never recorded
-function cmN(k,c){const i=c?DRV0.indexOf(c.name):-1;return i>=0?k+'.'+i:null}
+function cmN(k,c){const i=c?c.name===RV.n?'v':DRV0.indexOf(c.name):-1;return i==='v'||i>=0?k+'.'+i:null}
+// the lines about you and your career rival: each at most once in a race, and two in all. They replace another line, so there is no extra talking
+function cmNem(c,k){if(!c||!c.nem||CM.nv>=2||CM.nk[k]||!cmHas(k))return false;CM.nk[k]=1;CM.nv++;return true}
 function cmBus(){const x=au.ctx;if(!CM.g){const c=x.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;CM.g=x.createGain();CM.g.connect(c).connect(x.destination)}CM.g.gain.value=au.muted?0:CM_LV[S.tv]||0;return CM.g}
 // true if the line will be heard
 function cmSay(say,pri=1,wait=3){if(!say||!cmOn()||!CM.pk.length)return false;const ks=(Array.isArray(say)?say:[say]).filter(k=>k&&cmHas(k));if(!ks.length||!cmHas(Array.isArray(say)?say[0]||'':say))return false;
@@ -6480,11 +6543,12 @@ function cmNext(){const n=CM.next;if(!n||CM.cur||VO.cur)return;CM.next=null;if(c
 // fades out quickly, so a cut sentence does not click
 function cmStop(keep){const c=CM.cur;CM.cur=null;if(!keep)CM.next=null;if(!c)return;CM.quiet=au.ctx.currentTime;for(const s of c.src)s.onended=null;
  if(c.g){const t=au.ctx.currentTime;c.g.gain.setTargetAtTime(0,t,.04);for(const s of c.src)try{s.stop(t+.25)}catch(e){}setTimeout(()=>{try{c.g.disconnect()}catch(e){}},400)}voDuck(false)}
-function cmReset(){cmStop();Object.assign(CM,{at:{},quiet:-99,mvT:-99,fT:-99,ups:0,acc:0,mv:null,top3:false,upT:-99,ld0:null,ldC:null,ldT:0,fl:null,rain:G.rain>.12,lap1:false,half:false,pitL:false,pitP:false,fA:0,fB:0,oA:null,oB:null,vsc:0,idle:0})}
+function cmReset(){cmStop();Object.assign(CM,{at:{},quiet:-99,mvT:-99,fT:-99,ups:0,acc:0,mv:null,top3:false,upT:-99,ld0:null,ldC:null,ldT:0,fl:null,rain:G.rain>.12,lap1:false,half:false,pitL:false,pitP:false,fA:0,fB:0,oA:null,oB:null,vsc:0,idle:0,nv:0,nk:{}})}
 // things the team radio also shows in writing. If the commentators say it out loud, the engineer does not repeat it
 function cmRadio(say){if(typeof say!=='string')return false;const[k,i]=say.split('.');
  if(k==='crash'||k==='spin')return i!=='x'&&cmSay([k+'.'+i,Math.random()<.5?k+'x':null],2);
  if(k==='retired')return i!=='x'&&cmSay('out.'+i,2,5);
+ if((k==='rivalup'||k==='rivaldown')&&XS.career&&cmOn()&&CM.pk.length)return true;
  if(k==='final'){const a=aheadOnTrack(P,40)[0],b=behindOnTrack(P,40)[0];return Math.random()<.6&&cmSay(a&&!a.inLane||b&&!b.inLane?'lastclose':'last',2)}
  return false}
 // you passed c, or c passed you. Waits a moment in cmTick, so a swap that is undone straight away is never called
@@ -6492,11 +6556,11 @@ function cmMove(c,up){CM.mv={c,up,t:G.time}}
 function cmMoved(st){const m=CM.mv;if(!m||G.time-m.t<.7)return;CM.mv=null;if(G.time<12||P.pf>m.c.pf!==m.up||m.c.dnf||m.c.slide||m.c.air||P.slide||P.air)return;const pos=st.indexOf(P)+1;let ok;
  if(m.up){CM.ups=G.time-CM.upT<25?CM.ups+1:1;CM.upT=G.time;
   const ex=Math.random()<.4?'movex':null;
-  ok=pos===1?cmSay(['plead',Math.random()<.5?'leadx':null],3):pos===3&&G.startPos>3&&!CM.top3?(CM.top3=true,cmSay('top3',2)):CM.ups>1&&Math.random()<.6?cmSay('again',2):cmSay([cmPick(cmN('past',m.c),cmN('past',m.c),cmN('past2',m.c),'move')||'move',ex],2)}
- else ok=cmSay([cmN('by',m.c),Math.random()<.35?'lostx':null],2);
+  ok=pos>1&&cmNem(m.c,'rvpast')?cmSay('rvpast',2):pos===1?cmSay(['plead',Math.random()<.5?'leadx':null],3):pos===3&&G.startPos>3&&!CM.top3?(CM.top3=true,cmSay('top3',2)):CM.ups>1&&Math.random()<.6?cmSay('again',2):cmSay([cmPick(cmN('past',m.c),cmN('past',m.c),cmN('past2',m.c),'move')||'move',ex],2)}
+ else ok=cmNem(m.c,'rvby')?cmSay('rvby',2):cmSay([cmN('by',m.c),Math.random()<.35?'lostx':null],2);
  if(ok)CM.mvT=G.time}
 // the TV opening: a welcome over the title shot, then the formation lap. Waits for the recordings the first time, as long as the title is still on
-const cmPole=()=>[cmN('pole',G.cars[0])||'grid',G.rain>.12?'wetgrid':'gridx'];
+const cmPole=()=>G.cars.some(c=>c.nem)&&G.laps>1&&Math.random()<.4&&cmHas('rvgrid')?['rvgrid']:[cmN('pole',G.cars[0])||'grid',G.rain>.12?'wetgrid':'gridx'];
 function cmIntro(){const I=G.intro;if(!I||!S.tv)return;const go=()=>{if(G.intro!==I||I.t>3.5)return;if(!cmSay(['hello.'+S.track,'track.'+S.track],2))cmSay('grid',2);if(!I.form)cmSay(cmPole(),2,9)};const l=cmLoad();if(l)l.then(()=>setTimeout(go,500))}
 document.addEventListener('formation',e=>{const at=e.detail.at;if(at==='go')cmSay(['form','formx'],2,4);else if(at==='onb')cmSay(cmPole(),2,4);else if(at==='arr')cmSay('grid',1);else if(at==='skip')cmStop()});
 function cmTick(dt){if(!S.tv||G.mode!=='race')return;CM.acc=(CM.acc||0)+dt;if(CM.acc<.25)return;const st4=CM.acc;CM.acc=0;if(!CM.ld)cmLoad();if(!cmOn()||!CM.pk.length||!P||G.state!=='race')return;
@@ -6519,11 +6583,12 @@ function cmTick(dt){if(!S.tv||G.mode!=='race')return;CM.acc=(CM.acc||0)+dt;if(CM
  const[a,ad]=aheadOnTrack(P,40),[b,bd]=behindOnTrack(P,40),v=Math.max(P.v,25),near=(c,d)=>c&&!c.inLane&&!c.pitMode&&!c.fin&&!c.dnf&&d/v<.55;
  CM.fA=near(a,ad)&&CM.oA===a?CM.fA+st4:0;CM.oA=a;CM.fB=near(b,bd)&&CM.oB===b?CM.fB+st4:0;CM.oB=b;if(t<22)return;const fOk=t-(CM.fT??-99)>90; // one call about a close fight every minute and a half at most
  const fx=Math.random()<.5?'fightx':null;
+ if(fOk&&(CM.fA>9&&a.nem||CM.fB>9&&b.nem)&&!CM.cur&&!VO.cur&&t-CM.mvT>20&&cmNem(a&&a.nem?a:b,'rvfight')){cmSay('rvfight',2);CM.fA=CM.fB=-25;CM.fT=t;return}
  if(fOk&&CM.fA>9&&cmSay(cmPick([cmN('atk',a)||'fight',fx],['fight',fx]),1)){CM.fA=-25;CM.fT=t;return}
  if(fOk&&CM.fB>9&&cmSay([cmN('def',b)||'fight',null],1)){CM.fB=-25;CM.fT=t;return}
  // no filler in quiet moments: when nothing happens, all you hear is the racing
  if(!CM.half&&G.laps>3&&P.done===Math.floor(G.laps/2)){CM.half=true;cmSay('half',1)}}
-function cmFinish(c){const n=G.order.length;if(c===P){voStop();cmSay(n===1?['pwin','winx']:n<4?'ppod':['pend',Math.random()<.5?'endx':null],3,6)}else if(n===1)cmSay(cmN('win',c),3,6)}
+function cmFinish(c){const n=G.order.length,rvc=G.cars.find(x=>x.nem);if(c===P){voStop();cmSay(n===1?['pwin','winx']:n<4?'ppod':['pend',Math.random()<.5?rvc&&!rvc.dnf?G.order.includes(rvc)?'rvlosex':'rvwinx':'endx':null],3,6)}else if(n===1)cmSay(cmN('win',c),3,6)}
 function cmSync(){$('cmSel').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===S.tv));const b=$('bCm');if(b)b.textContent=S.tv?'Commentary on':'Commentary off'}
 function cmSet(v,test){if(v)CM.lv0=v;else CM.lv0=S.tv||CM.lv0||2;S.tv=v;store.set('set',S);cmSync();if(!v){cmStop();return}if(CM.g)cmBus();
  // in Settings, play a line so you can hear how loud it is
