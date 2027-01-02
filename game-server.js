@@ -350,7 +350,7 @@ function loadFile(file, done) {
 function sendFile(req, res, file, pathname) {
   loadFile(file, f => {
     if (!f) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
-    const h = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': pathname.startsWith('/voice/') ? 'public, max-age=31536000, immutable' : 'no-cache', 'ETag': f.tag };
+    const h = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': /^\/(voice|title)\//.test(pathname) ? 'public, max-age=31536000, immutable' : 'no-cache', 'ETag': f.tag };
     if (PACK.has(path.extname(file))) h.Vary = 'Accept-Encoding';
     if (String(req.headers['if-none-match'] || '').split(',').some(t => t.trim().replace(/^W\//, '') === f.tag.slice(2))) { res.writeHead(304, h); return res.end(); }
     const ok = String(req.headers['accept-encoding'] || ''), br = f.br && /\bbr\b(?!;q=0(\.0*)?(,|$))/.test(ok), gz = !br && f.gz && /\bgzip\b(?!;q=0(\.0*)?(,|$))/.test(ok);

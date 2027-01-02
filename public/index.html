@@ -35,6 +35,7 @@ for(var k in d)if(typeof d[k]==='string'){if(k.indexOf(O)===0)localStorage.setIt
 <meta name="claude:search" content="A 3D racing game in the style of 2026-rules Formula 1, played in the browser, with a PLAY GAME title screen. Race twenty AI drivers on ten real F1 circuits, Monaco, Silverstone, Spa-Francorchamps, Monza, Suzuka, Interlagos, Marina Bay, the Red Bull Ring, Barcelona-Catalunya and Montreal, with their real climbs and drops, each with a city skyline and landmark, in the morning, by day, at sunset or at night under floodlights. Earn credits for faster cars in a garage shop, and manage tyres, weather, active aero, ERS, damage and pit stops, with race highlights and a time trial. Races open and close with TV-style camera sequences and a podium. Twenty drivers of the 2026 season race for ten F1 teams, and the better teams have the faster cars. Big crashes throw sparks and debris, and the hardest hits can flip a car. Players create their own driver with a name, country and race number, and the game keeps their career stats. The garage is a showroom where you can spin round your car and driver. Driving assists and a coloured racing line help new players. A cockpit camera shows the halo and a live steering-wheel display. Race friends online in a room by entering a shared room code. Driver levels and XP unlock helmet designs, paint finishes and a special car; there are badges, three daily challenges, a login streak, a weekly event with medals, special events (reverse grid, elimination, wet race, one-lap sprint), full race weekends with practice and Q1/Q2/Q3, a multi-season career with contracts, teammate battles and team offers, car upgrades, a livery and helmet editor, rivals, online leaderboards with ghosts to race, an online rating and a photo mode with depth of field.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="title/p1.jpg" media="(orientation:portrait)"><link rel="preload" as="image" href="title/l1.jpg" media="(orientation:landscape)">
 <link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
 <link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet">
 <style>
@@ -42,6 +43,8 @@ for(var k in d)if(typeof d[k]==='string'){if(k.indexOf(O)===0)localStorage.setIt
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f0f10;color:var(--ink);font:16px/1.4 "Titillium Web",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* a picture of the track, there from the first moment until the live one is ready. A tiny blurred copy is part of the page itself, the sharp one follows */
+#first{position:fixed;inset:0;pointer-events:none;background:#0f0f10 url(title/l1.jpg) center/cover;transition:opacity .7s}#first.gone{opacity:0}#first{background-image:url(title/l1.jpg),url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAUACQDASIAAhEBAxEB/8QAGQABAAMBAQAAAAAAAAAAAAAAAAIEBQMG/8QAJhAAAQQCAQMDBQAAAAAAAAAAAQACAxEEEiEiMVETYXFikbHB4f/EABYBAQEBAAAAAAAAAAAAAAAAAAEAAv/EABgRAQEBAQEAAAAAAAAAAAAAAAABEQIS/9oADAMBAAIRAxEAPwDysOJKX+szr1cGixVq27EyGkmSAa3e25A/C0nZscTAxkEYAIIFePZQdlT5AILG69iSKCs1qdWTGY7DnLd2RxlpNAiW/wBIzDnjfcsDHAc6lpJWnDE2KNzR1XzzfdTaCeHa6+EwdXWcZWx0048DfYw/xFq39X3RPpnEIMWIRGTWypkDwERBHABm1X8rkXuI718IiEquOxsoiKT/2Q==)}@media(orientation:portrait){#first{background-image:url(title/p1.jpg),url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCAAkABIDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAAQBAwUG/8QAJxAAAgICAQMCBwEAAAAAAAAAAQIAEQMhBBITYTGhFCIyQVGBwdH/xAAVAQEBAAAAAAAAAAAAAAAAAAAAAf/EABkRAQACAwAAAAAAAAAAAAAAAAABAhESUf/aAAwDAQACEQMRAD8A5XFwWfC7klXHop1cpD0Kqj5mxmTPlDhlLErq6FeJRg4J6byY1KqDYVgSJYt1Gb1GE115TooUZBQFC8Y/yEu0GDPJbtJW7qyCfTxFmTJxcz4WKlkOypsb3/ZPL6cmN+5817N/eK8YKrNWiTvcinPisn59oSrXiEBbkcrI2GyF+vp9gZGInufuEIDwGoQhA//Z)}}
 body.cockpit #dash{display:none}
 #lens{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;display:none}
 .cb{position:fixed;left:0;right:0;height:0;background:#000;z-index:8;transition:height .5s;pointer-events:none}#cineT{top:0}#cineB{bottom:0}body.cine .cb{height:10vh}
@@ -56,11 +59,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </head>
 <body>
 <noscript><div style="max-width:640px;margin:40px auto;padding:20px;font-family:sans-serif;color:#fff;background:#0b0a12"><h2>Overtake</h2><p>A free 3D racing game you play in your browser: race AI rivals or friends online on ten real circuits, with a career mode, daily challenges and leaderboards. Created by George Wang. Please turn on JavaScript to play.</p></div></noscript>
-<canvas id="gl"></canvas>
+<canvas id="gl"></canvas><div id="first" aria-hidden="true"></div>
 <canvas id="lens" aria-hidden="true"></canvas><div id="cineT" class="cb"></div><div id="cineB" class="cb"></div>
 
 <style>
-#load{position:fixed;inset:0;display:grid;place-items:center;background:#0f0f10;z-index:50;font-weight:700;letter-spacing:.02em}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:rgba(10,10,12,.72);z-index:50;font-weight:700;letter-spacing:.02em}
 /* keeps moving even while the page is busy building the track: only its position changes, and the browser does that on its own */
 .ldb{width:200px;height:4px;margin:18px auto 0;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}.ldb i{display:block;width:40%;height:100%;border-radius:2px;background:#00e5ff;will-change:transform;animation:ldb 1.15s ease-in-out infinite alternate}@keyframes ldb{from{transform:translateX(-10%)}to{transform:translateX(160%)}}
 #load b{font:italic 900 44px/1 "Titillium Web",sans-serif}#load b span{color:#00e5ff}
@@ -1162,7 +1165,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='2 Jan, version 20';
+const VERSION='2 Jan, version 21';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -7789,11 +7792,20 @@ function kbFill(cm){if(KB.off)return;if(KB.T!==T){kbDrop();KB.T=T}for(const b of
 // ---- the graphics card's programs are all prepared together in the background, before they are needed ----
 // A new track, time of day or weather needs dozens of small graphics programs. They used to be made one after another in the middle of drawing,
 // and the game stood still for each. Now they are all ordered at once, the graphics driver makes them side by side, and drawing goes on when they are ready.
-const SHW={want:true,p:null,t:0,x:undefined,C:null};
+const SHW={want:true,p:null,t:0,x:undefined,C:null,first:true,b:null};
+// The page opens with a still picture (#first). For the first live one only what can be seen is prepared, and the rest (cockpit, rain, pit equipment) follows quietly
+// behind it in SHW.b. If something from that rest has to be drawn before it is ready, it becomes a normal wait
+function firstGone(){const e=$('first');if(!e||e.classList.contains('gone'))return;e.classList.add('gone');setTimeout(()=>{e.remove();SHW.rest=true},900)}
+function shSeen(sc,c,L){let hit=false;const S_=new Set(L),walk=o=>{if(hit||!o.visible)return;if(o.material)for(const m of[].concat(o.material)){const k=R.properties.get(m);if(k&&S_.has(k.currentProgram)){hit=true;return}}for(const k of o.children)walk(k)};walk(sc);return hit}
+const shReady=(gl,L)=>L.every(q=>!q.program||gl.getProgramParameter(q.program,SHW.x.COMPLETION_STATUS_KHR));
+// true: wait for it now
+function shRest(sc,c){const gl=R.getContext();if(!SHW.b){if(!SHW.rest||!SHW.x||SHW.want)return false;SHW.rest=false;if(!shStart(sc,c))return false;SHW.b=SHW.p;SHW.p=null;return false}
+ if(shReady(gl,SHW.b.L)){const b=SHW.b;SHW.b=null;sc.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>b.M.add(m))});SHW.p=b;shDone();return false}
+ if(SHW.want||shSeen(sc,c,SHW.b.L)){SHW.p=SHW.b;SHW.b=null;SHW.t=performance.now();return true}return false}
 R.debug.checkShaderErrors=false; // asking after every program whether it worked means waiting for it
 function shStart(sc,c){const gl=R.getContext();SHW.want=false;if(SHW.x===undefined)SHW.x=gl.getExtension('KHR_parallel_shader_compile');if(!SHW.x||!R.properties)return false;
  const old=new Set(R.info.programs),own=hasOwn(gl,'getProgramParameter'),gp=gl.getProgramParameter,tr=sc.traverse,M=new Set();
- const walk=(o,f)=>{if(o===studio&&!G.studio)return;f(o);for(const k of o.children)walk(k,f)};
+ const vis=SHW.first;SHW.first=false;const walk=(o,f)=>{if(o===studio&&!G.studio||vis&&!o.visible)return;f(o);for(const k of o.children)walk(k,f)};
  try{sc.traverse=f=>walk(sc,o=>{if(o.material)[].concat(o.material).forEach(m=>M.add(m));f(o)});gl.getProgramParameter=function(p,k){return k===gl.ACTIVE_UNIFORMS?0:gp.call(gl,p,k)};R.compile(sc,c)}
  finally{if(own)gl.getProgramParameter=gp;else delete gl.getProgramParameter;delete sc.traverse;
   const L=R.info.programs.filter(p=>!old.has(p));if(L.length){SHW.p={L,M};SHW.t=performance.now()}}
@@ -7802,10 +7814,10 @@ function shDone(){const{L,M}=SHW.p,gl=R.getContext();SHW.p=null;for(const q of L
  const S_=new Set(L);for(const m of M){const k=R.properties.get(m);if(k&&S_.has(k.currentProgram))k.uniformsList=k.currentProgram.getUniforms().constructor.seqWithValue(k.currentProgram.getUniforms().seq,k.uniforms)}}
 AQ.sw=()=>{SHW.want=true};
 // true: not ready yet, keep the last picture a moment longer
-function shHold(sc,c){try{if(!SHW.p&&!(SHW.want&&shStart(sc,c)))return false;const gl=R.getContext();if(performance.now()-SHW.t<8000&&!gl.isContextLost())for(const q of SHW.p.L)if(q.program&&!gl.getProgramParameter(q.program,SHW.x.COMPLETION_STATUS_KHR))return true;shDone()}catch(e){console.warn('shaders',e);if(SHW.p)try{shDone()}catch(x){SHW.p=null}}return false}
+function shHold(sc,c){try{if(!SHW.p&&!shRest(sc,c)&&!(SHW.want&&shStart(sc,c)))return false;const gl=R.getContext();if(performance.now()-SHW.t<8000&&!gl.isContextLost())for(const q of SHW.p.L)if(q.program&&!gl.getProgramParameter(q.program,SHW.x.COMPLETION_STATUS_KHR))return true;shDone()}catch(e){console.warn('shaders',e);if(SHW.p)try{shDone()}catch(x){SHW.p=null}}return false}
 {const a=buildTrack,b=setupSession,d=applyTOD,e=applyGfx;buildTrack=function(){const r=a.apply(this,arguments);SHW.want=true;return r};setupSession=function(){const r=b.apply(this,arguments);SHW.want=true;return r};applyTOD=function(){const r=d.apply(this,arguments);SHW.want=true;return r};applyGfx=function(){const r=e.apply(this,arguments);SHW.want=true;return r}}
 {const _rr=R.render.bind(R);R.render=function(sc,c){if(sc!==scene)return _rr(sc,c);try{cbFill(c);try{kbFill(c)}catch(e){KB.off=true;kbDrop();if(T&&T.crew)for(const r of T.crew)for(const m of r.members)m.g.traverse(o=>{o.layers.mask=1});console.warn('crew batch',e)}sc.autoUpdate=false}catch(e){if(!CB.err){CB.err=e;console.warn('batch',e)}}if(shHold(sc,c)){sc.autoUpdate=true;return}// a car that is skipped has parts still standing where it was last seen, so its lights would float there
- const H=CB.list.filter(x=>x.m.g.off&&x.m.g.visible);for(const x of H)x.m.g.visible=false;try{return _rr(sc,c)}finally{sc.autoUpdate=true;for(const x of H)x.m.g.visible=true}}}
+ const H=CB.list.filter(x=>x.m.g.off&&x.m.g.visible);for(const x of H)x.m.g.visible=false;try{const r=_rr(sc,c);if(T&&!SHW.shown){SHW.shown=true;requestAnimationFrame(()=>requestAnimationFrame(firstGone))}return r}finally{sc.autoUpdate=true;for(const x of H)x.m.g.visible=true}}}
 
 // ---- the display is only touched when something on it changes ----
 // The speed, gear, battery, tyre and timing boxes were written again for every picture, even with the same words in them, and the browser
