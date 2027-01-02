@@ -146,7 +146,7 @@ if (/(?:src|href)="\//.test(h)) throw new Error('A file is loaded with an absolu
 // ---- write the upload ----
 fs.writeFileSync(path.join(OUT, 'index.html'), h);
 fs.copyFileSync(path.join(PUB, 'people.js'), path.join(OUT, 'people.js'));
-fs.mkdirSync(path.join(OUT, 'title'), { recursive: true }); for (const n of ['p1.jpg', 'l1.jpg']) fs.copyFileSync(path.join(PUB, 'title', n), path.join(OUT, 'title', n)); // the picture behind the title while the game loads
+fs.mkdirSync(path.join(OUT, 'title'), { recursive: true }); for (const n of ['p1.jpg', 'l1.jpg']) fs.copyFileSync(path.join(__dirname, 'title', n), path.join(OUT, 'title', n)); // the picture behind the title while the game loads, with the made-up teams
 fs.mkdirSync(path.join(OUT, 'voice')); // the race engineer: the same recordings, but saying the made-up drivers' names
 fs.copyFileSync(path.join(PUB, 'voice/common.bin'), path.join(OUT, 'voice/common.bin'));
 fs.copyFileSync(path.join(__dirname, 'names.bin'), path.join(OUT, 'voice/names.bin'));
