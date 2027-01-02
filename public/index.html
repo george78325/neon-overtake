@@ -3898,9 +3898,12 @@ const camLag=k=>1/60/(Math.exp(k/60)-1); // how far behind, in seconds, the came
 // Lobby: aim at the middle of the part of the screen the panel leaves free, so the cars aren't hidden behind it
 let lobOff=0;
 const LOB_P=['#menu .pn','#mp .pn','#crP'];
-function lobbyView(){if(G.studio||G.showcase){lobOff=0;return}const W=innerWidth,H=innerHeight;let want=0;
+// What lies behind the panel is not drawn at all: that is a third of the picture or more that nobody sees
+let lobCut=0;
+function lobbyCut(x,W,H){if(!x&&!lobCut)return;lobCut=x;R.setViewport(x,0,W-x,H);R.setScissorTest(x>0);R.setScissor(x,0,W-x,H)}
+function lobbyView(){const W=innerWidth,H=innerHeight;if(G.studio||G.showcase){lobbyCut(0,W,H);lobOff=0;return}let want=0;
  if(G.mode==='demo'&&!G.replay)for(const s of LOB_P){const e=document.querySelector(s);if(e&&e.offsetWidth>want)want=e.offsetWidth}
- if(want>W*0.85)want=0;if(want)cam.setViewOffset(W,H,-want/2,0,W,H);else if(lobOff)cam.clearViewOffset();lobOff=want}
+ if(want>W*0.85)want=0;if(want)cam.setViewOffset(W,H,want/2,0,W-want,H);else if(lobOff)cam.clearViewOffset();lobbyCut(want,W,H);lobOff=want}
 // point the camera at something and remember where that is: on a hilly track both ends get lifted by different amounts afterwards
 // Trackside TV camera: of a few places ahead of the car, on both sides, the one that sees most of its run without a barrier, a building or a hill in between
 function tvSpot(c){const n=T.n,hill=typeof hOnNow==='function'&&hOnNow(),H=(x,z)=>hill?hAt(x,z):0;let best=null,bs=-1;
@@ -4120,9 +4123,18 @@ function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;fpsGuard(ra
 // If most of the picture is blown out (white, or yellow: red and green both at full) the graphics card is drawing something
 // wrong, so switch to simpler graphics, one step at a time. Good looks only slowly forgive bad ones, because the fault can flicker.
 const GW={n:0,bad:0,c:null};
-function gfxWatch(){if(G.studio||G.replay||++GW.n%(GW.n<600?10:300)||SAFE>=3)return;try{if(!GW.c){GW.c=document.createElement('canvas');GW.c.width=48;GW.c.height=27;GW.x=GW.c.getContext('2d',{willReadFrequently:true})}
-  GW.x.drawImage(R.domElement,0,0,48,27);const d=GW.x.getImageData(0,0,48,27).data;let w=0;for(let i=0;i<d.length;i+=4)if(d[i]>240&&d[i+1]>240)w++;
-  if(w>48*27*.4&&GW.n>=600)GW.n=0;GW.bad=Math.max(0,GW.bad+(w>48*27*.4?1:-.34));if(GW.bad>=2){GW.bad=0;GW.n=0;gfxSafe(SAFE+1)}}catch(e){}}
+function gfxWatch(){if(SAFE>=3)return;const gl=R.getContext();try{
+  if(GW.s){const q=gl.clientWaitSync(GW.s,0,0);if(q===gl.TIMEOUT_EXPIRED)return;gl.deleteSync(GW.s);GW.s=null;if(q===gl.WAIT_FAILED)return;
+   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,GW.b);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,GW.d);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);gfxJudge(GW.d,GW.w);return}
+  if(G.studio||G.replay||++GW.n%(GW.n<600?10:300))return;
+  // nine lines of the picture are copied in the background and looked at a few pictures later, so the game never stops to wait for the graphics card
+  if(R.capabilities.isWebGL2){const W=gl.drawingBufferWidth,H=gl.drawingBufferHeight,x=Math.min(W-64,Math.ceil(lobCut*R.getPixelRatio())),w=W-x;if(w<64)return;
+   if(!GW.b)GW.b=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,GW.b);if(GW.w!==w){GW.w=w;GW.d=new Uint8Array(w*36);gl.bufferData(gl.PIXEL_PACK_BUFFER,w*36,gl.STREAM_READ)}
+   for(let i=0;i<9;i++)gl.readPixels(x,Math.floor((i+.5)*H/9),w,1,gl.RGBA,gl.UNSIGNED_BYTE,i*w*4);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);GW.s=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);return}
+  if(!GW.c){GW.c=document.createElement('canvas');GW.c.width=48;GW.c.height=27;GW.x=GW.c.getContext('2d',{willReadFrequently:true})}
+  GW.x.drawImage(R.domElement,0,0,48,27);gfxJudge(GW.x.getImageData(0,0,48,27).data,48)}catch(e){GW.s=null}}
+function gfxJudge(d,wd){const st=Math.max(1,wd/48|0)*4;let w=0,n=0;for(let i=0;i<d.length;i+=st){n++;if(d[i]>240&&d[i+1]>240)w++}const bad=w>n*.4;
+  if(bad&&GW.n>=600)GW.n=0;GW.bad=Math.max(0,GW.bad+(bad?1:-.34));if(GW.bad>=2){GW.bad=0;GW.n=0;gfxSafe(SAFE+1)}}
 function gpuName(){try{const c=R.getContext(),x=c.getExtension('WEBGL_debug_renderer_info');return x?String(c.getParameter(x.UNMASKED_RENDERER_WEBGL)):''}catch(e){return''}}
 function gfxSafe(l){SAFE=l;store.set('safeGfx2',l);console.warn('Simple graphics '+l+' switched on for this graphics card: '+gpuName());
  scene.traverse(o=>{if(o.isGlow)o.layers.mask=0});if(l>1){buildEnv();if(l>2)skyMesh.visible=false;applyGfx();scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}safeNote()}
@@ -4543,14 +4555,21 @@ const AQL=[{k:1.5,lod:1,sc:0,sm:4096,hq:1},{k:1.25,lod:1,sc:0,sm:4096,hq:1},{k:1
 const tqOn=()=>isTouch&&!SAFE&&devicePixelRatio>1.3,TQH=[5.2e6,3.7e6,2.6e6],TQF=[2,1.6,1.25,1.25,1.05,.9,.72];
 const aqTop=()=>(S.gfx||tqOn())&&!SAFE?(aqRatio(1)>aqRatio(2)+.05?(aqRatio(0)>aqRatio(1)+.05?0:1):2):2;
 function aqRatio(l){if(tqOn()){const d=Math.min(devicePixelRatio,2),q=m=>Math.sqrt(m/Math.max(1,innerWidth*innerHeight));return S.gfx?Math.max(.62,Math.min(d,q(TQH[Math.min(l,2)]))*Math.min(1,AQL[l].k)):Math.min(d,q(3.4e6),TQF[l])}const b=S.gfx?Math.min(devicePixelRatio,2):1,k=AQL[l].k;if(k>1)return Math.max(b,Math.min(b*k,2,Math.sqrt(7e6/Math.max(1,innerWidth*innerHeight))));return Math.max(b*k,Math.min(b,.62))}
-function gfxRatio(){return aqRatio(Math.max(AQ.l,aqTop()))}
+// The live scene behind the menu looks after itself too, but only downwards from the screen's own sharpness, and it never changes the step that races use
+const MQ={l:0,f:[],t:0,bad:0,av0:0,stop:false,ap:null};
+const mqOn=()=>G.mode==='demo'&&!G.replay&&!G.studio&&!G.showcase,aqNow=()=>Math.max(AQ.l,aqTop(),mqOn()?Math.max(2,MQ.l):0);
+function menuGuard(raw){const q=MQ;if(q.ap!==null&&aqNow()!==q.ap)aqApply();if(!mqOn()||q.stop||document.hidden||SHW.p||raw<=0||raw>.3){q.f.length=0;q.t=0;return}
+ q.f.push(raw);q.t+=raw;if(q.f.length<12||q.t<1.2)return;const a=q.f.sort((x,y)=>x-y),n=a.length-2;let s=0;for(let i=0;i<n;i++)s+=a[i];const av=s/n;q.f=[];q.t=0;
+ if(av<=.0195){q.bad=0;return}if(++q.bad<2)return;if(!q.av0)q.av0=av;const l=aqNow();
+ if(l<6)q.l=Math.min(6,l+(av>.03?2:1));else if(av>q.av0*.93){q.stop=true;q.l=0}aqApply()} // softer did not help, so the graphics card is not the slow part
+function gfxRatio(){return aqRatio(aqNow())}
 function aqSet(l,keep){AQ.l=clamp(l,aqTop(),6);AQ.f.length=0;AQ.t=0;AQ.good=AQ.bad=0;AQ.gpu=0;if(!keep)store.set('aq2',AQ.l);aqApply()}
-function aqApply(){const q=AQL[Math.max(AQ.l,aqTop())],sm=Math.min(q.sm,isTouch?2048:4096,R.capabilities.maxTextureSize/2);
+function aqApply(){const q=AQL[MQ.ap=aqNow()],sm=Math.min(q.sm,isTouch?2048:4096,R.capabilities.maxTextureSize/2);
  // a phone or iPad that is still too slow near the last step does better without sun shadows than with an even softer picture. They stay off until the page is opened again
  if(isTouch&&AQ.l>=5)AQ.nosh=true;{const c=!!S.gfx&&SAFE<3&&!AQ.nosh;if(sun.castShadow!==c){sun.castShadow=c;AQ.sw&&AQ.sw()}}
  AQ.lod=S.gfx?q.lod:Math.max(1.3,q.lod);AQ.sc=!!q.sc;NU.uHQ.value=S.gfx&&q.hq?1:0;if(sun.shadow.mapSize.x!==sm){sun.shadow.mapSize.set(sm,sm);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
  const r=gfxRatio();if(Math.abs(r-R.getPixelRatio())>.001){R.setPixelRatio(r);resize()}}
-function fpsGuard(raw){if(AQ.stop||document.hidden||G.paused||G.mode==='demo'||G.state!=='race'||G.time<4||G.replay||G.photo||raw<=0||raw>0.7){AQ.f.length=0;AQ.t=0;return}
+function fpsGuard(raw){menuGuard(raw);if(AQ.stop||document.hidden||G.paused||G.mode==='demo'||G.state!=='race'||G.time<4||G.replay||G.photo||raw<=0||raw>0.7){AQ.f.length=0;AQ.t=0;return}
  AQ.f.push(raw);AQ.t+=raw;if(AQ.f.length<12||AQ.t<1.5)return;
  // the two slowest frames don't count, so one hiccup never lowers the graphics
  const a=AQ.f.sort((x,y)=>x-y),n=a.length-2,span=AQ.t;let s=0;for(let i=0;i<n;i++)s+=a[i];const av=s/n,g=AQ.gpu;AQ.f=[];AQ.t=0;if(AQ.trial>0)AQ.trial-=span;
