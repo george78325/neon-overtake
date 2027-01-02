@@ -1156,7 +1156,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='1 Jan, version 13';
+const VERSION='1 Jan, version 14';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -4231,13 +4231,15 @@ function brakeWarn(dt){let lv=0,gap=0;
 let RL=null;
 // racing line as chevron arrows along the ideal line: green = full throttle, yellow = lift, red = brake
 function rlUpd(){const show=!G.photo&&S.rline&&T&&P&&!P.ai&&!P.autoPit&&!P.air&&!P.inLane&&!P.pitMode&&(G.state==='race'||G.state==='lights')&&!G.replay&&!G.intro&&!G.outro&&G.mode!=='demo'&&!G.studio&&!P.fin;
- if(!show){if(RL)RL.m.visible=false;return}
- if(!RL){const N=46,sh=new THREE.Shape();sh.moveTo(0,1.3);sh.lineTo(0.8,-0.55);sh.lineTo(0.8,-1.05);sh.lineTo(0,0.45);sh.lineTo(-0.8,-1.05);sh.lineTo(-0.8,-0.55);sh.closePath();
+ if(!show&&(RL||!T||!S.rline)){if(RL)RL.m.visible=false;return}
+ if(!RL){// made while the menu is open, so its graphics are ready long before the lights go out
+const N=46,sh=new THREE.Shape();sh.moveTo(0,1.3);sh.lineTo(0.8,-0.55);sh.lineTo(0.8,-1.05);sh.lineTo(0,0.45);sh.lineTo(-0.8,-1.05);sh.lineTo(-0.8,-0.55);sh.closePath();
   const geo=new THREE.ShapeGeometry(sh).rotateX(Math.PI/2),m=new THREE.InstancedMesh(geo,new THREE.MeshBasicMaterial({transparent:true,opacity:.92,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4,fog:false,side:THREE.DoubleSide}),N);
-  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<N;i++)m.setColorAt(i,new THREE.Color(0x30ff60));m.frustumCulled=false;m.renderOrder=3;scene.add(m);RL={m,N,o:new THREE.Object3D(),c:new THREE.Color()}}
- RL.m.visible=true;const vt=playerVT(P),n=T.n,v=P.v,gap=7,st=Math.max(1,Math.round(gap/T.ds)),o=RL.o,col=RL.c,base=(Math.floor(P.idx/st)+1)*st;
+  m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);for(let i=0;i<N;i++)m.setColorAt(i,new THREE.Color(0x30ff60));m.frustumCulled=false;m.renderOrder=3;scene.add(m);RL={m,N,o:new THREE.Object3D(),c:new THREE.Color()};SHW.want=true;if(!show){m.visible=false;return}}
+ RL.m.visible=true;const vt=playerVT(P),n=T.n,v=P.v,gap=7,st=Math.max(1,Math.round(gap/T.ds)),o=RL.o,col=RL.c,pa=(P.pf===P.pf?((P.pf%n)+n)%n:P.idx)/st,fr=pa-Math.floor(pa),base=(Math.floor(pa)+1)*st; // fr: how far past the last arrow, so the near ones shrink away smoothly
+
  for(let k=0;k<RL.N;k++){const j=((base+k*st)%n+n)%n,j2=(j+1)%n,off=clamp(T.off[j],-(HW-1.2),HW-1.2),off2=clamp(T.off[j2],-(HW-1.2),HW-1.2),
-   x=T.px[j]+T.nx[j]*off,z=T.pz[j]+T.nz[j]*off,x2=T.px[j2]+T.nx[j2]*off2,z2=T.pz[j2]+T.nz[j2]*off2,f=Math.min(1,(k+1)/3,(RL.N-k)/8);
+   x=T.px[j]+T.nx[j]*off,z=T.pz[j]+T.nz[j]*off,x2=T.px[j2]+T.nx[j2]*off2,z2=T.pz[j2]+T.nz[j2]*off2,f=Math.min(1,(k+1-fr)/3,(RL.N-k-1+fr)/8);
   o.position.set(x,0.07,z);o.rotation.set(0,Math.atan2(x2-x,z2-z),0);o.scale.setScalar(Math.max(0.001,f));o.updateMatrix();RL.m.setMatrixAt(k,o.matrix);
   const d=v-vt[j],bw=BW.lv&&(k+1)*st*T.ds<BW.gap?BW.lv:0;if(bw===2||d>2.5)col.setRGB(1,0.1,0.08);else if(bw||d>-5)col.setRGB(1,0.8,0.05);else col.setRGB(0.2,1,0.35);RL.m.setColorAt(k,col)}
  RL.m.instanceMatrix.needsUpdate=true;if(RL.m.instanceColor)RL.m.instanceColor.needsUpdate=true}
