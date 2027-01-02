@@ -1289,7 +1289,8 @@ const NATG={
   c*=1.+.15*(smoothstep(.47,.53,abs(fract(vUv.y*.01)-.5)*2.)-.5);
   #endif
   c*=mix(1.,.66,uWet);rg=mix(1.,.72,uWet);`,
- gravel:`vec2 w=vWp.xz;c=mix(NT(w*.37),NT(w.yx*1.1),.5)*(.66+.3*N(w*.03).r)*(.88+.24*N(w*.2).g);c*=.93+.1*sin((w.x+w.y*.4)*5.)*(1.-smoothstep(10.,50.,vD));c*=mix(1.,.62,uWet)*(1.-.45*uNt);rg=mix(1.,.75,uWet);`,
+ gravel:`vec2 w=vWp.xz;float a=N(w*.013).r,b=N(w*.061).g,d=N(w*.31).b,nr=1.-smoothstep(8.,60.,vD),fr=1.-smoothstep(40.,190.,vD);c=mix(NT(w*.37),NT(w.yx*1.1),.5);c=mix(vec3(dot(c,vec3(.33))),c,.78)*vec3(.94,.9,.86);c=c*(1.+1.1*nr*(dot(c,vec3(.33))-.42));
+  float rk=w.x*.8+w.y*.6+(b-.5)*2.6+(a-.5)*9.;rk=sin(rk*3.9);c*=.80+.13*rk*fr*(.45+.55*smoothstep(.35,.6,a));c*=(.66+.55*a)*(.80+.38*b)*(.9+.2*d);c=mix(c,c*vec3(.55,.52,.48),smoothstep(.60,.78,b*.6+a*.4)*.7);c*=mix(1.,.62,uWet)*(1.-.45*uNt);rg=mix(1.,.75,uWet);`,
  sand:`vec2 w=vWp.xz;c=mix(NT(w*.09),NT(w.yx*.43),.5)*(.7+.4*N(w*.011).r);c*=mix(1.,.6,uWet);rg=1.;`,
  hill:`vec2 w=vWp.xz;float a=N(w*.0021).g,b=N(w*.0113).g,d=N(w*.041).b;c=vec3((.42+.40*a)*(.62+.56*b)*(.84+.32*d));c=mix(c,vec3(.55+.35*b),smoothstep(.5,.95,vColor.g));rg=1.;`};
 function natural(m,kind,verge){m.userData.nat=kind;m.customProgramCacheKey=function(){return 'nat-'+kind+(verge?'v':'')+(this.userData.noh?'-noh':'')};m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);Object.assign(sh.uniforms,NU);
@@ -2114,6 +2115,16 @@ function loftBody(main,acc,st,sec){
  const test=Math.floor(R/2)*M+Math.round(M/4);if(g.attributes.normal.getY(test)<0){for(let i=0;i<idx.length;i+=3){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t}g.setIndex(idx);g.computeVertexNormals()}
  return g}
 let CG=null,CREW=null;const bodyCache={};
+// body panels: thin gaps where the nose, the chassis and the engine cover meet, small fasteners along them, cooling slots on top of the sidepods, and road dirt low down. All from the shape's own coordinates, so no extra parts and no extra draws
+function panelled(m){if(m.userData.pan)return m;m.userData.pan=1;m.customProgramCacheKey=()=>'panel';m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);sh.uniforms.tN=NU.tN;
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOb,vOn;').replace('#include <begin_vertex>','#include <begin_vertex>\nvOb=position;vOn=normal;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tN;varying vec3 vOb,vOn;').replace('#include <color_fragment>',`#include <color_fragment>
+  {vec3 o=vOb;float D=length(vViewPosition),nr=1.-smoothstep(7.,22.,D),w=.0018+D*.0008;
+  float dt=smoothstep(.34,.1,o.y+(texture2D(tN,o.zx*.9).g-.5)*.22)*.55+.10*smoothstep(.55,.8,texture2D(tN,o.zy*1.7).b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.05,.045),dt);
+  if(nr>.01){float a=abs(o.z-1.92),b=abs(o.z-.66-.25*(o.y-.4)),c=abs(o.z+.62+.55*(o.y-.45)),d=abs(o.z+1.5),h=o.z<.5&&o.z>-1.5?abs(o.y-.335):9.,e=min(min(a,b),min(c,min(d,h)));
+   float ln=1.-smoothstep(w,w*2.2,e),hi=(1.-smoothstep(w,w*2.2,abs(e-w*3.2)))*.5;diffuseColor.rgb=mix(diffuseColor.rgb*(1.+hi*nr*.4)+vec3(.035)*hi*nr,vec3(.003),ln*.85*nr);
+   float s_=abs(vOn.y)>.6?o.x:o.y;vec2 q=vec2(e-.017,(fract(s_/.085)-.5)*.085);diffuseColor.rgb*=1.-.6*nr*(1.-smoothstep(.0035,.006,length(q)))*step(D,12.);
+   float ax=abs(o.x),z_=(o.z+.15)/.052,sl=step(.24,ax)*step(ax,.43-.03*abs(z_+3.))*step(-.5,z_+6.)*step(z_,0.)*smoothstep(.35,.6,vOn.y);float f=fract(z_);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*mix(.05,1.25,smoothstep(.35,.62,f))+vec3(.03)*smoothstep(.62,.8,f),sl*nr);}}`)};return m}
 // paint scheme on the body: bare carbon underneath, a spine stripe and nose tip, plus one of four patterns
 function livery(st,x,z,yn,cM,cA,cC,cS){const ax=Math.abs(x);
  if(yn<0.31)return cC;if(ax<0.045&&yn>0.88)return cA;if(z>2.28)return cA;
@@ -2443,7 +2454,7 @@ function makeCar(team,ghost,num,compound,tcamY){const __r=1;
  const edgeM=ghost?null:new THREE.MeshStandardMaterial({color:lumOf(team.a)>0.3&&team.a!==team.c?team.a:0xd4ff1e,emissive:lumOf(team.a)>0.3&&team.a!==team.c?team.a:0xd4ff1e,emissiveIntensity:.35,roughness:.4}),secM=ghost?null:new THREE.MeshStandardMaterial({map:decalTex(team.sp2||'KINETIQ','#ffffff'),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,roughness:.45});
  const g=new THREE.Group(),key=team.c+'-'+team.a+'-'+(team.st|0)+'-'+team.k,bg=bodyCache[key]||(bodyCache[key]=loftBody(team.c,team.a,team.st,team.k)),mt=finishMat(team.fin)||(team.matte?{roughness:.5,clearcoat:.25,clearcoatRoughness:.4,metalness:.12}:{roughness:.24,clearcoat:1,clearcoatRoughness:.04,metalness:.3});
  const gm=ghost?new THREE.MeshBasicMaterial({color:team.c,transparent:true,opacity:.3,depthWrite:false}):null;
- const bodyM=gm||new THREE.MeshPhysicalMaterial(Object.assign({vertexColors:true,envMapIntensity:.85,side:THREE.DoubleSide},mt));
+ const bodyM=gm||panelled(new THREE.MeshPhysicalMaterial(Object.assign({vertexColors:true,envMapIntensity:.85,side:THREE.DoubleSide},mt)));
  const main=gm||new THREE.MeshPhysicalMaterial(Object.assign({color:SL(team.c),envMapIntensity:.85,side:THREE.DoubleSide},mt));
  const acc=gm||new THREE.MeshPhysicalMaterial({color:SL(team.a),roughness:.28,metalness:.2,clearcoat:1,clearcoatRoughness:.06,side:THREE.DoubleSide});
  const cb=gm||matCarbon,bk=gm||matBlack;
@@ -7707,8 +7718,8 @@ const hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 // materials that look the same apart from their colour share one key; null = leave this part alone
 function cbSig(m){let s=CB.ids.get(m);if(s!==undefined)return s;
  if(!m||Array.isArray(m)||m.blending!==THREE.NormalBlending||m.isShaderMaterial||!m.visible||(m.transparent&&m.depthWrite))s=null;
- else if(hasOwn(m,'onBeforeCompile')||MAPK.some(k=>m[k])||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial))s={k:m.uuid,own:true};
- else s={k:[m.type,m.map?m.map.uuid:'',m.roughness,m.metalness,m.clearcoat,m.clearcoatRoughness,m.envMapIntensity,m.emissive?m.emissive.getHex()+'*'+m.emissiveIntensity:'',m.opacity,m.transparent,m.side,m.polygonOffset?m.polygonOffsetFactor:'',m.toneMapped,m.vertexColors,m.flatShading,m.alphaTest,m.fog].join('|')};
+ else if(hasOwn(m,'onBeforeCompile')&&!m.userData.pan||MAPK.some(k=>m[k])||!(m.isMeshStandardMaterial||m.isMeshBasicMaterial))s={k:m.uuid,own:true};
+ else s={k:[m.type,m.map?m.map.uuid:'',m.roughness,m.metalness,m.clearcoat,m.clearcoatRoughness,m.envMapIntensity,m.emissive?m.emissive.getHex()+'*'+m.emissiveIntensity:'',m.opacity,m.transparent,m.side,m.polygonOffset?m.polygonOffsetFactor:'',m.toneMapped,m.vertexColors,m.flatShading,m.alphaTest,m.fog,m.userData.pan].join('|')};
  CB.ids.set(m,s);return s}
 function cbGroup(o,s,geo){geo=geo||o.geometry;const k=geo.uuid+'|'+s.k+'|'+o.renderOrder;let b=CB.g.get(k);if(b)return b;const mt=o.material.clone();for(const f of['onBeforeCompile','customProgramCacheKey'])if(hasOwn(o.material,f))mt[f]=o.material[f];
  mt.userData=o.material.userData;if(!s.own)mt.color.setRGB(1,1,1);b={mt,geo,own:s.own,ro:o.transparent||mt.transparent?(o.renderOrder||-1):o.renderOrder,cap:0,n:0,m:null,rs:o.receiveShadow,idle:0};CB.g.set(k,b);cbGrow(b,24);return b}
