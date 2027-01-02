@@ -3561,7 +3561,7 @@ function hud(dt){
  if(G.mode==='race'){
   const lapN=clamp(lead.done+1,1,G.laps);
   $('tower').innerHTML=towerHd('RACE')+`<div class="lp">LAP <b>${lapN}</b>/${G.laps}</div>`+st.map((c,i)=>towerRow(c,i,lead)).filter((x,i)=>i<10||st[i]===P).join('');
- }else $('tower').innerHTML=towerHd(G.quali?'QUALIFYING':G.practice?'PRACTICE':S.mode==='rush'?'DAILY RUSH':'TIME TRIAL')+`<div class="lp">LAP <b>${Math.max(1,P.done+1)}</b></div>`;
+ }else $('tower').innerHTML=towerHd(G.quali?'QUALIFYING':G.practice?'PRACTICE':S.mode==='rush'?'DAILY RUSH':'PRACTICE')+`<div class="lp">LAP <b>${Math.max(1,P.done+1)}</b></div>`;
  const pos=st.indexOf(P)+1,cur=P.done>=0||G.mode==='race'?G.time-P.lapStart:null,pb=store.get('pb-'+S.track);
  $('timing').innerHTML=(G.mode==='race'?`<div><span class="pos">${P.dnf?'DNF':'P'+pos}</span><span style="align-self:center">of ${G.cars.length}</span></div>`:'')+
   `<div class="${P.valid?'':'inv'}"><span>Lap</span><b class="big">${G.state==='lights'?fmt(0):fmt(cur)}</b></div><div><span>Last</span><b>${fmt(P.last)}</b></div><div><span>Best</span><b>${fmt(P.best)}</b></div><div><span>PB</span><b>${fmt(pb)}</b></div><div><span>Track</span><b>${G.wet<0.1?'Dry':G.wet<0.35?'Damp':G.wet<0.65?'Wet':'Soaked'}${G.rain>0.1?' · raining':''}</b></div>`+(P.box?'<div class="box"><span>BOX THIS LAP</span></div>':'');
@@ -4279,7 +4279,7 @@ function rollConditions(){const w=Math.random(),t=Math.random();S.weather=w<0.58
 function startGame(){rollConditions();prep();if(S.mode!=='tt'&&S.quali)startQuali();else startRace(null)}
 function startQuali(){setupSession('tt');G.quali=true;G.laps=S.laps;if(ghostCar){scene.remove(ghostCar.g);ghostCar=null}G.ghost=null;showHud();toast('QUALIFYING',(TODS[S.tod]||TODS.day).n+' · '+WXN[S.weather]+' · one flying lap sets your grid',2.6)}
 function startRace(grid){setupSession(S.mode==='tt'?'tt':'race',grid);G.champ=S.mode==='champ';showHud();introStart();
- if(S.mode==='tt')toast('TIME TRIAL',(TODS[S.tod]||TODS.day).n+' · '+(G.ghost?'beat your ghost':'set a lap time'),2);else if(S.weather!=='dry')radio(S.weather==='rain'?'Wet race. Careful on the throttle, spray is heavy.':'Changing conditions today. Rain is possible.',false,S.weather==='rain'?'wetrace':'maybe')}
+ if(S.mode==='tt')toast('PRACTICE',(TODS[S.tod]||TODS.day).n+' · '+(G.ghost?'beat your ghost':'set a lap time'),2);else if(S.weather!=='dry')radio(S.weather==='rain'?'Wet race. Careful on the throttle, spray is heavy.':'Changing conditions today. Rain is possible.',false,S.weather==='rain'?'wetrace':'maybe')}
 function toMenu(){hlClose();if(G.mp&&G.paused&&MP.pzBy==='me')mpPauseSend(false);G.paused=false;['pause','results','hud','touch','rp'].forEach(i=>$(i).classList.add('hide'));$('menu').classList.remove('hide');
  if(!T||T.def!==TRACKS[S.track])buildTrack(S.track);setupSession('demo');renderMenu()}
 function togglePause(){if(G.mode==='demo'||G.state==='results'||G.replay)return;setPause(!G.paused,null);if(G.mp)mpPauseSend(G.paused)}
