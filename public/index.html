@@ -779,7 +779,8 @@ body.phone #msg{font-size:20px!important;top:17%!important}body.phone #msg small
 @media(max-height:575px){body:not(.phone) #tower .r:nth-child(n+10):not(.me){display:none}}
 @media(max-height:520px){body:not(.touch) #hud #map{width:84px;height:84px}body:not(.touch) #chatHud{bottom:106px}}@media(max-width:760px){#hud #map{left:auto;right:8px;top:262px;bottom:auto}#dmg{right:auto;left:8px;bottom:auto;top:272px;width:44px;height:74px}}
 #tyT.cold{color:#4cc3ff}#tyT.ok{color:#2bd46f}#tyT.hot{color:#ff6a3a}
-#vscB{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#ffd21a;color:#1a1400;font:700 18px/1 "Titillium Web",sans-serif;padding:9px 16px;border-radius:2px}
+#vscB.blue{background:#1f6bff;color:#fff}
+#vscB{white-space:nowrap;position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#ffd21a;color:#1a1400;font:700 18px/1 "Titillium Web",sans-serif;padding:9px 16px;border-radius:2px}
 #radio{position:absolute;right:14px;top:185px;box-sizing:border-box;width:max-content;max-width:250px;background:rgba(14,14,20,.9);border-left:4px solid #ffb020;border-radius:2px;padding:8px 12px;font-size:15px;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s}
 #radio.show{opacity:1;transform:none}#radio b{display:block;font:700 12px/1.3 "Titillium Web",sans-serif;color:#ffb020}
 #pitT{position:absolute;top:290px;right:14px;width:250px;display:flex;align-items:center;gap:6px;background:var(--panel);padding:6px 8px;border-radius:3px;pointer-events:auto;flex-wrap:wrap;justify-content:center}
@@ -1739,6 +1740,10 @@ function trackside(G,PS,stL,crowdM,r1){
  // marshal posts
  let alt=1;for(let i=10;i<n;i+=Math.round(240/T.ds)){alt=-alt;const s=alt,lat=WALL+1.8;if(s===PS&&nearPit(i,60)||tun(i)||!clear(i,s,lat,WALL+1))continue;
   for(const [w,h,d,x,y,z,c] of[[1.6,2.3,1.6,0,1.15,0,0xf2f2f2],[1.64,.5,1.64,0,2.05,0,0xff7a00],[1.2,.7,.05,0,1.35,.81,0x2b3a48],[2,.15,2,0,2.38,0,0xeef0f2],[.05,1,.05,.6,2.9,0,grey],[.02,.42,.64,.6,3.2,.32,0x1f9e3a]])paint.push([at(box(w,h,d,x,y,z),i,s,lat),c]);take(i,s,lat,2)}
+ // light panels that show the flags: one every 200 m or so, turned to the oncoming cars
+ {const P0=[],ix=[];let a=-1;for(let i=30;i<n-10;i+=Math.round(200/T.ds)){a=-a;for(const s of[a,-a]){const lat=WLs(i,s>0?0:1)+.7;if(s===PS&&nearPit(i,30)||tun(i)||XC(i)||BRi(i)||!free(T.px[i]+T.nx[i]*s*lat,T.pz[i]+T.nz[i]*s*lat,2))continue;
+   P0.push(at(new THREE.PlaneGeometry(2.6,1.7).translate(0,3.3,.09),i,s,lat,1));ix.push(i);paint.push([at(box(2.85,1.95,.14,0,3.3,0),i,s,lat,1),dark]);paint.push([at(box(.12,2.5,.12,0,1.25,0),i,s,lat,1),grey]);take(i,s,lat,1);break}}
+  if(P0.length){const g=merge(P0),c=new Float32Array(g.attributes.position.count*3).fill(.012);g.setAttribute('color',new THREE.BufferAttribute(c,3));const o=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}));G.add(o);T.flagP={o,ix,k:ix.map(()=>0),per:g.attributes.position.count/P0.length}}}
  // 150, 100 and 50 metre boards before the big braking points
  for(let i=0,last=-999;i<n;i++){const a=T.vt[(i-Math.round(8/T.ds)+n)%n],b=T.vt[(i+Math.round(70/T.ds))%n];if(a-b<20||T.vt[i]>=a-.4||(i-last)*T.ds<260)continue;last=i;
   const s=T.ks[(i+Math.round(90/T.ds))%n]>0?-1:1;for(let k=0;k<3;k++){const j=(i+Math.round((k*50-40)/T.ds)+n)%n,lat=Math.min(WLs(j,s>0?0:1)-1.1,HW+9);if(s===PS&&nearPit(j,10)||tun(j)||XC(j)||BRi(j)||lat<HW+2.4)continue;
@@ -3027,6 +3032,22 @@ function slipstream(){for(const c of G.cars){let tow=0,dirty=0;if(activeCar(c))f
  c.tow+=(tow-c.tow)*0.08;c.dirty+=(dirty-c.dirty)*0.1}}
 // the next proper corner ahead: [inside side (+1/-1, 0 = none), metres to it]
 function nextBend(c){const n=T.n,far=Math.round((40+c.v*2.4)/T.ds);for(let k=3;k<far;k+=2){const q=T.ks[(c.idx+k)%n];if(Math.abs(q)>0.007)return[q>0?1:-1,k*T.ds]}return[0,1e9]}
+// ---------- flags ----------
+// yellow: a car is spinning, sliding or stopped on or near the road a little further on. Rivals hold station there. Blue: a leader is about to lap you
+const YEL=300;
+function yelAhead(i){let b=1e9;if(G.yel)for(const y of G.yel){const d=(((y-i)%T.n)+T.n)%T.n*T.ds;if(d<YEL&&d<b)b=d}return b}
+function flagUpd(dt){G.flT=(G.flT||0)+dt;if(G.flT<0.1)return;const st=G.flT;G.flT=0;G.flC=(G.flC||0)+st;if(G.mode!=='race'||!T)return;
+ const Y=G.yel=[];if(G.state==='race'&&G.time>8)for(const c of G.cars){if(c.pit||c.inCx||c.fin||c.ghostT||c.remote&&c.v>12||c.air&&c.air.gone){c.hzT=0;continue}
+  const bad=c.air||c.slide||c.err&&c.err.k==='spin'||c.v<9&&Math.abs(c.lat)<HW+9;c.hzT=bad?(c.hzT||0)+st:0;if(bad&&c.hzT>(c.slide||c.air||c.err?0:1)&&c.hzT<25)Y.push(c.idx)}
+ // what the player sees
+ const me=P&&!P.ai&&!P.fin&&!P.dnf&&!P.inCx&&G.state==='race';let d=me&&Y.length?(()=>{let b=1e9;for(const c of G.cars)if(c!==P&&c.hzT>0&&Y.includes(c.idx)){const q=(((c.idx-P.idx)%T.n)+T.n)%T.n*T.ds;if(q>8&&q<YEL&&q<b)b=q}return b})():1e9;
+ if(d<1e9){G.fY=1.2}else G.fY=Math.max(0,(G.fY||0)-st);
+ let bl=null;if(me&&G.time>40&&!(G.vsc>0))for(const c of G.cars){if(c===P||c.pit||c.inCx||c.dnf||c.fin||c.ghostT)continue;const g=c.pf-P.pf;if(g<T.n*0.5)continue;const b=(((P.pf-c.pf)%T.n)+T.n)%T.n*T.ds;if(b>3&&b<Math.max(35,c.v*1.1)){bl=c;break}}
+ if(bl){G.fB=1;G.fBn=bl.name}else G.fB=Math.max(0,(G.fB||0)-st);
+ const F=T.flagP;if(!F)return;const on=(G.flC*3.2|0)%2,C=F.o.geometry.attributes.color;let ch=false;
+ F.ix.forEach((i,j)=>{const y=G.vsc>0||yelAhead(i)<1e9;F.g=F.g||[];if(y)F.g[j]=4;else F.g[j]=Math.max(0,(F.g[j]||0)-st);
+  const b=!y&&G.fB>0&&P&&(((i-P.idx)%T.n)+T.n)%T.n*T.ds<260,k=y?(on?1:0):b?(on?2:0):F.g[j]>0?3:0;if(k===F.k[j])return;F.k[j]=k;ch=true;
+  const q=[[.012,.014,.016],[1,.72,0],[.02,.16,1],[.03,.75,.14]][k];for(let v=j*F.per;v<(j+1)*F.per;v++)C.setXYZ(v,q[0],q[1],q[2])});if(ch)C.needsUpdate=true}
 // driver errors: running wide, lock-ups, spins and over-ambitious lunges. More in the wet and on Rookie, and a car
 // filling the mirrors doubles the chance, so pressure pays off
 const aheadOfMe=c=>{const n=T.n,d=(((c.pf-P.pf)%n)+n)%n*T.ds;return d>1?d:1e9};
@@ -3100,6 +3121,7 @@ function ai(c,dt){
  // a driver needs about half a second to react to a car spinning in front of them
  if(o&&o.err&&o.err.k==='spin'){if(!c.rx||c.rx.o!==o)c.rx={o,t:0.4+Math.random()*0.45};c.rx.t-=dt}
  const blind=!!(o&&c.rx&&c.rx.o===o&&c.rx.t>0);
+ c.yel=G.yel&&G.yel.length?yelAhead(c.idx):1e9;
  // ---- attacking ----
  // somebody who was behind is now in front: they often leave the corner slower or wider, so there's a chance to get straight back at them
  if(race&&!c.pitMode){if(o&&c.hadB===o&&d<16&&!o.inCx&&G.time>12){c.lostTo=o;c.lostT=G.time;c.noAtk=Math.min(c.noAtk||0,0.25)}c.hadB=L.b}
@@ -3111,7 +3133,7 @@ function ai(c,dt){
   if(!A.dive&&!beside&&g<9.5&&dc<brakeD*0.95&&dc>brakeD*0.7&&!A.asked){A.asked=1;if(Math.random()<(q.team===c.team?0.2:0.55)+0.3*sty.atk+0.3*Math.max(0,paceGap(c,q))-0.25*G.wet)A.dive=true}
   if(g<-7||g>55||q.pit||q.dnf||q.inCx||c.pitMode||G.vsc>0||A.t<0||(!beside&&dc<brakeD*(A.dive?(g<7?0.15:0.4):0.75)&&dc>4)||(!beside&&Math.abs(T.ks[c.idx])>0.007)){c.atk=null;c.noAtk=g<0?0.4:1.8+Math.random()*2;c.laneHold=0;c.laneT=0}
   else{const w=q===P||q.remote?3.3:2.9,lim=HW-0.6,want=clamp(q.lat+A.s*w,-lim,lim);c.laneT=want-T.off[c.idx];c.laneHold=0.3;if(!beside&&Math.abs(want-q.lat)<2.3){c.atk=null;c.noAtk=1.5;c.laneT=0}}}
- else if(o&&!blind&&race&&c.noAtk<0&&d<48&&!c.pitMode&&!c.inCx&&!o.pitMode&&!(G.vsc>0)&&Math.abs(T.ks[c.idx])<0.007&&Math.abs(c.lat)<HW){
+ else if(o&&!blind&&race&&c.noAtk<0&&!(c.yel<1e9)&&d<48&&!c.pitMode&&!c.inCx&&!o.pitMode&&!(G.vsc>0)&&Math.abs(T.ks[c.idx])<0.007&&Math.abs(c.lat)<HW){
   // stay in the slipstream first, then pull out when about a second from running into the back of them
   const cl=v-o.v,lim=HW-0.6,fits=q=>(lim-o.lat*q)>=2.5,brakeD=Math.max(0,(v*v-900)/(2*(14+0.0035*v*v)));
   const st=G.time<16,pg=Math.max(0,paceGap(c,o),back?0.45+0.3*sty.atk:0),run=cl>(st?0.25:back?-0.2:0.6-0.5*pg)&&d<(st?13:9+5*pg)+cl*(1.25+0.35*sty.atk)&&(d-5)/Math.max(0.8,cl+1.2+1.5*pg)<(dc-brakeD*0.8)/v+(st?1.5:0.4)&&(dc>brakeD*0.9+v*0.35||Math.abs(o.lat-c.lat)>2.3&&dc>brakeD*0.8)&&(G.time>2.5||cl>4);
@@ -3168,6 +3190,7 @@ function ai(c,dt){
  const gp=tyreGrip(c)*c.spec.grip*gripMul(c),VT=vtFor(gp);let tv=1e9;for(let k=0;k<5;k++)tv=Math.min(tv,VT[(c.idx+k)%n]);
  if(c.dirty>0.05){const q=0.0038*v*v;tv*=1-0.5*DIRTY*c.dirty*q/(17+q)}
  if(wide){const V2=vtSide(gp);let t2=1e9;for(let k=0;k<5;k++)t2=Math.min(t2,V2[(c.idx+k)%n]);tv+=(Math.min(t2,tv)-tv)*wide}if(G.vsc>0&&!c.sim)tv=Math.min(tv,vscLim(c.idx)-1);
+ if(c.yel<200&&c.yel>15)tv*=0.96;
  const dmgSlow=1-0.06*(D.fw[0]+D.fw[1])/2-0.08*D.rw-0.2*Math.max(...D.pun)-0.05*Math.max(...D.sus);
  const kf=Math.min(1.01,aiSkill(c,fo,fd,L)*(c.sim?1:c.vk))*dmgSlow*(L.b&&L.b.atk&&L.b.atk.o===c?1-0.045*Math.max(0,paceGap(L.b,c)):1)*(Math.abs(c.lat)>HW+0.5&&!c.inCx?0.8:1);const cap0=cap;tv=Math.min(tv*kf,cap);
  // will this car be braking about half a second from now? Its rear light turns amber to warn whoever is behind
@@ -3319,7 +3342,7 @@ function step(dt){G.sdt=dt;
  weatherUpd(dt);
  if(G.vsc>0){G.vsc-=dt;if(G.vsc<=4&&!G.vscEnd){G.vscEnd=true;toast('VSC ENDING','Get ready',1.5);voSay('vscend')}if(G.vsc<=0){G.vsc=0;toast('GREEN FLAG','Racing resumes',1.2);voSay('green')}}
  if(G.state==='race'&&!RP.n&&!RP.cl.length&&G.mode==='race'&&P)hlAdd('start',P,'Race start','',999,0,9);if(G.state==='race')RP.acc+=dt;if(RP.acc>=1/RP.hz){RP.acc-=1/RP.hz;recFrame()}
- slipstream();
+ slipstream();flagUpd(dt);
  for(const c of G.cars){if(c.remote){remoteUpd(c,dt);continue}if(c.air){airUpd(c,dt);continue}if(c.slide){slideUpd(c,dt);continue}slideCheck(c);if(c.slide||c.air)continue;if(c.ghostT)ghostUpd(c,dt);if(c.pit){pitServe(c,dt);continue}if(c.ai)ai(c,dt);else{readInput(dt);assistInput(c,dt)}physics(c,dt)}
  collide();
  for(const c of G.cars)if(!c.pit&&!c.remote&&!(c.air&&c.air.rest))trackUpd(c);
@@ -3591,7 +3614,7 @@ function hud(dt){
  {const o=P.tow>0.06?1:0,h=Math.round(Math.min(100,P.tow*100))+'%',a=$('tow'),b=$('towI');if(a._o!==o)a.style.opacity=a._o=o;if(b._h!==h){b._h=h;b.style.transform='scaleY('+parseInt(h)/100+')'}}
  if(P.dmgDirty){drawDmg()}
  {const t=P.ty,tc=tyreState(t);$('tyL').textContent=t.c;$('tyL').style.borderColor=TYRE_HEX[t.c];$('tyW').textContent=Math.round(t.wear*100)+'%';const te=$('tyT');te.textContent=tc;te.className=tc.toLowerCase()}
- $('vscB').classList.toggle('hide',!(G.vsc>0));
+ {const k=G.vsc>0?'VIRTUAL SAFETY CAR':G.mode==='race'&&G.fY>0&&playing()?'YELLOW FLAG: SLOW CAR AHEAD':G.mode==='race'&&G.fB>0&&playing()?'BLUE FLAG: LET '+String(G.fBn).toUpperCase()+' PAST':'',e=$('vscB');if(G.fK!==k){G.fK=k;e.classList.toggle('hide',!k);if(k)e.textContent=k;e.classList.toggle('blue',k[0]==='B')}}
  if(radioT>0){radioT-=dt;if(radioT<=0)$('radio').classList.remove('show')}
  const pt=$('pitT');if((P.box||(P.inCx&&!P.served))&&!P.pit&&(!P.ai||P.autoPit)&&!P.served){if(!G.nextTyre)G.nextTyre=chooseTyre(P,Math.max(1,G.laps-(P.done+1)));pt.classList.toggle('hide',G.tyrePick===P);pt.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===G.nextTyre))}else pt.classList.add('hide');
  const po=$('pitO'),dcP=T.pitSide?relD(P.idx):0;let pm='';
