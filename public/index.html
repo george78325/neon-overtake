@@ -1162,7 +1162,7 @@ const S=Object.assign({tod:'day',track:0,laps:5,diff:1,team:0,mode:'race',dmg:1,
 
 // SAFE 1: no glows. SAFE 2: also no reflections from the sky, plain soft light instead. SAFE 3: also a plain sky and no shadows.
 // Picked by itself, see gfxWatch. ?safe=0..3 picks one by hand.
-const VERSION='2 Jan, version 18';
+const VERSION='2 Jan, version 19';
 let SAFE=(()=>{const q=/[?&]safe=([0123])/.exec(location.search);if(q){store.set('safeGfx2',+q[1]);return +q[1]}return store.get('safeGfx2')|0})();
 /* ---------- glows ---------- */
 // The hills shader needs the camera matrix (viewMatrix), but the 3D library never fills it in for its own "sprites" (rear
@@ -1577,10 +1577,12 @@ function buildTrackMesh(){
  const grassM=new THREE.MeshStandardMaterial({map:texGrass,roughness:1}),gm=new THREE.Mesh(groundGeo(cx,cz,TH),grassM);natural(grassM,TH.paved?'pave':TH.sand?'sand':'grass');if(TH.paved)grassM.map=texAsph;grassM.vertexColors=true;grassM.side=THREE.DoubleSide;if(TH.sand){grassM.map=texSand;texSand.repeat.set(160,160)}gm.rotation.x=-Math.PI/2;gm.position.set(cx,-0.02,cz);gm.receiveShadow=true;G.add(gm);
  const asph=natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.86,metalness:0}),'road'),tarM=natural(new THREE.MeshStandardMaterial({map:texAsph,roughness:.9}),'tar',!TH.paved&&!TH.sand);
  ribbon({a:-HW-0.4,b:HW+0.4,ya:0.02,mat:asph,uv:6,seg:6,line:1});T.wetMats=[];
- ribbon({a:i=>Math.max(-HW,T.off[i]-1.4),b:i=>Math.min(HW,T.off[i]+1.4),ya:0.024,uv:6,mat:new THREE.MeshBasicMaterial({map:texRubber,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1})});
+ // the rubber lies on the road but is cut into other triangles, so on a slope the road came through it in pale patches: count it as slightly nearer to the camera
+ const onTop=m=>{m.customProgramCacheKey=()=>'ontop';m.onBeforeCompile=function(sh,r){THREE.Material.prototype.onBeforeCompile.call(this,sh,r);sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q_=projectionMatrix*vec4(mvPosition.xyz*.97,1.);gl_Position.z=q_.z/q_.w*gl_Position.w;}')};return m};
+ ribbon({a:i=>Math.max(-HW,T.off[i]-1.4),b:i=>Math.min(HW,T.off[i]+1.4),ya:0.024,uv:6,mat:onTop(new THREE.MeshBasicMaterial({map:texRubber,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))});
  {const tex=ctex(64,256,(g,w,h)=>{for(let k=0;k<14;k++){const x=6+Math.random()*52,a=0.08+Math.random()*0.22;g.fillStyle=`rgba(12,12,14,${a})`;g.fillRect(x,Math.random()*60,1.5+Math.random()*2.5,h)}},true);
   const bz=new Uint8Array(n);for(let i=0;i<n;i++){const a=T.vt[i],b=T.vt[(i+18)%n];bz[i]=a-b>10?1:0}
-  ribbon({a:i=>Math.max(-HW,T.off[i]-1.15),b:i=>Math.min(HW,T.off[i]+1.15),ya:0.026,uv:14,filter:i=>bz[i],mat:T.rubM=new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})})}
+  ribbon({a:i=>Math.max(-HW,T.off[i]-1.15),b:i=>Math.min(HW,T.off[i]+1.15),ya:0.026,uv:14,filter:i=>bz[i],mat:T.rubM=onTop(new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))})}
  const white=natural(new THREE.MeshStandardMaterial({color:0xdad9d4,roughness:.6,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}),'paint');
  ribbon({a:HW-0.45,b:HW-0.2,ya:0.034,mat:white});ribbon({a:-HW+0.2,b:-HW+0.45,ya:0.034,mat:white});
  const vc=natural(new THREE.MeshStandardMaterial({map:texKerb,roughness:.62}),'kerb'),kt=new Float32Array(n);
