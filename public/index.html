@@ -950,6 +950,7 @@ body.intro #lights,body.intro #msg,body.intro #touch,body.watching #timing,body.
   <div><b>Daily Rush</b><small>One new track a day, the same for everyone. Beat the clock and climb today’s leaderboard.</small></div>
   <div><b>Career</b><small>Start in the slowest car, beat your teammate and sign for a faster team.</small></div>
   <div><b>Multiplayer</b><small>Race your friends. Both type the same secret code on the Online screen to add each other.</small></div>
+  <div><b>Practice</b><small>An empty track, your best lap and the ghosts of other players.</small></div>
   <div><b>Garage</b><small>Spend credits on cars, upgrades and helmets.</small></div>
  </div>
  <p class="mu">Steer with the arrow keys or WASD, or the on-screen buttons on a phone. Esc pauses, R puts you back on track. Assists are in Settings.</p>
@@ -976,7 +977,7 @@ body.phone #lsn{width:min(430px,calc(100vw - 190px));padding:6px 12px 8px;border
 #setPg #lsnSet{margin:0 18px 0 0;padding:6px 0;border:0;background:none;color:var(--cyan);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
 </style>
 <div id="lsn" class="hide" role="status"><div id="lsnC"></div><b id="lsnT"></b><p id="lsnX"></p><span id="lsnW"></span><div class="lsnbt"><button id="lsnSkip">Skip this part</button><button id="lsnExit">Exit lesson</button></div></div>
-<div id="lsnAsk" class="ov hide"><div class="card"><h2>New here? Learn to drive</h2><p>One short lap shows you how to brake, use Straight Mode, overtake and make a pit stop. It takes about two minutes, and you can leave whenever you like.</p><div class="btns"><button class="pri" id="lsnYes">Start the lesson</button><button id="lsnNo">Skip it</button></div><p class="mu" style="font-size:14px">You can find it later under Practice track.</p></div></div>
+<div id="lsnAsk" class="ov hide"><div class="card"><h2>New here? Learn to drive</h2><p>One short lap shows you how to brake, use Straight Mode, overtake and make a pit stop. It takes about two minutes, and you can leave whenever you like.</p><div class="btns"><button class="pri" id="lsnYes">Start the lesson</button><button id="lsnNo">Skip it</button></div><p class="mu" style="font-size:14px">You can find it later in Practice or Settings.</p></div></div>
 <div id="lsnEnd" class="ov hide"><div class="card"><h2>Lesson finished</h2><ul class="lsnl"><li>Brake before the corner, then turn</li><li>Straight Mode on long straights</li><li>Overtake when you are within 1 second</li><li>Pit stop when your tyres are worn</li></ul><p>If driving feels hard, set Assists to Easy in Settings. The car then helps you brake and steer.</p><div class="btns"><button class="pri" id="lsnRace">Start a race</button><button id="lsnAgain">Do it again</button><button id="lsnLobby">Lobby</button></div></div></div>
 <div id="setPg" class="ov hide"><div class="card"><button class="x" id="setX" aria-label="Close">✕</button><h2>Settings</h2><div id="setBody">
  <section id="raceOpts"><h3>Race</h3><p id="raceNote" class="hide">For Race and Ranked. The mode you picked has its own rules.</p>
@@ -4528,7 +4529,7 @@ function renderMenu(){try{renderDriver()}catch(e){}
   const key=m==='champ'?'Round '+(ch.round%NR+1)+' of '+NR:m==='tt'?'Practice':'Race';
   if($('psN').textContent!==t.name){const ps=$('poster');ps.classList.remove('flip');void ps.offsetWidth;ps.classList.add('flip')}
   $('psK').textContent=key;$('psN').textContent=t.name;$('psD').textContent=t.sub;$('psM').textContent=lp+' · random weather and time of day';
-  $('mSum').innerHTML=[m==='champ'?'Championship':m==='tt'?'Practice track':'Race',t.name,'Random weather',lp].concat(m==='tt'?[]:[['Rookie','Pro','Legend'][m==='champ'&&ch.diff!=null?ch.diff:S.diff],(PT*2+1)+' cars']).map(x=>'<span>'+esc(x)+'</span>').join('')}
+  $('mSum').innerHTML=[m==='champ'?'Championship':m==='tt'?'Practice':'Race',t.name,'Random weather',lp].concat(m==='tt'?[]:[['Rookie','Pro','Legend'][m==='champ'&&ch.diff!=null?ch.diff:S.diff],(PT*2+1)+' cars']).map(x=>'<span>'+esc(x)+'</span>').join('')}
  $('go').textContent=m==='tt'?'Start practice':S.quali?'Go to qualifying':'Start race'}
 // the card you tap lights up straight away and the track is made just after, so going quickly through the tracks never makes the ones you skip
 let trkT=0;function trackSoon(){clearTimeout(trkT);trkT=setTimeout(()=>{if(G.mode==='demo'&&!G.studio&&T.def!==TRACKS[S.track]){buildTrack(S.track);setupSession('demo')}},70)}
@@ -6377,7 +6378,8 @@ function lessonTick(dt){const g=G.lesson,a=g.at,d=lessonD(),k=lessonKeys(),pv=pl
   if(P.served&&!g.fresh){g.fresh=true;lessonSay('Fresh tyres!','New tyres grip better. Back to the track you go.')}
   if(P.served&&!P.autoPit)lessonTo(5);return}
  // off the road, stuck or the wrong way round: back onto the track, or another go at the braking corner
- const fwd=Math.sin(P.h)*T.tx[P.idx]+Math.cos(P.h)*T.tz[P.idx];g.off=P.surf>=2||fwd<-0.2?g.off+dt:0;g.stuck=P.v<1.5&&k.thr?g.stuck+dt:0;
+ const fwd=Math.sin(P.h)*T.tx[P.idx]+Math.cos(P.h)*T.tz[P.idx];g.off=P.surf>=2&&!P.sideLane||fwd<-0.2?g.off+dt:0; // running along the edge of the pit road is not a mistake
+ g.stuck=P.v<1.5&&k.thr?g.stuck+dt:0;
  if(g.step===1&&d>a.t1-60&&d<a.r0+40&&(g.off>0.9||Math.abs(P.lat)>HW+4))return lessonRetry('TOO FAST','Brake a little earlier this time');
  if(g.off>2.2||g.stuck>2.5){if(g.step===4&&d>a.t4-40)return lessonRetry('LET’S TRY AGAIN','Slow down for the corner first');
   g.off=g.stuck=0;lessonPlace(d,22);toast('BACK ON TRACK','Anyone can run wide',1.2)}
